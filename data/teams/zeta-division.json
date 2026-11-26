@@ -84,23 +84,20 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-26",
     "status": "reported",
     "sources": [
       "https://liquipedia.net/valorant/ZETA_DIVISION",
       "https://www.vlr.gg/team/5448/zeta-division",
       "https://zetadivision.com/news/2026/11/03/47546",
-      "https://zetadivision.com/news/2025/12/16/39973"
+      "https://zetadivision.com/news/2025/12/16/39973",
+      "https://x.com/zetadivision/status/2123672958438953288",
+      "https://x.com/zetadivision/status/2123657594099364264",
+      "https://x.com/zetadivision/status/2123687797986840744",
+      "https://valorantnews.jp/archives/169768",
+      "https://valorantnews.jp/archives/169772"
     ],
     "players": [
-      {
-        "ign": "SugarZ3ro",
-        "name": "渡邊 翔太",
-        "country": "日本",
-        "role": "コントローラー（煙で視界をさえぎる役）／IGL（試合中の指示役）",
-        "photo": null,
-        "note": "2021年12月加入。2026年シーズン終了後も非アクティブ扱いになっていない唯一の選手です。海外メディア（Sheep Esports、2026年11月10日）がCrazy Raccoonへの移籍見込みを報じていますが、チーム・本人からの発表はなく、記事本文も確認できていません（未確認）。"
-      },
       {
         "ign": "eKo",
         "name": "염왕룡（Yeom Wang-ryong）",
@@ -127,10 +124,6 @@
       }
     ],
     "staff": [
-      {
-        "ign": "ryota-",
-        "role": "ヘッドコーチ"
-      },
       {
         "ign": "XQQ",
         "role": "アシスタントコーチ"
@@ -187,9 +180,9 @@
     }
   ],
   "open_questions": [
-    "2027年の選手ロースターは未発表です（2026-11-16時点）。Liquipedia・VLR.ggではアクティブはSugarZ3roのみ、eKo・Absol・SyouTaは2026年10月22日から非アクティブです。",
-    "Sheep Esports(2026-11-12)は、2027年のロスターをyatsuka(元DFM)、KEN(元CREST GAMING Zst)、eKo、Absol、SyouTaと報じています(Valorant News Japan・VALORANT4JPの記事で確認。Sheep Esportsの記事本文は未確認)。eKo・Absol・SyouTaは契約が2027年末まで残り、残留見込みとのことです。チームの発表はありません(11月17日時点)。",
-    "SugarZ3roのCrazy Raccoon移籍報道（Sheep Esports、2026-11-10: https://www.sheepesports.com/us/articles/sources-sugarz3ro-set-to-join-crazy-raccoon-for-vct-pacific-2027/en）は、サイトが自動アクセスを拒否（403）したため本文を確認できていません。検索結果の要約のみで、チーム・本人の発表はありません。",
+    "2027年の選手ロースターは未発表です(2026-11-26時点)。SugarZ3roは2026年11月20日に契約満了で退団(公式発表)し、残る登録選手のeKo・Absol・SyouTaは2026年10月22日から非アクティブ(LFT投稿あり)です。",
+    "2026年11月20日、ヘッドコーチのryota-(ゲーミングアカデミー講師に就任)とコーチングアドバイザーのminiが契約満了で退団しました(公式発表)。後任のヘッドコーチは未発表です。同日、アカデミーのyamahamuがKickoff出場期間終了までSCARZへ期限付き移籍、yukiが退団しました。",
+    "Sheep Esports(2026-11-12)は、2027年のロスターをyatsuka(元DFM)、KEN(元CREST GAMING Zst)、eKo、Absol、SyouTaと報じています(Valorant News Japan・VALORANT4JPの記事で確認。Sheep Esportsの記事本文は未確認)。eKo・Absol・SyouTaは契約が2027年末まで残り、残留見込みとのことです。チームの発表はありません(11月26日時点)。",
     "Xdllは2026年11月3日に契約満了で退団（公式発表）。Liquipediaは移籍先をMURASH GAMINGと記載していますが、公式発表では移籍先に触れていません。",
     "Riot発表の日付：valorantesports.comの記事は2026年10月22日付、Liquipediaの年表は10月21日付と記載（時差の可能性）。ZETA公式の発表は10月19日付です。",
     "Masters Reykjavík 2022の3位はGame*SparkとLiquipediaで確認。ZETA公式サイトのHISTORYページでは2022年4月の記載を見つけられませんでした。",
@@ -199,5 +192,5 @@
     "選手写真：Wikimedia Commons と Flickr を検索しましたが、現ロースター選手の再利用可能な写真は見つかりませんでした。RiotのFlickr（valorantesports）にあるZETAの写真は「All rights reserved」のため使っていません。",
     "Absolの本名はLiquipedia・VLR.ggのローマ字表記（Kazuki Fujinoki）のみ確認。漢字表記は未確認です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

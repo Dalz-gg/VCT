@@ -16,9 +16,12 @@
   },
   "team_color": "#7B2CBF",
   "path_2027": {
-    "text": "2026年11月16日時点で、2027年のロスターや日本オープン予選へのエントリーは発表されていません。日本予選(2027 VCT Pacific Kickoff Japan Qualifier)は、オープン予選が11月21〜29日、プレーオフが12月1〜12日の予定で、招待チームはDetonatioN FocusMeとQT DIG∞の2チームと掲載されています。",
-    "status": "unverified",
+    "text": "育成チームの「IGZIST ACADEMY」として日本予選のオープン予選(Aグループ)に出場しています。グループのアッパーブラケット決勝でREJECTに敗れ、ローワーブラケット決勝でPlayoffs進出を目指します。",
+    "status": "confirmed",
     "sources": [
+      "https://x.com/IGZIST_GG/status/2123691014489612515",
+      "https://valorantnews.jp/archives/169798",
+      "https://valorantnews.jp/archives/169866",
       "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
     ]
   },
@@ -63,16 +66,63 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-26",
     "status": "confirmed",
     "sources": [
       "https://x.com/IGZIST_GG/status/2114658298687627501",
       "https://x.com/IGZIST_GG/status/2114658545647997123",
-      "https://www.vlr.gg/team/transactions/6869"
+      "https://www.vlr.gg/team/transactions/6869",
+      "https://x.com/IGZIST_GG/status/2123691014489612515",
+      "https://valorantnews.jp/archives/169787"
     ],
-    "players": [],
-    "staff": [],
-    "note": "2027年のロスターは発表されていません。2026年10月26日に popogachi / Frxeez / kAyle / SID の4選手と、sitimentyo / gainpe / yukufuru の3スタッフが契約満了で退団しました。2026年のメンバーで退団発表に名前がないのは、創設時からいるoitaNだけです。ただし、2027年も選手として出るかどうかは発表されていないため、ここには載せていません。"
+    "players": [
+      {
+        "ign": "katagiri",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "koro",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Lime",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Xyn",
+        "name": null,
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Hyun",
+        "name": null,
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "EROC",
+        "role": "コーチ(復帰。2026年11月20日発表)"
+      }
+    ]
   },
   "featured_players": [],
   "playstyle": {
@@ -98,10 +148,11 @@
   },
   "image_credits": [],
   "open_questions": [
+    "2027年の日本予選には、トップチームではなくアカデミーのメンバー5人が出場します。日本人選手の国籍はValorant News Japanの記事とチーム発表の表記から判断しました(Xyn・Hyunは韓国と報道)。oitaNの去就は引き続き不明です。",
     "oitaNが2027年も選手として残るかどうか確認できませんでした。",
     "公式サイトのメンバー一覧は古く、退団した選手(popogachi、Frxeez、SID、kAyle)がまだ載っています。ニュースは2026年6月で止まっています。",
     "popogachiは本人のX投稿で2026年9月10日に退団を報告していますが、チームの発表(10月26日)にも名前があります。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

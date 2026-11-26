@@ -15,10 +15,13 @@
   },
   "team_color": "#2BB673",
   "path_2027": {
-    "text": "2027 VCT Pacific Kickoff Japan Qualifier の招待チームには入っていません。出場する場合はオープン予選からですが、11月16日時点で出場の発表は確認できていません。",
-    "status": "unverified",
+    "text": "日本予選(2027 VCT Pacific Kickoff Japan Qualifier)のオープン予選に、Bグループのシード(初戦免除)として出場しています。11月23日までにグループのアッパーブラケットを勝ち抜き、11月29日のグループ決勝でPlayoffs進出をかけて戦います。",
+    "status": "confirmed",
     "sources": [
-      "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2124804820968378691",
+      "https://valorantnews.jp/archives/169798",
+      "https://valorantnews.jp/archives/169866",
+      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
     ]
   },
   "history": {
@@ -68,8 +71,8 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-17",
-    "status": "unverified",
+    "as_of": "2026-11-26",
+    "status": "confirmed",
     "sources": [
       "https://x.com/FENNEL_official/status/2006379832725430356",
       "https://x.com/FENNEL_official/status/2117934888590479389",
@@ -79,7 +82,9 @@
       "https://www.vlr.gg/team/2934/fennel",
       "https://x.com/FENNEL_official/status/2122268438336786776",
       "https://x.com/FENNEL_official/status/2122268438399971468",
-      "https://valorantnews.jp/archives/169712"
+      "https://valorantnews.jp/archives/169712",
+      "https://x.com/FENNEL_official/status/2123733618942214376",
+      "https://valorantnews.jp/archives/169782"
     ],
     "players": [
       {
@@ -88,17 +93,49 @@
         "country": "日本",
         "role": "デュエリスト（推定）",
         "photo": null,
-        "note": "2026年ロスターのメンバー(2025年12月31日発表)。Anthem・GangPinの退団後、2026年の選手でチームに残る唯一の選手です(11月16日時点)。2027年の契約は未発表です。"
+        "note": "2026年から在籍。2026年の選手でただ一人、2027年も残ります(2026年11月20日発表)。"
+      },
+      {
+        "ign": "JoxJo",
+        "name": null,
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月20日発表で復帰。2023年にFENNELでVCJ Split 1優勝。2026年はRIDDLE ORDERに所属していました。"
+      },
+      {
+        "ign": "Magnyi",
+        "name": null,
+        "country": "日本",
+        "role": "デュエリスト(報道)",
+        "photo": null,
+        "note": "2026年11月20日発表で加入。19歳。配信を中心に活動してきた選手と報じられています。"
+      },
+      {
+        "ign": "muto",
+        "name": null,
+        "country": "日本",
+        "role": "イニシエーター(報道)",
+        "photo": null,
+        "note": "2026年11月20日発表で加入。元REJECT、2026年はSCARZに所属。"
+      },
+      {
+        "ign": "yutaro",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月20日発表で加入。2026年はCREST GAMING ZstでVCJ Split 1優勝。"
       }
     ],
     "staff": [
       {
         "ign": "Euler",
-        "role": "ヘッドコーチ（2026年シーズン。2027年は未発表）"
+        "role": "ヘッドコーチ"
       },
       {
         "ign": "sieg",
-        "role": "コーチ（2026年シーズン。2027年は未発表）"
+        "role": "コーチ"
       }
     ]
   },
@@ -134,9 +171,9 @@
   "open_questions": [
     "2026年の5人のうち、CLZ(8月31日)とAace(11月4日)、Anthem・GangPin(11月16日)が契約満了で退団しました(チーム発表)。残る選手はHalsのみです。",
     "アナリスト兼マネージャーの nolozy は9月11日に退団しました。",
-    "2027年のロスターと日本予選への出場は、公式にはまだ発表されていません（11月16日がエントリー締め切り）。",
     "選手のロールは公式発表に記載がなく、VLR.gg の通算使用エージェントからの推定です。",
-    "team_color（#2BB673）は仮の値です。運営者の確認が必要です。"
+    "team_color（#2BB673）は仮の値です。運営者の確認が必要です。",
+    "2027年の選手の国籍・ロールはValorant News Japanの記事によるもので、チームの発表には書かれていません。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

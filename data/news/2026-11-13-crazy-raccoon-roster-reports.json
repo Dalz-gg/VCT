@@ -10,10 +10,11 @@
   "teams": [
     "crazy-raccoon"
   ],
-  "summary": "Crazy Raccoonの2027年のロスターについて、akame選手、Meiy選手、Aace選手、SugarZ3ro選手、CLZ選手が加わると報じられています。11月16日時点で、チームからの正式な発表はありません。",
+  "summary": "Crazy Raccoonの2027年のロスターについて、akame選手、Meiy選手、Aace選手、SugarZ3ro選手、CLZ選手が加わると報じられています。11月26日時点で、チームからの正式な発表はありません。",
   "body": [
     "The Spikeのロスター変更まとめでは、Crazy Raccoonの5人がこのメンバーになると「噂」として紹介されています。",
-    "このうちMeiy選手とAkame選手は、11月2日にDetonatioN FocusMeとの契約終了が発表されています。正式発表があればこのニュースを更新します。"
+    "このうちMeiy選手とAkame選手は、11月2日にDetonatioN FocusMeとの契約終了が発表されています。正式発表があればこのニュースを更新します。",
+    "このうちSugarZ3ro選手は、11月20日にZETA DIVISIONからの契約満了による退団が発表されました。Crazy Raccoonへの加入はまだ発表されていません。"
   ],
   "status": "reported",
   "sources": [
@@ -24,6 +25,10 @@
     {
       "title": "VALORANT部門 選手・コーチ7名との契約終了のお知らせ(DFM VALORANT 公式X)",
       "url": "https://x.com/DFM_VALORANT/status/2117179918169813452"
+    },
+    {
+      "title": "SugarZ3ro 退団のお知らせ(ZETA DIVISION 公式X)",
+      "url": "https://x.com/zetadivision/status/2123672958438953288"
     }
   ],
   "image": null,

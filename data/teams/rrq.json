@@ -80,14 +80,15 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-26",
     "status": "reported",
     "sources": [
       "https://www.vlr.gg/team/878",
       "https://liquipedia.net/valorant/Rex_Regum_Qeon",
       "https://www.vlr.gg/757192/warbirds-set-to-leave-the-rex-regum-qeon-flock",
       "https://www.vlr.gg/767709/xan-leaves-rex-regum-qeon",
-      "https://www.gambling.com/news/esports/rex-regum-qeon-release-valorant-head-coach-jovi"
+      "https://www.gambling.com/news/esports/rex-regum-qeon-release-valorant-head-coach-jovi",
+      "https://x.com/teamrrqofficial/status/2124004880390181275"
     ],
     "players": [
       {
@@ -104,7 +105,7 @@
         "country": "ロシア",
         "role": "デュエリスト",
         "photo": null,
-        "note": "2023年10月加入。VLRによると契約は2027年まで。"
+        "note": "2023年10月加入。VLRによると契約は2027年まで。2026年11月21日、VCT 2027でPacific(インドネシア)の地域内選手として認められ、インポート枠の対象外になったとチームが発表しました(国籍はロシアのまま)。"
       },
       {
         "ign": "xffero",
@@ -194,7 +195,8 @@
     "name_kana(レックス・レガム・クオン)は一般的な読みとして推定したもので、チームの公式な日本語表記は確認できていません。日本では「RRQ(アールアールキュー)」と呼ばれることが多いです。",
     "team_color(#F7941D)はチームのオレンジ系ブランドカラーを近似したもので、公式の色指定ではありません。",
     "Wikimedia Commons・Flickrで、所属選手やチーム、RRQが出場した大会(Masters Toronto 2025、Champions Paris 2025、VCT Pacific)の再利用可能な写真は見つかりませんでした。そのためヒーロー画像はnullにしています。",
-    "Riot公式ページの掲載日は2026年10月22日、Liquipediaは10月21日と記載しています(時差によるものと思われます)。"
+    "Riot公式ページの掲載日は2026年10月22日、Liquipediaは10月21日と記載しています(時差によるものと思われます)。",
+    "crazyguyのGAM Esports移籍(Sheep Esports、2026-11-09)とFadedのヘッドコーチ就任は、11月26日時点でも報道のみで、チームの発表は確認できていません。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

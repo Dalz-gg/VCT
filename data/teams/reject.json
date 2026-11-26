@@ -15,10 +15,13 @@
   },
   "team_color": "#E8E8E8",
   "path_2027": {
-    "text": "2027 VCT Pacific Kickoff Japan Qualifier の招待チームには入っていません。出場する場合はオープン予選からですが、11月16日時点で出場の発表は確認できていません。",
-    "status": "unverified",
+    "text": "日本予選(2027 VCT Pacific Kickoff Japan Qualifier)のオープン予選に、Aグループのシード(初戦免除)として出場しています。11月23日までにグループのアッパーブラケットを勝ち抜き、11月29日のグループ決勝でPlayoffs進出をかけて戦います。",
+    "status": "confirmed",
     "sources": [
-      "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2124804820968378691",
+      "https://valorantnews.jp/archives/169798",
+      "https://valorantnews.jp/archives/169866",
+      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
     ]
   },
   "history": {
@@ -63,7 +66,7 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-26",
     "status": "confirmed",
     "sources": [
       "https://prtimes.jp/main/html/rd/p/000000528.000050979.html",
@@ -71,7 +74,9 @@
       "https://x.com/RC_REJECT/status/2116364760593883574",
       "https://x.com/RC_REJECT/status/2000053132529992051",
       "https://x.com/RC_REJECT/status/1968631084079628652",
-      "https://liquipedia.net/valorant/REJECT"
+      "https://liquipedia.net/valorant/REJECT",
+      "https://x.com/RC_REJECT/status/2124337069808037929",
+      "https://valorantnews.jp/archives/169831"
     ],
     "players": [
       {
@@ -80,7 +85,7 @@
         "country": "日本",
         "role": "デュエリスト（推定）",
         "photo": null,
-        "note": "2025年12月に ZETA DIVISION から復帰。2026年シーズンの登録メンバー。2027年の契約は未発表です。"
+        "note": "2025年12月に ZETA DIVISION から復帰。2026年シーズンの登録メンバー。2026年11月22日のロスター発表で2027年も在籍。"
       },
       {
         "ign": "Yoshiii",
@@ -88,7 +93,7 @@
         "country": "フィリピン",
         "role": "センチネル（推定）",
         "photo": null,
-        "note": "2025年7月加入。2026年シーズンの登録メンバー。2027年の契約は未発表です。"
+        "note": "2025年7月加入。2026年シーズンの登録メンバー。2026年11月22日のロスター発表で2027年も在籍。"
       },
       {
         "ign": "Jremy",
@@ -96,7 +101,7 @@
         "country": "フィリピン",
         "role": "デュエリスト（推定）",
         "photo": null,
-        "note": "2025年9月加入。2026年シーズンの登録メンバー。2027年の契約は未発表です。"
+        "note": "2025年9月加入。2026年シーズンの登録メンバー。2026年11月22日のロスター発表で2027年も在籍。"
       },
       {
         "ign": "BRIAN",
@@ -104,7 +109,15 @@
         "country": "日本",
         "role": "IGL（司令塔）",
         "photo": null,
-        "note": "2026年5月に約1年ぶりに復帰（チーム発表でIGLと紹介）。2027年の契約は未発表です。"
+        "note": "2026年5月に約1年ぶりに復帰（チーム発表でIGLと紹介）。2026年11月22日のロスター発表で2027年も在籍。"
+      },
+      {
+        "ign": "Pkm",
+        "name": null,
+        "country": "韓国",
+        "role": "デュエリスト(報道)",
+        "photo": null,
+        "note": "2026年11月22日加入(チーム発表)。元Nongshim RedForce・T1アカデミーで、2026年はQT DIG∞でVCJ Season Finals優勝。"
       }
     ],
     "staff": [
@@ -156,11 +169,10 @@
   },
   "image_credits": [],
   "open_questions": [
-    "11月16日時点で在籍が確認できる選手は4人です。コントローラーの Persia は10月31日に契約満了で退団し、hiroronn は9月に LFT（移籍先募集）を表明して Liquipedia では非アクティブ扱いです。5人目は未発表です。",
-    "2027年のロスターや日本予選への出場は、公式にはまだ発表されていません（11月16日がエントリー締め切り）。",
+    "2026年11月22日、Pkmの加入で2027年の5人(Dep・BRIAN・Yoshiii・Jremy・Pkm)がそろったとチームが発表しました。コントローラーのPersiaは10月31日に退団、hiroronnは非アクティブ扱いです。",
     "コーチ陣の2027年の契約状況は未発表です。スタッフは2026年シーズン時点の情報です。",
     "BRIAN 以外のロールは VLR.gg の通算使用エージェントからの推定です。",
     "team_color（#E8E8E8）は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

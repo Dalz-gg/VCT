@@ -70,7 +70,7 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-17",
+    "as_of": "2026-11-26",
     "status": "reported",
     "sources": [
       "https://liquipedia.net/valorant/FULL_SENSE",
@@ -79,7 +79,10 @@
       "https://www.thespike.gg/valorant/news/vct-2027-roster-changes/9236",
       "https://valorantesports.com/en-US/teams/full-sense",
       "https://x.com/fullsense_gg/status/2122584649214107979",
-      "https://valorantnews.jp/archives/169726"
+      "https://valorantnews.jp/archives/169726",
+      "https://x.com/fullsense_gg/status/2125152451892498543",
+      "https://x.com/fullsense_gg/status/2125182661895323834",
+      "https://x.com/fullsense_gg/status/2123008313948295177"
     ],
     "players": [
       {
@@ -88,7 +91,7 @@
         "country": "タイ",
         "role": "コントローラー(使用エージェントからの推定)",
         "photo": null,
-        "note": "2026年7月から先発メンバー。2025年にも在籍していました"
+        "note": "2026年7月から先発メンバー。2025年にも在籍。11月24日にチームが契約更新を発表しました。"
       },
       {
         "ign": "Leviathan",
@@ -112,7 +115,7 @@
         "country": "タイ",
         "role": "デュエリスト(使用エージェントからの推定)",
         "photo": null,
-        "note": "2026年11月8日に非アクティブになり、他チームとの交渉が許可されたと報じられています"
+        "note": "2026年11月8日に非アクティブとなり他チームとの交渉が許可されましたが、11月24日にチームが契約更新を発表しました。"
       }
     ],
     "staff": [
@@ -174,6 +177,7 @@
   ],
   "open_questions": [
     "2027年のロースターは公式発表前です。2026年オフの動き:Crwsが2026-08-22に引退、Primmieが10-23に退団、thyyが10-27に退団、JitBoyS・killuaが11-08に非アクティブ(VLR.gg・Liquipedia)。",
+    "2026年11月18日にPrimmieの退団(翌19日にPaper Rexへ加入)、11月24日にkilluaとseph1rothの契約更新をチームが発表しました。JitBoySとLeviathanの再契約を伝えるまとめサイトもありますが、チームの投稿は確認できていません。",
     "2026年11月17日、チームがCrwsのヘッドコーチ就任(契約更新)を発表しました。前ヘッドコーチFrosTの今後については、発表で触れられていません。",
     "移籍の噂:The Spikeの移籍まとめ(2026-11-13更新)はFULL SENSEの噂ラインナップを「seph1roth, Leviathan, Kr1stal」とし、Kr1stal(Savva Fedorov、ロシア、元Global Esports)の加入を「Rumored」としています。Sheep Esportsは別のラインナップ(JitBoyS, Killua, Kr1stal, seph1roth)を伝えているとの検索結果がありましたが、記事はアクセスがブロックされ確認できませんでした。",
     "Riot公式チームページ(valorantesports.com)のロースター欄はJitBoyS, Killua, Leviathan, Primmie, seph1roth, thyy, コーチにCrws・FrosTと古い情報のままです(Crwsは選手として掲載)。",
@@ -184,5 +188,5 @@
     "写真:Wikimedia Commons(チーム名・選手名・大会名で検索)とOpenverse(FlickrのCC画像)を探しましたが、再利用できる写真は見つかりませんでした。",
     "チームカラー(#FF7300)は運営提供のロゴの色に合わせました。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

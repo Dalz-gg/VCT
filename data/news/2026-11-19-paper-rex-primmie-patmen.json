@@ -1,0 +1,49 @@
+{
+  "id": "2026-11-19-paper-rex-primmie-patmen",
+  "date": "2026-11-19",
+  "title": "Paper RexにPrimmie選手とPatMen選手が加入、2027年の5人がそろう",
+  "category": "移籍・ロスター",
+  "regions": [
+    "Pacific"
+  ],
+  "teams": [
+    "paper-rex",
+    "full-sense"
+  ],
+  "summary": "Paper Rexが、タイのPrimmie選手とフィリピンのPatMen選手の加入を発表しました。残留のf0rsakeN選手、something選手、invy選手と合わせて、2027年の5人がそろいました。",
+  "body": [
+    "Primmie選手は前日の11月18日にFULL SENSEからの退団が発表されていました。2026年はFULL SENSEでStage 1準優勝(決勝の相手はPaper Rex)とMasters London出場に貢献しています。PatMen選手は2025年にPaper Rexに在籍し、2026年はGlobal Esportsでプレーしていて、約1年ぶりの復帰です。",
+    "Paper Rexは10月31日にJinggg選手とd4v41選手の退団を発表していました。ヘッドコーチはこれまでどおりalecksさんです。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Paper Rex 公式X(ロスター発表)",
+      "url": "https://x.com/pprxteam/status/2123295238848647258"
+    },
+    {
+      "title": "THANK YOU FOR EVERYTHING, PRIMMIE(FULL SENSE 公式X)",
+      "url": "https://x.com/fullsense_gg/status/2123008313948295177"
+    },
+    {
+      "title": "「Paper Rex」にPrimmie / PatMenが正式加入(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169750"
+    },
+    {
+      "title": "「FULL SENSE」よりPrimmieが脱退(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169741"
+    }
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_posts": [
+    "https://x.com/pprxteam/status/2123295238848647258",
+    "https://x.com/fullsense_gg/status/2123008313948295177"
+  ],
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HXdx5ozbsAAR1JP?format=jpg&name=medium",
+    "post": "https://x.com/pprxteam/status/2123295238848647258",
+    "account": "@pprxteam",
+    "alt": "slide to reveal our roster (finally)"
+  }
+}

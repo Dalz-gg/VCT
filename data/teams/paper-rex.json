@@ -126,14 +126,17 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
-    "status": "reported",
+    "as_of": "2026-11-26",
+    "status": "confirmed",
     "sources": [
       "https://www.vlr.gg/team/624",
       "https://liquipedia.net/valorant/Paper_Rex",
       "https://www.vlr.gg/782896/paper-rex-parts-ways-with-jinggg-after-five-years",
       "https://www.vlr.gg/780050/d4v41-announces-lft-status-after-six-years-with-paper-rex",
-      "https://www.strafe.com/news/read/paper-rex-announces-jinggg-and-d4v41-departures-ahead-of-vct-2027/"
+      "https://www.strafe.com/news/read/paper-rex-announces-jinggg-and-d4v41-departures-ahead-of-vct-2027/",
+      "https://x.com/pprxteam/status/2123295238848647258",
+      "https://valorantnews.jp/archives/169750",
+      "https://www.fragster.com/paper-rex-valorant-roster-vct-2027/"
     ],
     "players": [
       {
@@ -142,7 +145,7 @@
         "country": "インドネシア",
         "role": "コントローラー(フレックス)",
         "photo": null,
-        "note": "2021年2月加入。2027年シーズンの残留はチーム未発表(Sheep Esportsが残留見込みと報道)。"
+        "note": "2021年2月加入。2026年11月19日のチームのロスター発表で2027年も在籍。"
       },
       {
         "ign": "something",
@@ -150,7 +153,7 @@
         "country": "ロシア",
         "role": "デュエリスト",
         "photo": null,
-        "note": "2023年3月加入。2027年シーズンの残留はチーム未発表(Sheep Esportsが残留見込みと報道)。"
+        "note": "2023年3月加入。2026年11月19日のチームのロスター発表で2027年も在籍。Pacificの地域内選手(インポート枠の対象外)として認められたと報じられています。"
       },
       {
         "ign": "invy",
@@ -159,6 +162,22 @@
         "role": "イニシエーター",
         "photo": null,
         "note": "2025年12月加入。"
+      },
+      {
+        "ign": "Primmie",
+        "name": null,
+        "country": "タイ",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月19日加入(チーム発表)。前所属はFULL SENSE(11月18日退団)。"
+      },
+      {
+        "ign": "PatMen",
+        "name": null,
+        "country": "フィリピン",
+        "role": "イニシエーター(報道)",
+        "photo": null,
+        "note": "2026年11月19日加入(チーム発表)。2025年に在籍していて、2026年はGlobal Esports。約1年ぶりの復帰です。"
       }
     ],
     "staff": [
@@ -228,9 +247,9 @@
     }
   ],
   "open_questions": [
-    "2026年10月31日にJinggg選手とd4v41選手の退団をチームが発表(X投稿 https://x.com/pprxteam/status/2116499822173671558 ほか。X本文は直接開けず、VLR・Strafeの記事で確認)。現在の登録選手は3人のみで、2027年シーズンの残り2人以上は未発表です。",
-    "Lion Esports(2026-11-17)は、somethingがRiotから地域内(APAC)の選手として認められ、インポート枠を使わずに出場できると報じています(Valorant News Japan・VALORANT4JPで確認)。Riotとチームの発表はなく、条件も不明です。",
-    "Sheep Esports(Strafe経由で確認)は、PatMen選手(2025年に在籍、2026年はGlobal Esports)の復帰見込みを報じていますが、公式発表はありません。Sheep Esportsの記事本文は取得できませんでした(403)。",
+    "2026年10月31日にJinggg選手とd4v41選手の退団をチームが発表。11月19日にPrimmie選手とPatMen選手の加入を発表し、f0rsakeN・something・invyと合わせて5人がそろいました(Valorant News Japan・Fragsterで確認。X投稿は画像中心のため本文の文字では確認できていません)。",
+    "somethingの地域内選手(インポート枠の対象外)としての認定は、Lion Esports(2026-11-17)の報道のあと、Valorant News Japan(11月21日)とFragster(11月23日)が「11月20日に承認され、正式に発表された」と伝えています。チーム・Riotの発表そのものは確認できていません。",
+    "Jinggg選手は2026年11月26日にAll Gamers(VCT China)へ加入したとValorant News Japanが伝えていますが、All Gamersの発表投稿は確認できていません。",
     "d4v41選手のXi Lai Gaming加入報道が検索結果にありましたが、記事本文は開けておらず未確認です。",
     "選手の役割(ロール)は、VLR.ggの直近の使用エージェントから判断したもので、チームの公式表記ではありません。",
     "f0rsakeN選手・something選手の2027年の契約状況は公式に確認できていません。2024年の延長発表ではf0rsakeN選手が2026年までとされていました。",
@@ -239,5 +258,5 @@
     "team_color(#E5197E)はチームのピンク系ブランドカラーを近似したもので、公式の色指定ではありません。",
     "Wikimedia Commons・Flickrで、所属選手の再利用可能な写真は見つかりませんでした。ヒーロー画像はチーム自体ではなく、準優勝した大会(Champions 2023)の会場写真です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }

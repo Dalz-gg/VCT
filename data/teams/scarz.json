@@ -15,11 +15,13 @@
   },
   "team_color": "#C8102E",
   "path_2027": {
-    "text": "2027 VCT Pacific Kickoff Japan Qualifier への出場を前提とした発表（Kellan 選手の出場見送り）をしています。招待チームではないため、オープン予選から出場する見込みです。",
+    "text": "日本予選のオープン予選にEグループで出場し、シードのTEAM Zを破ってグループのアッパーブラケットを勝ち抜きました。11月29日のグループ決勝でPlayoffs進出をかけて戦います。",
     "status": "confirmed",
     "sources": [
-      "https://x.com/SCARZ5/status/2117081764380189128",
-      "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2124804820968378691",
+      "https://valorantnews.jp/archives/169798",
+      "https://valorantnews.jp/archives/169866",
+      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
     ]
   },
   "history": {
@@ -56,7 +58,7 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-26",
     "status": "reported",
     "sources": [
       "https://liquipedia.net/valorant/SCARZ",
@@ -64,7 +66,9 @@
       "https://www.scarz.net/news/26041002/",
       "https://x.com/SCARZ5/status/2117081764380189128",
       "https://www.scarz.net/news/26101001/",
-      "https://youtu.be/DJ_Bs5n0xvU"
+      "https://youtu.be/DJ_Bs5n0xvU",
+      "https://x.com/zetadivision/status/2123687797986840744",
+      "https://valorantnews.jp/archives/169776"
     ],
     "players": [
       {
@@ -106,6 +110,14 @@
         "role": "デュエリスト（推定）",
         "photo": null,
         "note": "チームに所属を続けますが、日本予選の出場年齢の条件により、2027 VCT Pacific Kickoff Japan Qualifier への出場を見送ると公式発表されています。"
+      },
+      {
+        "ign": "yamahamu",
+        "name": null,
+        "country": "日本",
+        "role": "デュエリスト(Yoru中心と報道)",
+        "photo": null,
+        "note": "ZETA DIVISIONのアカデミーから、VCT 2027 Pacific Kickoffの出場期間が終わるまでの期限付き移籍(2026年11月20日にZETA DIVISIONが発表)。"
       }
     ],
     "staff": [
@@ -154,11 +166,11 @@
   "image_credits": [],
   "open_questions": [
     "thiefy・SacrificE・Yamada・Kellan の加入は、Liquipedia と VLR.gg がチームの YouTube 動画（THE ART OF WAR Ep.04）を出典に記載しているもので、公式のテキスト発表は確認できませんでした。動画の中身も確認できていません。",
-    "Kellan が出場を見送るため、日本予選に出られる選手は gray・thiefy・SacrificE・Yamada の4人です。5人目（または控え）の発表は確認できませんでした。11月2日の公式投稿の続き（画像部分）は読めていません。",
+    "Kellan が出場を見送るため、日本予選に出られる選手は gray・thiefy・SacrificE・Yamada と、11月20日に期限付きで加入したyamahamuの5人と考えられますが、予選の出場メンバーはチームから発表されていません。",
     "Kellan の生年月日は確認できていません（予選は初戦の時点で17歳以上が条件）。",
     "VCJ 2026 Split 2 の成績を確認できませんでした。チームは Split 1・Split 2 に出場したと発表しています。",
     "選手のロールは公式発表に記載がなく、VLR.gg の通算使用エージェントからの推定です。",
     "team_color（#C8102E）は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-26"
 }
