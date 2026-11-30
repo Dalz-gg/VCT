@@ -1,0 +1,67 @@
+{
+  "id": "2026-11-29-japan-playoffs-teams",
+  "date": "2026-11-29",
+  "title": "日本予選Playoffsの8チームが決定、LFTと雨のち晴れも勝ち抜く",
+  "category": "結果",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "reject",
+    "fennel",
+    "murash-gaming",
+    "lft",
+    "scarz",
+    "amenochihare",
+    "detonation-focusme",
+    "qt-dig"
+  ],
+  "summary": "日本のオープン予選が11月29日に終わり、REJECT、FENNEL、MURASH GAMING、LFT、SCARZ、雨のち晴れの6チームがPlayoffsに進みました。シードのDetonatioN FocusMe、QT DIG∞と合わせた8チームが、12月2日から戦います。",
+  "body": [
+    "29日の各グループ決勝は、A REJECT 2-0 IGZIST ACADEMY、B FENNEL 2-0 CREST GAMING ACADEMY、C MURASH GAMING 2-0 KADOKAWA FAV VANTAN、D LFT 2-0 INSOMNIA、E SCARZ 2-1 TEAM Z、F 雨のち晴れ 2-1 ASTREVAでした。TENNN選手らが集まったLFTは、アッパーブラケットで負けたINSOMNIAに決勝でやり返しました。雨のち晴れは若手中心のチームです。前日の28日には、Delightがローワーブラケットで敗退しています。",
+    "Playoffs(12月2日〜6日)はオンラインのダブルエリミネーション(2敗で敗退)で、全試合BO3です。組み合わせは11月30日の「VCT 2027 開幕特番」で発表されます。上位3チームが12月11日・12日のFinals(東京・シアターGロッソ)に進み、優勝した1チームだけが1月のPacific Kickoffに出られます。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Playoffsに進出する8チームが決定(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2127011626075472292"
+    },
+    {
+      "title": "Open Qualifiers Day 4 結果発表(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2127011290908672123"
+    },
+    {
+      "title": "Open Qualifiers Day 3 結果発表(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2126619091498926248"
+    },
+    {
+      "title": "RC / FL / MRG / LFT / SZ / 雨のち晴れ が12/2開幕のプレイオフ進出決定(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169951"
+    },
+    {
+      "title": "Day3が終了、Delightの敗退が決定(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169923"
+    },
+    {
+      "title": "VCT 2027: Pacific Kickoff - Japan Qualifier(VLR.gg)",
+      "url": "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
+    },
+    {
+      "title": "プレーオフ進出8チーム決定(Negitaku)",
+      "url": "https://www.negitaku.org/news/n-27974"
+    }
+  ],
+  "x_posts": [
+    "https://x.com/valesports_jp/status/2127011626075472292",
+    "https://x.com/valesports_jp/status/2127011290908672123"
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HYSoYxba0AE50dx?format=jpg&name=medium",
+    "post": "https://x.com/valesports_jp/status/2127011626075472292",
+    "account": "@valesports_jp",
+    "alt": "2027 VCT Pacific Kickoff Japan Qualifier Playoffs に進出する8チーム…"
+  }
+}

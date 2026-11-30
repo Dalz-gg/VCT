@@ -15,11 +15,12 @@
   },
   "team_color": "#5B6CFF",
   "path_2027": {
-    "text": "11月22日から始まる日本オープン予選に出る予定です(Yotaa選手の投稿)。オープン予選の上位6チームが、招待2チームとともに日本予選のプレーオフに進みます。",
+    "text": "日本予選のオープン予選Fグループに出場。アッパーブラケット決勝で雨のち晴れに敗れ、ローワーブラケットを勝ち上がりましたが、11月29日のグループ決勝で再び雨のち晴れに1-2で敗れ、Playoffsには進めませんでした。",
     "status": "confirmed",
     "sources": [
-      "https://x.com/YotaaVLR/status/2122624410633072651",
-      "https://valorantnews.jp/archives/169510"
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
     ]
   },
   "history": {
@@ -123,5 +124,5 @@
     "日本予選への出場は Yotaa 選手の投稿によるもので、出場チーム一覧(11月21日発表予定)での確認が必要です。",
     "name_kana と team_color は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-17"
+  "researched_at": "2026-11-30"
 }

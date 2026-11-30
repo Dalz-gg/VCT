@@ -61,15 +61,23 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-28",
     "status": "confirmed",
     "sources": [
-      "https://valorantesports.com/en-US/teams/gam-esports",
-      "https://liquipedia.net/valorant/GAM_Esports",
-      "https://www.thespike.gg/valorant/news/vct-2027-roster-changes/9236",
-      "https://gam.gg/news/vietnam-home-team-2027-vct-gam-esports"
+      "https://x.com/ValorantEsports/status/2126761706177355881",
+      "https://valo2asia.com/news/there-s-no-place-like-home-crazyguy-joins-gam-esports-for-vct-2027",
+      "https://valorantesports.com/en-US/teams/gam-esports"
     ],
-    "players": [],
+    "players": [
+      {
+        "ign": "crazyguy",
+        "name": "Ngô Công Anh",
+        "country": "ベトナム",
+        "role": "IGL(司令塔)",
+        "photo": null,
+        "note": "2026年11月28日、VCT公式Xが加入を発表。チーム初の選手。前所属はRRQ。"
+      }
+    ],
     "staff": []
   },
   "featured_players": [],
@@ -105,8 +113,8 @@
     }
   ],
   "open_questions": [
-    "2026-11-16時点でVALORANTの選手・コーチは公式に発表されていません(Riot公式チームページは「NO CURRENT ROSTER」、Liquipediaも登録なし)。gam.ggの発表では「ロースターは近日発表」。",
-    "移籍の噂:Sheep Esports(2026-11-09、情報筋)がRRQのcrazyguy(Ngô Công Anh、ベトナム、IGL=司令塔)の加入を報じ、The Spikeの移籍まとめでもGAMの欄に「CrazyGuy(Rumored)」とあります。Sheep Esportsの記事はアクセスがブロックされ本文を確認できず、VLR.ggではcrazyguyは現在もRRQ所属です。公式発表まで掲載しないでください。",
+    "2026年11月28日にcrazyguyの加入がVCT公式Xで発表されました。ほかの選手・コーチは11月30日時点で未発表です。GAM(@GAMValorant)自身の発表投稿は開いて確認できていません。",
+    "crazyguyの移籍はSheep Esports(11月9日)が先に報じ、11月28日に正式発表されました。",
     "パートナー発表日の食い違い:GAMのプレスリリースとVLR.ggは2026-10-20、Liquipediaは2026-10-21、Riot公式記事の日付は2026-10-22と表示されています(時差の可能性)。",
     "組織の創設年:gam.ggとLiquipediaは2014年、The Spikeの記事は「2016年」と書いており食い違いがあります。本データは2014年を採用。",
     "Liquipediaにある「VALORANT部門の設立日 2026-09-28」はチームのInstagram投稿が出典ですが、開けなかったため未確認です。",
@@ -115,5 +123,5 @@
     "VALORANT部門専用のXアカウント(@GAMValorant)がLiquipediaに載っていますが、links.x には公式サイトに載っているメインアカウント(@gamesportsvn)を入れました。",
     "写真:Wikimedia Commons(チーム名・関連選手・大会名で検索)とOpenverse(FlickrのCC画像)を探しましたが、再利用できる写真は見つかりませんでした。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-30"
 }

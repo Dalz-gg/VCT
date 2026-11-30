@@ -15,11 +15,11 @@
   },
   "team_color": "#FF7AB6",
   "path_2027": {
-    "text": "11月22日から始まる日本オープン予選に出る予定と報じられています。日本予選(2027 VCT Pacific Kickoff Japan Qualifier)は、オープン予選が11月21〜29日、プレーオフが12月1〜12日の予定で、招待チームはDetonatioN FocusMeとQT DIG∞の2チームと掲載されています。",
-    "status": "reported",
+    "text": "日本予選のオープン予選Cグループに出場しましたが、11月28日のローワーブラケット4回戦でRe:AUTHに1-2で敗れ、敗退しました。",
+    "status": "confirmed",
     "sources": [
-      "https://valorantnews.jp/archives/169612",
-      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2126619091498926248",
+      "https://valorantnews.jp/archives/169923"
     ]
   },
   "history": {
@@ -133,5 +133,5 @@
     "VLR.ggのチームページ(team/15596)は古いロスター(daydus / Mametu / Airy / Hands など)のままです。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-30"
 }

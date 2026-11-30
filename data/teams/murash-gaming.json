@@ -15,11 +15,13 @@
   },
   "team_color": "#F5A300",
   "path_2027": {
-    "text": "2027 VCT Pacific Kickoff Japan Qualifier に出場するロスターを公式に発表しています。招待枠ではないため、オープン予選（Open Qualifiers）から出場する見込みです。",
+    "text": "日本予選のオープン予選Cグループで勝ち抜き、11月29日のグループ決勝でKADOKAWA FAV VANTANに2-0で勝ってPlayoffsに進みました。Playoffs(12月2日〜6日、オンライン)は8チームのダブルエリミネーションで、上位3チームが12月11日・12日のFinals(シアターGロッソ)に進みます。組み合わせは11月30日の「VCT 2027 開幕特番」で発表されます。",
     "status": "confirmed",
     "sources": [
-      "https://murashgaming.co.jp/news/valorant_007/",
-      "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2127011626075472292",
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
     ]
   },
   "history": {
@@ -167,5 +169,5 @@
     "選手のロールは公式発表に記載がありません。Caedye・Seoldam・Xdll は VLR.gg の記事、他は VLR.gg の通算使用エージェントからの推定です。",
     "team_color（#F5A300）は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-30"
 }

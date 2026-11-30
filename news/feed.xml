@@ -5,9 +5,54 @@
   <id>tag:vct-fan-guide,2026:news</id>
   <link rel="alternate" type="text/html" href="index.html"/>
   <link rel="self" type="application/atom+xml" href="feed.xml"/>
-  <updated>2026-11-24T00:00:00+09:00</updated>
+  <updated>2026-11-29T00:00:00+09:00</updated>
   <author><name>VCT FAN</name></author>
   <rights>本サイトは非公式のファンサイトです。Riot Games が承認・後援したものではなく、Riot Games または VALORANT の制作・運営に関わる方の見解を反映するものではありません。VALORANT および Riot Games は Riot Games, Inc. の商標または登録商標です。</rights>
+  <entry>
+    <title>日本予選Playoffsの8チームが決定、LFTと雨のち晴れも勝ち抜く</title>
+    <id>tag:vct-fan-guide,2026:news/2026-11-29-japan-playoffs-teams</id>
+    <link rel="alternate" type="text/html" href="2026-11-29-japan-playoffs-teams.html"/>
+    <updated>2026-11-29T00:00:00+09:00</updated>
+    <published>2026-11-29T00:00:00+09:00</published>
+    <category term="結果"/>
+    <summary>日本のオープン予選が11月29日に終わり、REJECT、FENNEL、MURASH GAMING、LFT、SCARZ、雨のち晴れの6チームがPlayoffsに進みました。シードのDetonatioN FocusMe、QT DIG∞と合わせた8チームが、12月2日から戦います。</summary>
+  </entry>
+  <entry>
+    <title>GAM Esportsがcrazyguy選手と契約、チーム初の選手に</title>
+    <id>tag:vct-fan-guide,2026:news/2026-11-28-gam-crazyguy</id>
+    <link rel="alternate" type="text/html" href="2026-11-28-gam-crazyguy.html"/>
+    <updated>2026-11-28T00:00:00+09:00</updated>
+    <published>2026-11-28T00:00:00+09:00</published>
+    <category term="移籍・ロスター"/>
+    <summary>ベトナムのGAM Esportsが、RRQで司令塔(IGL)を務めていたcrazyguy選手と2027年の契約を結びました。VCT公式アカウントが「新しいパートナーチームの最初の選手」として伝えています。</summary>
+  </entry>
+  <entry>
+    <title>ZETA DIVISIONが2027年のロスターを発表、KEN選手・yatsuka選手が加入</title>
+    <id>tag:vct-fan-guide,2026:news/2026-11-27-zeta-2027-roster</id>
+    <link rel="alternate" type="text/html" href="2026-11-27-zeta-2027-roster.html"/>
+    <updated>2026-11-27T00:00:00+09:00</updated>
+    <published>2026-11-27T00:00:00+09:00</published>
+    <category term="移籍・ロスター"/>
+    <summary>ZETA DIVISIONが11月27日、KEN選手とyatsuka選手の加入と、Crazy RaccoonからAstellさんがヘッドコーチとして移籍することを発表しました。eKo選手・Absol選手・SyouTa選手と合わせて、2027年の5人がそろいました。</summary>
+  </entry>
+  <entry>
+    <title>VARRELが2027年のロスターを発表、韓国予選に挑戦</title>
+    <id>tag:vct-fan-guide,2026:news/2026-11-27-varrel-2027-roster</id>
+    <link rel="alternate" type="text/html" href="2026-11-27-varrel-2027-roster.html"/>
+    <updated>2026-11-27T00:00:00+09:00</updated>
+    <published>2026-11-27T00:00:00+09:00</published>
+    <category term="移籍・ロスター"/>
+    <summary>日本のチームVARRELが11月27日、2027年のロスターを発表しました。Foxy9選手・XuNa選手が残り、Ash選手、Jinboong選手、RaxcaL選手(Gen.Gから期限付き移籍)が加わります。VARRELは日本ではなく韓国の予選に出場します。</summary>
+  </entry>
+  <entry>
+    <title>日本予選Playoffsの組み合わせは11月30日の「VCT 2027 開幕特番」で発表</title>
+    <id>tag:vct-fan-guide,2026:news/2026-11-27-japan-playoffs-draw-show</id>
+    <link rel="alternate" type="text/html" href="2026-11-27-japan-playoffs-draw-show.html"/>
+    <updated>2026-11-27T00:00:00+09:00</updated>
+    <published>2026-11-27T00:00:00+09:00</published>
+    <category term="大会・日程"/>
+    <summary>日本予選Playoffsのトーナメント表を初めて公開する「VCT 2027 開幕特番」が、11月30日18時50分から配信されます。ゲストはLazさんとnethさんです。12月11日・12日のFinals(シアターGロッソ)の観戦チケットは、ローソンチケットで販売中です。</summary>
+  </entry>
   <entry>
     <title>FULL SENSEがkillua選手とseph1roth選手との契約更新を発表</title>
     <id>tag:vct-fan-guide,2026:news/2026-11-24-full-sense-renewals</id>
@@ -99,13 +144,13 @@
     <summary>FENNELが、Hals選手、JoxJo選手、Magnyi選手、muto選手、yutaro選手の5人で2027年を戦うと発表しました。コーチはEulerさんとsiegさんが続けます。</summary>
   </entry>
   <entry>
-    <title>VARRELは韓国予選へ、Ash選手・RaxcaL選手らの加入が報じられる</title>
+    <title>VARRELは韓国予選へ、Ash選手・RaxcaL選手らが加入(11月27日に正式発表)</title>
     <id>tag:vct-fan-guide,2026:news/2026-11-19-varrel-korea-reports</id>
     <link rel="alternate" type="text/html" href="2026-11-19-varrel-korea-reports.html"/>
     <updated>2026-11-19T00:00:00+09:00</updated>
     <published>2026-11-19T00:00:00+09:00</published>
     <category term="移籍・ロスター"/>
-    <summary>2026年までVCT Pacificで戦ったVARRELについて、Ash選手、RaxcaL選手、Jinboong選手の加入と、Foxy9選手・XuNa選手との再契約を海外メディアが報じました。VARRELは韓国予選のプレーオフにシードとして招待されていて、日本の予選には出ません。</summary>
+    <summary>2026年までVCT Pacificで戦ったVARRELについて、Ash選手、RaxcaL選手、Jinboong選手の加入と、Foxy9選手・XuNa選手との再契約を海外メディアが11月19日に報じ、11月27日にチームが正式に発表しました。VARRELは韓国予選のプレーオフに招待されていて、日本の予選には出ません。</summary>
   </entry>
   <entry>
     <title>Paper RexにPrimmie選手とPatMen選手が加入、2027年の5人がそろう</title>
@@ -177,16 +222,16 @@
     <updated>2026-11-13T00:00:00+09:00</updated>
     <published>2026-11-13T00:00:00+09:00</published>
     <category term="移籍・ロスター"/>
-    <summary>Crazy Raccoonの2027年のロスターについて、akame選手、Meiy選手、Aace選手、SugarZ3ro選手、CLZ選手が加わると報じられています。11月26日時点で、チームからの正式な発表はありません。</summary>
+    <summary>Crazy Raccoonの2027年のロスターについて、akame選手、Meiy選手、Aace選手、SugarZ3ro選手、CLZ選手が加わると報じられています。11月30日時点で、チームからの正式な発表はありません。</summary>
   </entry>
   <entry>
-    <title>ZETA DIVISIONにyatsuka選手が加入か、eKo選手ら3人は残留と報じられる</title>
+    <title>ZETA DIVISIONにyatsuka選手・KEN選手が加入、eKo選手ら3人は残留(11月27日に正式発表)</title>
     <id>tag:vct-fan-guide,2026:news/2026-11-12-zeta-yatsuka-reports</id>
     <link rel="alternate" type="text/html" href="2026-11-12-zeta-yatsuka-reports.html"/>
     <updated>2026-11-12T00:00:00+09:00</updated>
     <published>2026-11-12T00:00:00+09:00</published>
     <category term="移籍・ロスター"/>
-    <summary>ZETA DIVISIONの2027年ロスターに、元DFMのyatsuka選手が加わると海外メディアが報じました。KEN選手の加入と、移籍先を探していたeKo選手・Absol選手・SyouTa選手の残留もあわせて報じられています。チームからの正式な発表はまだありません。</summary>
+    <summary>ZETA DIVISIONの2027年ロスターに、元DFMのyatsuka選手と元CREST GAMING ZstのKEN選手が加わると海外メディアが11月12日に報じ、11月27日にチームが正式に発表しました。eKo選手・Absol選手・SyouTa選手は残留です。</summary>
   </entry>
   <entry>
     <title>MURASH GAMINGが2027年のロスターを発表、Caedye・Seoldam・Xdllが加入</title>
@@ -232,50 +277,5 @@
     <published>2026-11-03T00:00:00+09:00</published>
     <category term="移籍・ロスター"/>
     <summary>ZETA DIVISIONが、Xdll選手の契約満了による退団を発表しました。Xdll選手はのちにMURASH GAMINGへの加入が発表されています。</summary>
-  </entry>
-  <entry>
-    <title>VARRELがVALORANT部門の全選手・コーチとの契約を終了</title>
-    <id>tag:vct-fan-guide,2026:news/2026-11-03-varrel-releases</id>
-    <link rel="alternate" type="text/html" href="2026-11-03-varrel-releases.html"/>
-    <updated>2026-11-03T00:00:00+09:00</updated>
-    <published>2026-11-03T00:00:00+09:00</published>
-    <category term="日本"/>
-    <summary>VARRELが、VALORANT部門に所属する全選手とコーチングスタッフとの契約を、双方合意のうえで終了したと発表しました。</summary>
-  </entry>
-  <entry>
-    <title>T1がKDGヘッドコーチ、Meteor選手らとの別れを発表</title>
-    <id>tag:vct-fan-guide,2026:news/2026-11-02-t1-departures</id>
-    <link rel="alternate" type="text/html" href="2026-11-02-t1-departures.html"/>
-    <updated>2026-11-02T00:00:00+09:00</updated>
-    <published>2026-11-02T00:00:00+09:00</published>
-    <category term="移籍・ロスター"/>
-    <summary>T1が、ヘッドコーチのKDGさん、Masters Bangkok優勝メンバーのMeteor選手、Munchkin選手、DH選手との別れを発表しました。10月26日にはアカデミー(育成)チームの選手とコーチも全員退団しています。</summary>
-  </entry>
-  <entry>
-    <title>日本予選の招待チームはDetonatioN FocusMeとQT DIG∞</title>
-    <id>tag:vct-fan-guide,2026:news/2026-11-02-japan-qualifier-invites</id>
-    <link rel="alternate" type="text/html" href="2026-11-02-japan-qualifier-invites.html"/>
-    <updated>2026-11-02T00:00:00+09:00</updated>
-    <published>2026-11-02T00:00:00+09:00</published>
-    <category term="日本"/>
-    <summary>Kickoff日本予選で、DetonatioN FocusMe(DFM)とQT DIG∞の2チームが招待チームに選ばれました。2チームはオンライン予選が免除され、Playoffsから出場します。</summary>
-  </entry>
-  <entry>
-    <title>2027 VCT Pacific Kickoff 日本予選のエントリー開始、優勝1チームがKickoffへ</title>
-    <id>tag:vct-fan-guide,2026:news/2026-11-02-japan-kickoff-qualifier</id>
-    <link rel="alternate" type="text/html" href="2026-11-02-japan-kickoff-qualifier.html"/>
-    <updated>2026-11-02T00:00:00+09:00</updated>
-    <published>2026-11-02T00:00:00+09:00</published>
-    <category term="日本"/>
-    <summary>「2027 VCT Pacific Kickoff Japan Qualifier」のエントリーが始まりました。オンライン予選、Playoffs、オフラインのFinalsの3段階で行われ、優勝した1チームが2027年のPacific Kickoffに出場できます。Finalsは12月11日〜12日にシアターGロッソで開催予定です。</summary>
-  </entry>
-  <entry>
-    <title>DetonatioN FocusMe、選手4人とコーチ3人との契約終了を発表</title>
-    <id>tag:vct-fan-guide,2026:news/2026-11-02-dfm-releases</id>
-    <link rel="alternate" type="text/html" href="2026-11-02-dfm-releases.html"/>
-    <updated>2026-11-02T00:00:00+09:00</updated>
-    <published>2026-11-02T00:00:00+09:00</published>
-    <category term="移籍・ロスター"/>
-    <summary>DetonatioN FocusMeが、VALORANT部門の選手4人(Meiy、Akame、Caedye、yatsuka)とコーチ3人(Vorz、NorthernLights、Melofovia)との契約終了を発表しました。</summary>
   </entry>
 </feed>

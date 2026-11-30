@@ -16,13 +16,13 @@
   },
   "team_color": "#7B2CBF",
   "path_2027": {
-    "text": "育成チームの「IGZIST ACADEMY」として日本予選のオープン予選(Aグループ)に出場しています。グループのアッパーブラケット決勝でREJECTに敗れ、ローワーブラケット決勝でPlayoffs進出を目指します。",
+    "text": "育成チームの「IGZIST ACADEMY」として日本予選のオープン予選(Aグループ)に出場。ローワーブラケット決勝に勝ちましたが、11月29日のグループ決勝でREJECTに0-2で敗れ、Playoffsには進めませんでした。",
     "status": "confirmed",
     "sources": [
       "https://x.com/IGZIST_GG/status/2123691014489612515",
-      "https://valorantnews.jp/archives/169798",
-      "https://valorantnews.jp/archives/169866",
-      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
     ]
   },
   "history": {
@@ -154,5 +154,5 @@
     "popogachiは本人のX投稿で2026年9月10日に退団を報告していますが、チームの発表(10月26日)にも名前があります。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-11-30"
 }

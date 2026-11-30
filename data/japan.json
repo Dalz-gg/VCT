@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-26",
+  "as_of": "2026-11-30",
   "summary": {
     "text": "2026年まで日本の公式リーグだったVALORANT Challengers Japan(VCJ)はなくなり、2027年からは誰でも参加できる「オープン予選」が日本での入口になります。最初の目標は1月にタイ・バンコクで行われる「VCT Pacific Kickoff」で、日本予選(2027 VCT Pacific Kickoff Japan Qualifier)の優勝チーム1チームが出場権を得ます。予選はオンラインのOpen Qualifiers(11月22日〜29日)、Playoffs(12月2日〜6日)、東京・シアターGロッソでのオフラインFinals(12月11日・12日)の3段階です。DetonatioN FocusMeとQT DIG∞はシードとしてPlayoffsから出場します。日本のパートナーチームであるZETA DIVISIONとCrazy RaccoonはKickoffに直接出場します。",
     "status": "confirmed",
@@ -22,7 +22,7 @@
     },
     {
       "step": "日本オープン予選(Open Qualifiers)",
-      "text": "オンライン開催です。ダブルエリミネーション形式(2敗で敗退)で、全試合BO3(3マップ中2本先取)です。勝ち上がった6チームがPlayoffsへ進みます。参加チーム数によって開催日数が変わることがあり、公式配信は予定されていません。 11月21日にトーナメント表が発表され、約90チームがA〜Fの6グループに分かれました(各グループのシードはREJECT、FENNEL、MURASH GAMING、INSOMNIA、TEAM Z、WECC。WECCは辞退)。11月23日までに、REJECT、FENNEL、MURASH GAMING、INSOMNIA、SCARZ、雨のち晴れが各グループのアッパーブラケットを勝ち抜き、11月29日のグループ決勝に進んでいます。",
+      "text": "オンライン開催です。ダブルエリミネーション形式(2敗で敗退)で、全試合BO3(3マップ中2本先取)です。勝ち上がった6チームがPlayoffsへ進みます。参加チーム数によって開催日数が変わることがあり、公式配信は予定されていません。 11月21日にトーナメント表が発表され、約90チームがA〜Fの6グループに分かれました(各グループのシードはREJECT、FENNEL、MURASH GAMING、INSOMNIA、TEAM Z、WECC。WECCは辞退)。11月29日に全日程が終わり、各グループの1位としてREJECT(A)、FENNEL(B)、MURASH GAMING(C)、LFT(D)、SCARZ(E)、雨のち晴れ(F)がPlayoffsに進みました。グループ決勝の結果はA REJECT 2-0 IGZIST ACADEMY、B FENNEL 2-0 CREST GAMING ACADEMY、C MURASH GAMING 2-0 KADOKAWA FAV VANTAN、D LFT 2-0 INSOMNIA、E SCARZ 2-1 TEAM Z、F 雨のち晴れ 2-1 ASTREVAです。",
       "dates": "2026年11月22日(日)・23日(月・祝)・28日(土)・29日(日)",
       "status": "confirmed",
       "sources": [
@@ -32,27 +32,36 @@
         "https://x.com/valesports_jp/status/2123989783928263051",
         "https://x.com/valesports_jp/status/2124804820968378691",
         "https://valorantnews.jp/archives/169798",
-        "https://valorantnews.jp/archives/169866"
+        "https://valorantnews.jp/archives/169866",
+        "https://x.com/valesports_jp/status/2126619091498926248",
+        "https://x.com/valesports_jp/status/2127011290908672123",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "step": "日本予選Playoffs",
-      "text": "オンライン開催です。Open Qualifiersを勝ち抜いた6チームと、シードの2チーム(DetonatioN FocusMe、QT DIG∞)の計8チームによるダブルエリミネーション形式で、全試合BO3です。上位3チームがFinalsへ進みます。全試合が公式配信される予定です。",
+      "text": "オンライン開催です。Open Qualifiersを勝ち抜いた6チーム(REJECT、FENNEL、MURASH GAMING、LFT、SCARZ、雨のち晴れ)と、シードの2チーム(DetonatioN FocusMe、QT DIG∞)の計8チームによるダブルエリミネーション形式で、全試合BO3です。12月2日16時に開幕し、2日・3日にアッパーブラケット1回戦、4日にローワーブラケット1回戦、5日にアッパーブラケット準決勝、6日にローワーブラケットの残りの試合を行い、上位3チームがFinalsへ進みます。組み合わせは11月30日18時50分からの「VCT 2027 開幕特番」で抽選結果が発表されます。全試合がYouTube(@VALORANTjp)とTwitch(valorant_jpn)で公式配信されます。",
       "dates": "2026年12月2日(水)〜6日(日)",
       "status": "confirmed",
       "sources": [
         "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier",
-        "https://valorantnews.jp/archives/169510"
+        "https://valorantnews.jp/archives/169510",
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://x.com/valesports_jp/status/2126239605909569592",
+        "https://vctjp-open.com/2027-kickoff-finals/",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "step": "日本予選Finals",
-      "text": "東京・水道橋のシアターGロッソで、観客を入れたオフライン大会として行われます。12月11日にアッパーブラケット決勝とローワーブラケット決勝、12月12日にグランドファイナルを行います。グランドファイナルのみBO5(5マップ中3本先取)で、ほかはBO3です。優勝した1チームがPacific Kickoffの出場権を得ます。チケットなどの詳細は後日発表です。",
+      "text": "東京・水道橋のシアターGロッソで、観客を入れたオフライン大会として行われます。12月11日にアッパーブラケット決勝とローワーブラケット決勝、12月12日にグランドファイナルを行います。グランドファイナルのみBO5(5マップ中3本先取)で、ほかはBO3です。優勝した1チームがPacific Kickoffの出場権を得ます。観戦チケットはローソンチケットで11月21日12時から先着順で販売中で、DAY1・DAY2は別売り、税込で最前方・前方ブロック8,800円、中央ブロック6,600円です(1回4枚まで)。両日とも11時開場、12時開演の予定です。",
       "dates": "2026年12月11日(金)〜12日(土)",
       "status": "confirmed",
       "sources": [
         "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier",
-        "https://valorantnews.jp/archives/169510"
+        "https://valorantnews.jp/archives/169510",
+        "https://vctjp-open.com/2027-kickoff-finals/",
+        "https://fistbump-news.jp/article/2026/11/18/3218.html"
       ]
     },
     {
@@ -127,75 +136,108 @@
       "name": "MURASH GAMING",
       "slug": "murash-gaming",
       "roster_status": "announced",
-      "note": "HoneyBunny、MrTenzouEzが続投し、Caedye(元DFM)、Seoldam、Xdll(元ZETA DIVISION)が加入。コーチはReitaとmltdwn。日本予選に向けた5人がそろったとチームが発表しています(11月9日・11日)。 オープン予選Cグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。",
+      "note": "HoneyBunny、MrTenzouEzが続投し、Caedye(元DFM)、Seoldam、Xdll(元ZETA DIVISION)が加入。コーチはReitaとmltdwn。日本予選に向けた5人がそろったとチームが発表しています(11月9日・11日)。 オープン予選Cグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。 11月29日のグループ決勝に勝ち、Playoffs(12月2日〜)に進みました。",
       "status": "confirmed",
       "sources": [
         "https://valorantnews.jp/archives/169638",
         "https://valorantnews.jp/archives/169660",
-        "https://valorantnews.jp/archives/169866"
+        "https://valorantnews.jp/archives/169866",
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "DetonatioN FocusMe",
       "slug": "detonation-focusme",
       "roster_status": "unannounced",
-      "note": "Playoffsシード。11月2日にMeiy、Akame、Caedye、yatsukaの4選手とコーチ3名との契約終了を発表し、新しい選手・コーチを募集中です。2027年の選手はまだ発表されていません。",
+      "note": "Playoffsシード。11月2日にMeiy、Akame、Caedye、yatsukaの4選手とコーチ3名との契約終了を発表し、新しい選手・コーチを募集中です。2027年の選手はまだ発表されていません。 11月29日にPlayoffsの8チームがそろいましたが、DFMのロスターは11月30日時点で未発表(出場チーム一覧ではTBD)です。",
       "status": "confirmed",
       "sources": [
         "https://valorantnews.jp/archives/169499",
-        "https://valorantnews.jp/archives/169466"
+        "https://valorantnews.jp/archives/169466",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "QT DIG∞",
       "slug": "qt-dig",
       "roster_status": "announced",
-      "note": "Playoffsシード。日本人選手3名(misaya、kippei、yuran)の残留と、Meteor・TenTen兄弟の加入を発表。margaretとPkmは10月に退団しました。2025年4月にSengoku Gamingから改名したチームです。",
+      "note": "Playoffsシード。日本人選手3名(misaya、kippei、yuran)の残留と、Meteor・TenTen兄弟の加入を発表。margaretとPkmは10月に退団しました。2025年4月にSengoku Gamingから改名したチームです。 11月29日にPlayoffsの8チームがそろいました。",
       "status": "confirmed",
       "sources": [
         "https://valorantnews.jp/archives/169607",
         "https://valorantnews.jp/archives/159919",
         "https://valorantnews.jp/archives/99108",
-        "https://liquipedia.net/valorant/VCT/2027/Pacific/Kickoff/Japan"
+        "https://liquipedia.net/valorant/VCT/2027/Pacific/Kickoff/Japan",
+        "https://x.com/valesports_jp/status/2127011626075472292"
       ]
     },
     {
       "name": "REJECT",
       "slug": "reject",
       "roster_status": "announced",
-      "note": "VCJ 2026 Split 2準優勝。11月22日にPkm(元QT DIG∞)の加入を発表し、Dep、BRIAN、Yoshiii、Jremy、Pkmの5人がそろいました。オープン予選Aグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。",
+      "note": "VCJ 2026 Split 2準優勝。11月22日にPkm(元QT DIG∞)の加入を発表し、Dep、BRIAN、Yoshiii、Jremy、Pkmの5人がそろいました。オープン予選Aグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。 11月29日のグループ決勝に勝ち、Playoffs(12月2日〜)に進みました。",
       "status": "confirmed",
       "sources": [
         "https://x.com/RC_REJECT/status/2124337069808037929",
         "https://valorantnews.jp/archives/169831",
         "https://valorantnews.jp/archives/169303",
-        "https://valorantnews.jp/archives/169482"
+        "https://valorantnews.jp/archives/169482",
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "SCARZ",
       "slug": "scarz",
       "roster_status": "partial",
-      "note": "Art氏(元選手)がコーチとなって部門を立て直し中です。2026年9月に公開したKellan、SacrificE、Yamada、thiefy、grayに加え、11月20日にZETA DIVISIONアカデミーのyamahamuがKickoff出場期間終了まで期限付きで加入しました(Kellanは年齢条件で予選に出ません)。オープン予選Eグループでアッパーブラケットを勝ち抜きました(11月23日)。",
+      "note": "Art氏(元選手)がコーチとなって部門を立て直し中です。2026年9月に公開したKellan、SacrificE、Yamada、thiefy、grayに加え、11月20日にZETA DIVISIONアカデミーのyamahamuがKickoff出場期間終了まで期限付きで加入しました(Kellanは年齢条件で予選に出ません)。オープン予選Eグループでアッパーブラケットを勝ち抜きました(11月23日)。 11月29日のグループ決勝に勝ち、Playoffs(12月2日〜)に進みました。",
       "status": "confirmed",
       "sources": [
         "https://x.com/zetadivision/status/2123687797986840744",
         "https://valorantnews.jp/archives/169866",
-        "https://valorantnews.jp/archives/149446"
+        "https://valorantnews.jp/archives/149446",
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "FENNEL",
       "slug": "fennel",
       "roster_status": "announced",
-      "note": "VCJで3回優勝(2023 Split 1、2024 Split 1、2025年Split 3)。11月20日にHals、JoxJo(復帰)、Magnyi、muto、yutaroの2027年ロスターを発表。オープン予選Bグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。",
+      "note": "VCJで3回優勝(2023 Split 1、2024 Split 1、2025年Split 3)。11月20日にHals、JoxJo(復帰)、Magnyi、muto、yutaroの2027年ロスターを発表。オープン予選Bグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。 11月29日のグループ決勝に勝ち、Playoffs(12月2日〜)に進みました。",
       "status": "confirmed",
       "sources": [
         "https://x.com/FENNEL_official/status/2123733618942214376",
         "https://valorantnews.jp/archives/169782",
         "https://valorantnews.jp/archives/169712",
         "https://valorantnews.jp/archives/169561",
-        "https://x.com/FENNEL_official/status/2122268438336786776"
+        "https://x.com/FENNEL_official/status/2122268438336786776",
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://valorantnews.jp/archives/169951"
+      ]
+    },
+    {
+      "name": "LFT",
+      "slug": "lft",
+      "roster_status": "partial",
+      "note": "移籍先を探している選手が集まった即席チームです。TENNN、Anthem、Medusa、fukukeN、ryota-(前ZETA DIVISIONヘッドコーチ)、winnableが登録されていると報じられています。オープン予選Dグループで、グループ決勝でINSOMNIAに勝ってPlayoffsに進みました(11月29日)。",
+      "status": "confirmed",
+      "sources": [
+        "https://valorantnews.jp/archives/169821",
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://valorantnews.jp/archives/169951"
+      ]
+    },
+    {
+      "name": "雨のち晴れ",
+      "slug": "amenochihare",
+      "roster_status": "partial",
+      "note": "若手選手が集まったアマチュアのチームです。オープン予選Fグループで、アッパーブラケット決勝とグループ決勝でASTREVAに勝ち、Playoffsに進みました(11月29日)。メンバーはSayu、kellsea、yurimu、ayuta、yukiと報じられています。",
+      "status": "confirmed",
+      "sources": [
+        "https://x.com/valesports_jp/status/2127011626075472292",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
@@ -222,12 +264,13 @@
     {
       "name": "VARREL",
       "slug": "varrel",
-      "roster_status": "unannounced",
-      "note": "2026年はVCT Pacificに出場(Stage 2で4位)。2027〜2028年のパートナーには選ばれず、11月3日に全選手・コーチとの契約終了を発表しました。韓国予選のプレーオフに招待されていて、日本の予選には出ていません。Ash、RaxcaL、Jinboongの加入とFoxy9、XuNaの再契約が報じられています(11月19日、Sheep Esports)。",
-      "status": "reported",
+      "roster_status": "announced",
+      "note": "2026年はVCT Pacificに出場(Stage 2で4位)。2027〜2028年のパートナーには選ばれず、11月3日に全選手・コーチとの契約終了を発表しました。11月27日に2027年のロスター(Foxy9・XuNa残留、Ash・Jinboong・RaxcaL(Gen.Gから期限付き移籍)加入)を発表しました。韓国予選のプレーオフに招待されていて、日本の予選には出ていません。",
+      "status": "confirmed",
       "sources": [
+        "https://x.com/_VARREL/status/2126194310110757332",
+        "https://valorantnews.jp/archives/169902",
         "https://www.invenglobal.com/articles/28012/valorant-2027-vct-korea-qualifier-to-kick-off-on-the-25th",
-        "https://valorantnews.jp/archives/169762",
         "https://valorantnews.jp/archives/169521"
       ]
     },
@@ -235,61 +278,71 @@
       "name": "IGZIST",
       "slug": "igzist",
       "roster_status": "announced",
-      "note": "VCJ 2026 Season Finalsでベスト4。10月にトップチームの4選手とスタッフ3名が退団し、日本予選にはアカデミーの5人(katagiri、koro、Lime、Xyn、Hyun、コーチEROC)が「IGZIST ACADEMY」として出場しています(11月20日発表)。",
+      "note": "VCJ 2026 Season Finalsでベスト4。10月にトップチームの4選手とスタッフ3名が退団し、日本予選にはアカデミーの5人(katagiri、koro、Lime、Xyn、Hyun、コーチEROC)が「IGZIST ACADEMY」として出場しています(11月20日発表)。 ローワーブラケットを勝ち上がりましたが、11月29日のグループ決勝でREJECTに敗れました。",
       "status": "confirmed",
       "sources": [
         "https://x.com/IGZIST_GG/status/2123691014489612515",
         "https://valorantnews.jp/archives/169787",
         "https://valorantnews.jp/archives/169406",
-        "https://www.vlr.gg/event/2991"
+        "https://www.vlr.gg/event/2991",
+        "https://x.com/valesports_jp/status/2127011290908672123",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "CREST GAMING",
       "slug": "crest-gaming",
       "roster_status": "unannounced",
-      "note": "「CREST GAMING Zst」としてVCJ 2026 Split 1で初優勝。その後、選手・コーチが全員抜け、9月1日時点で所属選手がいない状態です。2027年の参戦は発表されていません。 日本予選には育成チームの「CREST GAMING ACADEMY」がBグループに出場し、アッパーブラケット決勝でFENNELに敗れました(11月23日)。トップチームの体制は発表されていません。",
+      "note": "「CREST GAMING Zst」としてVCJ 2026 Split 1で初優勝。その後、選手・コーチが全員抜け、9月1日時点で所属選手がいない状態です。2027年の参戦は発表されていません。 日本予選には育成チームの「CREST GAMING ACADEMY」がBグループに出場し、アッパーブラケット決勝でFENNELに敗れました(11月23日)。トップチームの体制は発表されていません。 アカデミーはローワーブラケットを勝ち上がり、11月29日のグループ決勝でFENNELに敗れました。",
       "status": "confirmed",
       "sources": [
         "https://valorantnews.jp/archives/131741",
         "https://valorantnews.jp/archives/146270",
         "https://www.vlr.gg/event/2847",
-        "https://valorantnews.jp/archives/169866"
+        "https://valorantnews.jp/archives/169866",
+        "https://x.com/valesports_jp/status/2127011290908672123",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "Delight",
       "slug": "delight",
       "roster_status": "announced",
-      "note": "11月8日に若手中心の新ロスター(ren、Sota、RONY、Ryuyan、chocolatte)を発表しました。2025年VCJ Split 3で3位。 オープン予選Cグループでは2回戦でgentsに敗れ、ローワーブラケットで勝ち残っています(11月23日時点)。",
+      "note": "11月8日に若手中心の新ロスター(ren、Sota、RONY、Ryuyan、chocolatte)を発表しました。2025年VCJ Split 3で3位。 オープン予選Cグループでは2回戦でgentsに敗れ、ローワーブラケットで勝ち残っています(11月23日時点)。 11月28日のローワーブラケット4回戦でRe:AUTHに1-2で敗れ、敗退しました。",
       "status": "confirmed",
       "sources": [
         "https://valorantnews.jp/archives/169612",
-        "https://valorantnews.jp/archives/169866"
+        "https://valorantnews.jp/archives/169866",
+        "https://x.com/valesports_jp/status/2126619091498926248",
+        "https://valorantnews.jp/archives/169923"
       ]
     },
     {
       "name": "ASTREVA",
       "slug": "astreva",
       "roster_status": "announced",
-      "note": "2026年11月17日にVALORANT部門を立ち上げ、Day1、Yotaa、Allen、SmiLe、Leame(控えSoa)、コーチHoliday・eleN0aHの体制を発表した新チームです。日本オープン予選に出る予定です。 オープン予選Fグループのアッパーブラケット決勝で雨のち晴れに敗れ、ローワーブラケットに回りました(11月23日)。",
+      "note": "2026年11月17日にVALORANT部門を立ち上げ、Day1、Yotaa、Allen、SmiLe、Leame(控えSoa)、コーチHoliday・eleN0aHの体制を発表した新チームです。日本オープン予選に出る予定です。 オープン予選Fグループのアッパーブラケット決勝で雨のち晴れに敗れ、ローワーブラケットに回りました(11月23日)。 11月29日のグループ決勝で雨のち晴れに1-2で敗れ、Playoffsには進めませんでした。",
       "status": "confirmed",
       "sources": [
         "https://x.com/ASTREVA_vlrt/status/2122615740306243772",
         "https://valorantnews.jp/archives/169729",
-        "https://valorantnews.jp/archives/169866"
+        "https://valorantnews.jp/archives/169866",
+        "https://x.com/valesports_jp/status/2127011290908672123",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
       "name": "INSOMNIA",
       "slug": "insomnia",
       "roster_status": "announced",
-      "note": "VCJ 2026 Split 1でベスト4。11月20日にさとぅーし、Karaage(続投)、Luca、DOZI、Jan(新加入)の2027年ロスターを発表。オープン予選Dグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。",
+      "note": "VCJ 2026 Split 1でベスト4。11月20日にさとぅーし、Karaage(続投)、Luca、DOZI、Jan(新加入)の2027年ロスターを発表。オープン予選Dグループのシードで、アッパーブラケットを勝ち抜きました(11月23日)。 11月29日のグループ決勝でLFTに0-2で敗れ、Playoffsには進めませんでした。",
       "status": "confirmed",
       "sources": [
         "https://x.com/insomnia_esp/status/2123689049953108286",
         "https://valorantnews.jp/archives/169779",
-        "https://www.vlr.gg/event/2847"
+        "https://www.vlr.gg/event/2847",
+        "https://x.com/valesports_jp/status/2127011290908672123",
+        "https://valorantnews.jp/archives/169951"
       ]
     },
     {
@@ -387,14 +440,16 @@
     }
   ],
   "open_questions": [
+    "Playoffsの組み合わせ(シードのDFM・QT DIG∞の初戦の相手を含む)は、11月30日18時50分の「VCT 2027 開幕特番」で発表される予定で、まだ確認できていません。",
+    "DetonatioN FocusMeの2027年ロスターは11月30日時点で未発表です(Playoffs出場チーム一覧でもTBD)。Playoffsは12月2日に始まります。",
+    "雨のち晴れとLFTの登録メンバーは報道(Valorant News Japan)によるもので、VLR.ggのチームページとは一致しない部分があります。",
     "Cup 1・Cup 2に向けた日本のオープン予選・プレイイン・地域Playoffsの日程と形式は、まだ発表されていません。",
     "Pacific Kickoffの日程(1月11日〜31日)はLiquipediaと報道によるもので、日本予選のページには書かれていません。",
-    "DetonatioN FocusMeの2027年ロスターは未発表です(11月26日時点)。Playoffsは12月2日から始まります。",
     "RIDDLE ORDERの撤退はオーナーの配信での発言の報道で、チームの正式発表は確認できていません。",
-    "NORTHEPTIONが2027年の予選に出ているかは確認できていません。VARRELは韓国予選に招待されています(Inven Global)。",
     "VCJ 2026 Split 1の優勝(CREST GAMING Zst)で得た国際大会への出場権の有無は確認できていません。",
     "2021年の大会構成は時期によって名称が異なり(Challengers 1・2、Masters、Finalsなど)、本データでは主要な決勝のみを記載しています。",
     "Liquipediaは調査中にアクセス制限(レート制限)がかかったため、一部ページ(VCJ一覧など)は確認できていません。",
-    "オープン予選の参加チーム数は、Valorant News Japanが「約90チーム」、VLR.ggが各グループ15チーム(計90)としています。公式の発表文で数は確認できていません。"
+    "オープン予選の参加チーム数は、Valorant News Japanが「約90チーム」、VLR.ggが各グループ15チーム(計90)としています。公式の発表文で数は確認できていません。",
+    "NORTHEPTIONが2027年の予選に出ているかは確認できていません。"
   ]
 }

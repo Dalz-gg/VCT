@@ -15,13 +15,13 @@
   },
   "team_color": "#2BB673",
   "path_2027": {
-    "text": "日本予選(2027 VCT Pacific Kickoff Japan Qualifier)のオープン予選に、Bグループのシード(初戦免除)として出場しています。11月23日までにグループのアッパーブラケットを勝ち抜き、11月29日のグループ決勝でPlayoffs進出をかけて戦います。",
+    "text": "日本予選のオープン予選Bグループで勝ち抜き、11月29日のグループ決勝でCREST GAMING ACADEMYに2-0で勝ってPlayoffsに進みました。Playoffs(12月2日〜6日、オンライン)は8チームのダブルエリミネーションで、上位3チームが12月11日・12日のFinals(シアターGロッソ)に進みます。組み合わせは11月30日の「VCT 2027 開幕特番」で発表されます。",
     "status": "confirmed",
     "sources": [
-      "https://x.com/valesports_jp/status/2124804820968378691",
-      "https://valorantnews.jp/archives/169798",
-      "https://valorantnews.jp/archives/169866",
-      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2127011626075472292",
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
     ]
   },
   "history": {
@@ -175,5 +175,5 @@
     "team_color（#2BB673）は仮の値です。運営者の確認が必要です。",
     "2027年の選手の国籍・ロールはValorant News Japanの記事によるもので、チームの発表には書かれていません。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-11-30"
 }

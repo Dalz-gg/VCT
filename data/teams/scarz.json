@@ -15,13 +15,13 @@
   },
   "team_color": "#C8102E",
   "path_2027": {
-    "text": "日本予選のオープン予選にEグループで出場し、シードのTEAM Zを破ってグループのアッパーブラケットを勝ち抜きました。11月29日のグループ決勝でPlayoffs進出をかけて戦います。",
+    "text": "日本予選のオープン予選Eグループで勝ち抜き、11月29日のグループ決勝でTEAM Zに2-1で勝ってPlayoffsに進みました。Playoffs(12月2日〜6日、オンライン)は8チームのダブルエリミネーションで、上位3チームが12月11日・12日のFinals(シアターGロッソ)に進みます。組み合わせは11月30日の「VCT 2027 開幕特番」で発表されます。",
     "status": "confirmed",
     "sources": [
-      "https://x.com/valesports_jp/status/2124804820968378691",
-      "https://valorantnews.jp/archives/169798",
-      "https://valorantnews.jp/archives/169866",
-      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2127011626075472292",
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
     ]
   },
   "history": {
@@ -172,5 +172,5 @@
     "選手のロールは公式発表に記載がなく、VLR.gg の通算使用エージェントからの推定です。",
     "team_color（#C8102E）は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-11-30"
 }

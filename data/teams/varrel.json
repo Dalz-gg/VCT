@@ -15,7 +15,7 @@
   },
   "team_color": "#1F6FEB",
   "path_2027": {
-    "text": "VCT 2027のパートナーには選ばれていません。韓国予選(2027 VCT Pacific Kickoff Korea Qualifier)のプレーオフに招待チームとして入ると報じられており、日本のオープン予選には出ない見込みです。",
+    "text": "VCT 2027のパートナーには選ばれていません。韓国予選(2027 VCT Pacific Kickoff Korea Qualifier)のプレーオフに招待チームとして出場し(初戦は11月30日から、Nongshim RedForceなどと同じ8チームの大会)、日本のオープン予選には出ていません。",
     "status": "reported",
     "sources": [
       "https://www.invenglobal.com/articles/28012/valorant-2027-vct-korea-qualifier-to-kick-off-on-the-25th",
@@ -72,16 +72,61 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-11-27",
     "status": "confirmed",
     "sources": [
-      "https://x.com/VARREL_VALORANT/status/2117466803656110527",
-      "https://www.vlr.gg/team/transactions/11229",
-      "https://valorantnews.jp/archives/169521"
+      "https://x.com/_VARREL/status/2126194310110757332",
+      "https://x.com/geng_gold/status/2126194317173706830",
+      "https://valorantnews.jp/archives/169902",
+      "https://fistbump-news.jp/article/2026/11/27/3264.html"
     ],
-    "players": [],
-    "staff": [],
-    "note": "選手はいません。2026年11月3日、Foxy9 / Klaus / XuNa / oonzmlp / Zexy / C1ndeR の6選手と、ヘッドコーチTK9・アナリストR3THMEとの契約終了が発表されました(双方合意)。2027年の新しいロスターはまだ発表されていません。"
+    "players": [
+      {
+        "ign": "Foxy9",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年から残留(再契約)。"
+      },
+      {
+        "ign": "XuNa",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年から残留(再契約)。"
+      },
+      {
+        "ign": "Ash",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月27日加入。元Gen.G。"
+      },
+      {
+        "ign": "Jinboong",
+        "country": "韓国",
+        "role": "コントローラー/IGL(報道)",
+        "photo": null,
+        "note": "2026年11月27日加入。元DetonatioN FocusMe。"
+      },
+      {
+        "ign": "RaxcaL",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月27日、Gen.Gから期限付き移籍(Gen.G発表)。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "TK9",
+        "role": "ヘッドコーチ(続投と報道)"
+      },
+      {
+        "ign": "Jovi",
+        "role": "アシスタントコーチ(元RRQ、報道)"
+      }
+    ]
   },
   "featured_players": [],
   "playstyle": {
@@ -107,11 +152,11 @@
   },
   "image_credits": [],
   "open_questions": [
-    "Sheep Esports(2026-11-19)は、Ash・RaxcaL(いずれも2026年はGen.G)・Jinboongの加入と、Foxy9・XuNaとの再契約を報じています(Valorant News Japanで確認)。チームの発表はありません。",
+    "2026年11月27日にロスターを発表(Foxy9・XuNa残留、Ash・Jinboong・RaxcaL加入)。Sheep Esports(11月19日)の報道どおりでした。コーチ(TK9続投・Jovi加入)はValorant News Japanの記事によるもので、発表画像の文字は確認していません。",
     "韓国予選への招待は、Inven Global(2026-11-01)とVLR.ggの大会ページで確認しましたが、VARRELやRiotの発表文は確認できていません。",
     "契約終了の人数が情報源で違います。valorantnews.jpはコーチのRainも含めて9名としていますが、VLR.ggではRainは2026年5月に退団済みとなっています。",
     "VLR.ggは「運営を日本から韓国へ移すとみられる」と書いていますが、チームの発表はありません。日本チームとして載せ続けるかは運営者の判断が必要です。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-11-30"
 }

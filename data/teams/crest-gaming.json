@@ -15,10 +15,12 @@
   },
   "team_color": "#F2B705",
   "path_2027": {
-    "text": "2026年11月16日時点で、2027年のトップチームのロスターや日本オープン予選へのエントリーは発表されていません。日本予選(2027 VCT Pacific Kickoff Japan Qualifier)は、オープン予選が11月21〜29日、プレーオフが12月1〜12日の予定で、招待チームはDetonatioN FocusMeとQT DIG∞の2チームと掲載されています。",
-    "status": "unverified",
+    "text": "トップチームの2027年ロスターは発表されていません。日本予選には育成チームの「CREST GAMING ACADEMY」がBグループで出場し、11月29日のグループ決勝でFENNELに0-2で敗れ、Playoffsには進めませんでした。",
+    "status": "confirmed",
     "sources": [
-      "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
     ]
   },
   "history": {
@@ -107,5 +109,5 @@
     "チーム名を「CREST GAMING」と「CREST GAMING Zst」のどちらで載せるか、運営者の確認が必要です。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-30"
 }

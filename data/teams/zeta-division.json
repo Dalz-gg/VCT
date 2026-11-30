@@ -84,9 +84,13 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-26",
-    "status": "reported",
+    "as_of": "2026-11-27",
+    "status": "confirmed",
     "sources": [
+      "https://zetadivision.com/news/2026/11/27/48824",
+      "https://x.com/zetadivision/status/2126239860759613471",
+      "https://x.com/crazyraccoon406/status/2126239701631664170",
+      "https://valorantnews.jp/archives/169910",
       "https://liquipedia.net/valorant/ZETA_DIVISION",
       "https://www.vlr.gg/team/5448/zeta-division",
       "https://zetadivision.com/news/2026/11/03/47546",
@@ -104,7 +108,7 @@
         "country": "韓国",
         "role": "イニシエーター／デュエリスト（フレックス）",
         "photo": null,
-        "note": "2026年10月22日から非アクティブ（控え）扱い。本人がXで移籍先を探している（LFT）と投稿したとLiquipediaが記録しています。2027年の去就は未発表です。"
+        "note": "2027年も残留(2026年11月27日の新体制発表、Valorant News Japan)。"
       },
       {
         "ign": "Absol",
@@ -112,7 +116,7 @@
         "country": "日本",
         "role": "デュエリスト（前に出て撃ち合う役）",
         "photo": null,
-        "note": "2025年12月にMURASH GAMINGから加入（公式発表）。2026年10月22日から非アクティブ扱い・LFT投稿ありとLiquipediaが記録。2027年の去就は未発表です。"
+        "note": "2027年も残留(2026年11月27日の新体制発表、Valorant News Japan)。2025年12月にMURASH GAMINGから加入。"
       },
       {
         "ign": "SyouTa",
@@ -120,13 +124,35 @@
         "country": "日本",
         "role": "センチネル／コントローラー",
         "photo": null,
-        "note": "2025年12月にMURASH GAMINGから加入（公式発表）。2026年10月22日から非アクティブ扱い・LFT投稿ありとLiquipediaが記録。2027年の去就は未発表です。"
+        "note": "2027年も残留(2026年11月27日の新体制発表、Valorant News Japan)。2025年12月にMURASH GAMINGから加入。"
+      },
+      {
+        "ign": "KEN",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月27日加入(チーム発表)。前所属はCREST GAMING Zstで、VCJ 2026 Split 1優勝。"
+      },
+      {
+        "ign": "yatsuka",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月27日加入(チーム発表)。ZETAアカデミー出身で、2026年はDetonatioN FocusMe。"
       }
     ],
     "staff": [
       {
+        "ign": "Astell",
+        "role": "ヘッドコーチ(2026年11月27日、Crazy Raccoonから移籍)"
+      },
+      {
         "ign": "XQQ",
-        "role": "アシスタントコーチ"
+        "role": "コーチ(チーム全体の管理)"
+      },
+      {
+        "ign": "JUNiOR",
+        "role": "アシスタントコーチ(アカデミーのコーチから転向)"
       },
       {
         "ign": "gya9",
@@ -136,13 +162,13 @@
   },
   "featured_players": [
     {
-      "ign": "SugarZ3ro",
-      "why": "2021年末からZETAで戦い続けてきたIGLで、チームの指示役として長く中心にいた選手です（ただし移籍報道あり。発表を待って差し替えてください）。",
+      "ign": "yatsuka",
+      "why": "ZETAアカデミー出身で、DFMでPacificリーグを経験して戻ってきた選手です。「原点」に戻ってチームを勝たせると話しています。",
       "draft": true
     }
   ],
   "playstyle": {
-    "text": "2027年のメンバーがまだ発表されていないため、プレースタイルは発表後に書き直す前提の下書きです。これまでは日本チームらしい連携の細かさと、試合中の指示役（IGL）を軸にした組み立てが持ち味として語られてきました。",
+    "text": "新しい5人とヘッドコーチAstellさんの組み合わせは、まだ公式戦をしていません。12月のRed Bull Home Groundなど、最初の試合を見てから書き直す前提の下書きです。",
     "draft": true
   },
   "highlights_2027": {
@@ -180,17 +206,17 @@
     }
   ],
   "open_questions": [
-    "2027年の選手ロースターは未発表です(2026-11-26時点)。SugarZ3roは2026年11月20日に契約満了で退団(公式発表)し、残る登録選手のeKo・Absol・SyouTaは2026年10月22日から非アクティブ(LFT投稿あり)です。",
-    "2026年11月20日、ヘッドコーチのryota-(ゲーミングアカデミー講師に就任)とコーチングアドバイザーのminiが契約満了で退団しました(公式発表)。後任のヘッドコーチは未発表です。同日、アカデミーのyamahamuがKickoff出場期間終了までSCARZへ期限付き移籍、yukiが退団しました。",
-    "Sheep Esports(2026-11-12)は、2027年のロスターをyatsuka(元DFM)、KEN(元CREST GAMING Zst)、eKo、Absol、SyouTaと報じています(Valorant News Japan・VALORANT4JPの記事で確認。Sheep Esportsの記事本文は未確認)。eKo・Absol・SyouTaは契約が2027年末まで残り、残留見込みとのことです。チームの発表はありません(11月26日時点)。",
+    "2027年のロスターは2026年11月27日に発表されました(KEN・yatsuka加入、eKo・Absol・SyouTa残留)。eKo・Absol・SyouTaの残留はValorant News Japanの記事で確認したもので、チームの発表文は新加入の4人(KEN・yatsuka・Astell・JUNiOR)を中心に書かれています。選手のロールは未発表です。",
+    "2026年11月20日、ヘッドコーチのryota-(ゲーミングアカデミー講師に就任)とコーチングアドバイザーのminiが契約満了で退団しました(公式発表)。後任のヘッドコーチは11月27日にAstell(Crazy Raccoonから移籍)と発表されました。同日、アカデミーのyamahamuがKickoff出場期間終了までSCARZへ期限付き移籍、yukiが退団しました。",
+    "Sheep Esports(2026-11-12)が報じたロスター(yatsuka・KEN・eKo・Absol・SyouTa)は、11月27日のチーム発表で確定しました。",
     "Xdllは2026年11月3日に契約満了で退団（公式発表）。Liquipediaは移籍先をMURASH GAMINGと記載していますが、公式発表では移籍先に触れていません。",
     "Riot発表の日付：valorantesports.comの記事は2026年10月22日付、Liquipediaの年表は10月21日付と記載（時差の可能性）。ZETA公式の発表は10月19日付です。",
     "Masters Reykjavík 2022の3位はGame*SparkとLiquipediaで確認。ZETA公式サイトのHISTORYページでは2022年4月の記載を見つけられませんでした。",
     "VALORANT Champions 2022の順位：ZETA公式は「9-13位」、Liquipediaは「9th-12th」と表記が異なるため、実績欄では「出場」とだけ記載しました。",
-    "staffの役職はLiquipedia／VLR.ggによる（ryota-のヘッドコーチ就任は2026年4月2日のチーム投稿が出典とされていますが、X投稿そのものは開いていません）。2027年のスタッフ体制は未発表です。",
+    "staffの役職は2026年11月27日のチーム発表とValorant News Japanによります。gya9のアナリストの役職はValorant News Japan・Negitakuの記載です。",
     "team_colorはチームの公式カラー指定が見つからなかったため、ブランドの白黒基調に合わせた仮の値です。",
     "選手写真：Wikimedia Commons と Flickr を検索しましたが、現ロースター選手の再利用可能な写真は見つかりませんでした。RiotのFlickr（valorantesports）にあるZETAの写真は「All rights reserved」のため使っていません。",
     "Absolの本名はLiquipedia・VLR.ggのローマ字表記（Kazuki Fujinoki）のみ確認。漢字表記は未確認です。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-11-30"
 }

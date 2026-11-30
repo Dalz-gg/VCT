@@ -80,7 +80,7 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-26",
+    "as_of": "2026-11-28",
     "status": "reported",
     "sources": [
       "https://www.vlr.gg/team/878",
@@ -88,17 +88,10 @@
       "https://www.vlr.gg/757192/warbirds-set-to-leave-the-rex-regum-qeon-flock",
       "https://www.vlr.gg/767709/xan-leaves-rex-regum-qeon",
       "https://www.gambling.com/news/esports/rex-regum-qeon-release-valorant-head-coach-jovi",
-      "https://x.com/teamrrqofficial/status/2124004880390181275"
+      "https://x.com/teamrrqofficial/status/2124004880390181275",
+      "https://x.com/ValorantEsports/status/2126761706177355881"
     ],
     "players": [
-      {
-        "ign": "crazyguy",
-        "name": "Ngô Công Anh",
-        "country": "ベトナム",
-        "role": "イニシエーター(IGL=司令塔)",
-        "photo": null,
-        "note": "2025年3月加入。VLRによると契約は2028年まで。"
-      },
       {
         "ign": "Jemkin",
         "name": "Maksim Batorov",
@@ -187,6 +180,7 @@
     }
   ],
   "open_questions": [
+    "IGLのcrazyguyは2026年11月28日にGAM Esportsへの加入が発表されました(VCT公式X)。RRQからの退団の発表は確認できていません。後任のIGLも未発表です。",
     "ヘッドコーチ:Joviさんが2026年9月14日に退任(本人発表、gambling.com・VLRで確認)。アシスタントコーチのWarbirdsさんも退団の意向を表明。後任としてDaniel \"Faded\" Hwangさんの就任をSheep Esports・LevelUpTalkが報じていますが、記事本文は開けず(403/502)、チームの公式発表も確認できていないため未確認です。",
     "Xan選手は2026年6月に加入しましたが、9月25日にフリーエージェントとして移籍先を探すと発表しました(VLRで確認)。Liquipediaは11月9日にBOOM Esportsへ移籍したと記載していますが(BOOM EsportsのX投稿が出典)、本文は直接確認していません。",
     "Monyet選手とKushy選手は、VLRの記事(2026年9月18日)によると契約が2026年で満了予定です。2027年に残るかどうかは公式に発表されていません。gambling.comの記事は、選手の契約状況について記事内で食い違う書き方をしています。",
@@ -198,5 +192,5 @@
     "Riot公式ページの掲載日は2026年10月22日、Liquipediaは10月21日と記載しています(時差によるものと思われます)。",
     "crazyguyのGAM Esports移籍(Sheep Esports、2026-11-09)とFadedのヘッドコーチ就任は、11月26日時点でも報道のみで、チームの発表は確認できていません。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-11-30"
 }
