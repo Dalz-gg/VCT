@@ -1,0 +1,30 @@
+name: Seed Supabase
+
+# 手動実行専用：data/ の記事・チームを Supabase に投入します。
+# 事前にリポジトリの Settings → Secrets and variables → Actions に
+# SUPABASE_URL と SUPABASE_SERVICE_ROLE_KEY を登録してください。
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "確認だけ(DBに書き込まない)"
+        type: boolean
+        default: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: supabase
+        run: npm ci
+      - name: Seed
+        working-directory: supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node seed/seed.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
