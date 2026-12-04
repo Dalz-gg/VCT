@@ -67,12 +67,12 @@ export default async function JapanPage() {
   const nFI = numIn(sPO?.text, /上位(\d+)チームがFinals/, 3);
   const nSlot = numIn(J.slots?.text, /出場枠は(\d+)枠/, 1);
   type RoadStep = { s: JapanPathStep; en: string; jp: string; big: string; sub: string; where: string; invite?: boolean; goal?: boolean };
-  const ROAD = [
+  const ROAD = ([
     sOQ && { s: sOQ, en: 'Open Qualifiers', jp: 'オープン予選', big: 'Open', sub: `誰でも参加 → ${nPass}チーム通過`, where: 'Online' },
     sPO && { s: sPO, en: 'Playoffs', jp: 'プレーオフ', big: String(nPO), sub: `${nPass}チーム＋招待${invited.length}`, where: 'Online', invite: invited.length > 0 },
     sFI && { s: sFI, en: 'Finals', jp: 'ファイナル', big: String(nFI), sub: `上位${nFI}チーム`, where: 'Theatre G-Rosso' },
     sKO && { s: sKO, en: 'Pacific Kickoff', jp: 'キックオフ', big: String(nSlot), sub: '優勝チームだけ', where: 'Bangkok', goal: true },
-  ].filter((x): x is RoadStep => !!x);
+  ] as (RoadStep | undefined)[]).filter((x): x is RoadStep => !!x);
   for (const x of steps) ctx.fact(`日本予選：${x.step}`, x);
 
   const road = (
@@ -108,7 +108,10 @@ export default async function JapanPage() {
     </Section>
   );
 
-  const tiles = ROAD.map((x) => ({ x, r: dateRange(x.s.dates) })).filter((t): t is { x: RoadStep; r: NonNullable<ReturnType<typeof dateRange>> } => !!t.r);
+  const tiles = ROAD.flatMap((x) => {
+    const r = dateRange(x.s.dates);
+    return r ? [{ x, r }] : [];
+  });
   const deadline = str(sEntry?.dates).split('〜')[1] || '';
   const dates = (
     <Section id="dates" tone="cream" num="02" head={<SecHead id="dates" kicker="Key Dates" en="Calendar" jp="日程" lead={deadline ? `エントリー締切は ${deadline}。` : ''} />}>

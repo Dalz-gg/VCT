@@ -1,11 +1,15 @@
 {
-  "name": "web",
+  "name": "vct-fan-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync": "node scripts/sync-static.mjs",
+    "predev": "node scripts/sync-static.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-static.mjs",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -17,5 +21,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

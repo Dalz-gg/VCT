@@ -12,8 +12,6 @@ export function disposer() {
     add(fn: () => void) {
       fns.push(fn);
     },
-    on<K extends keyof WindowEventMap>(target: Window, type: K, fn: (e: WindowEventMap[K]) => void, opts?: AddEventListenerOptions): void;
-    on(target: EventTarget, type: string, fn: (e: Event) => void, opts?: AddEventListenerOptions): void;
     on(target: EventTarget, type: string, fn: (e: Event) => void, opts?: AddEventListenerOptions) {
       target.addEventListener(type, fn, opts);
       fns.push(() => target.removeEventListener(type, fn, opts));

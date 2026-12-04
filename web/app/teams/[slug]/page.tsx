@@ -112,13 +112,14 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <div className="grid grid--5 grid--players">{five.map((p, i) => playerCard(ctx, t, p, i % 5, i))}</div>
     </div>
   );
+  type TextBlock = [en: string, jp: string, st: FactStatus | undefined, f: Fact];
   const texts = (
     [
-      history && (['History', '歩み', ctx.fact('歩み', history), history] as const),
-      playstyle && (['Playstyle', 'プレースタイル', undefined, playstyle] as const),
-      highlights && (['2027', '見どころ', undefined, highlights] as const),
-    ] as const
-  ).filter((x): x is readonly [string, string, FactStatus | undefined, Fact] => !!x);
+      history ? ['History', '歩み', ctx.fact('歩み', history), history] : null,
+      playstyle ? ['Playstyle', 'プレースタイル', undefined, playstyle] : null,
+      highlights ? ['2027', '見どころ', undefined, highlights] : null,
+    ] as (TextBlock | null)[]
+  ).filter((x): x is TextBlock => !!x);
   const overviewTexts = texts.length ? (
     <div className="block">
       <div className="grid grid--3">
