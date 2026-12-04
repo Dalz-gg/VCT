@@ -23,6 +23,7 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 - `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`(ログインなしコメントのボット判定)
 - `CRON_SECRET`(定期実行エンドポイントの保護)
 - `IP_HASH_SALT`
+- 任意: `NG_WORDS`(追加のNGワード、カンマ区切り)、`NEXT_PUBLIC_OPERATOR_DISCORD`(プライバシーポリシーに出す運営者の連絡先)
 環境変数が無いときもビルドと表示は通ること(ログイン・コメント等は「準備中」表示にフォールバック)。
 
 ## テーブル(主要カラムのみ。詳細は migrations が正)
@@ -33,6 +34,7 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 - `comments`(id uuid, news_id, parent_id NULL(返信は1段だけ), profile_id NULL, anon_name NULL, body, status: 'visible'|'hidden'|'deleted', ip_hash, report_count, good_count, created_at)
 - `comment_votes`(comment_id, profile_id NULL, anon_key NULL; グッドは1人1回)
 - `reports`(id, comment_id, reason, profile_id NULL, anon_key NULL, created_at, resolved)
+- `comment_blocks`(id, ip_hash, reason, expires_at, created_by, created_at) — 0005。匿名コメントの一時ブロック(24時間/7日)。admin のみ
 - 試合系:
   - `tournaments`(id, slug, name, region, tier, start_date, end_date, status: 'upcoming'|'live'|'finished', source, source_id, bracket jsonb, updated_at)
   - `matches`(id, tournament_id, round_label, bracket_side: 'upper'|'lower'|'final'|null, best_of, team1_slug, team2_slug, team1_name, team2_name, score1, score2, status: 'upcoming'|'live'|'finished', start_time timestamptz, stream_urls jsonb, source, source_id(VLRの試合ID), updated_at)
@@ -47,6 +49,13 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 - いいね・グッド・通報: 同様にサーバー経由、1人/1端末1回
 - news / teams / 試合系の書き込み: admin か service role のみ
 - 通報が3件で自動 hidden(DBトリガー)、管理ページで戻せる
+- ip_hash = sha256(IP + IP_HASH_SALT)。30日を過ぎたものは毎晩 NULL に(/api/cron/cleanup、Vercel Cron)
+- Turnstile のキーが無いあいだは、匿名コメントの連投制限を厳しく(1回/60秒・5回/時)+ honeypot。キーを入れると自動で Turnstile を使う
+
+## 実装メモ(P0 step 2 / P1、2026-12-04)
+- 詳細は web/README.md の「Supabase」。ニュースは Supabase から読み ISR(5分)、管理ページの保存で revalidatePath
+- 管理者 = profiles.role='admin' または ADMIN_DISCORD_IDS。初回ログイン時に role を admin に上げる
+- /admin(ニュース編集・コメント管理)、/me(プロフィール)、/privacy、/terms
 
 ## デザイン
 既存の `assets/css/site.css` / `assets/js/site.js` と content/DESIGN.md(押せる・押せないのルール含む)をそのまま使う。見た目は今の公開サイトと同じにする。

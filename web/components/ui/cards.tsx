@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { creditFor, playerPhoto, teamLogoFile, teamName, xImage, type XPost } from '@/lib/derive';
 import type { PageCtx } from '@/lib/page';
-import { arr, assetPath, assetSrc, dotDate, hexColor, jpDate, shortOf, sv, teamVars } from '@/lib/site';
+import { arr, assetPath, assetSrc, dotDate, hexColor, jpDate, safeUrl, shortOf, sv, teamVars } from '@/lib/site';
 import type { NewsItem, Player, Team, TeamLike } from '@/lib/types';
 import { Go, Silhouette, Status } from './primitives';
 import { XMedia } from './XMedia';
@@ -126,13 +126,13 @@ export function newsArt(ctx: PageCtx, n: NewsItem) {
 
 /** 16:9 news image: operator photo > X post image (with credit) > design. */
 export function newsMedia(ctx: PageCtx, n: NewsItem, { eager = false, cls = '', alt = '' } = {}) {
-  const local = assetSrc(n.image);
+  const local = assetSrc(n.image) || safeUrl(n.image_url);
   if (local) {
     if (n.image_credit)
       ctx.credit(
         typeof n.image_credit === 'string'
           ? n.image_credit
-          : { ...n.image_credit, file: n.image_credit.file || n.image, title: n.image_credit.title || `ニュース「${n.title}」の画像` },
+          : { ...n.image_credit, file: n.image_credit.file || n.image || n.image_url, title: n.image_credit.title || `ニュース「${n.title}」の画像` },
       );
     return (
       <div className={`slot slot--16x9 news-media${cls}`}>

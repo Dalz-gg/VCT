@@ -135,6 +135,8 @@ export interface NewsItem {
   x_posts?: string[];
   /** operator photo under assets/ */
   image?: string | null;
+  /** operator photo in Supabase Storage (bucket news-images), absolute public URL */
+  image_url?: string | null;
   image_alt?: string;
   image_credit?: ImageCredit | string | null;
   /** image of an X post, shown directly from pbs.twimg.com */

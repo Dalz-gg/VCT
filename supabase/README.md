@@ -7,6 +7,8 @@ migrations/0001_init.sql              テーブル・制約・インデックス
 migrations/0002_functions_triggers.sql is_admin()、Discord ログイン時の profiles 自動作成、返信1段の制限、いいね/グッド数、通報3件で自動非表示
 migrations/0003_rls.sql               RLS(行の読み書き権限)・権限・公開用ビュー
 migrations/0004_storage.sql           Storage バケット news-images(誰でも読める・管理者だけ書ける)
+migrations/0005_moderation.sql        comment_blocks(匿名コメントの IP ハッシュ一時ブロック。管理者のみ)
+setup-0005.sql                        0005 だけを SQL Editor で当てるためのファイル(0001〜0004 適用済みのプロジェクト用)
 seed/seed.mjs                         data/*.json → teams / news / x_posts に投入
 tests/                                ローカル PostgreSQL での動作テスト(本番では実行しない)
 ```
@@ -33,6 +35,10 @@ npx supabase db push
 あわせてダッシュボードで:
 - Authentication → Providers → **Discord** を有効にし、Discord Developer Portal の Client ID / Secret を入れる
 - Authentication → URL Configuration に Vercel の URL(とローカルの `http://localhost:3000`)を登録
+
+### 追加: 0005(コメントの IP ブロック)
+
+0001〜0004 をすでに当てたプロジェクトでは、**`setup-0005.sql` の中身を SQL Editor に貼って Run** してください(何度実行しても大丈夫)。管理ページの「24時間ブロック」「7日間ブロック」で使います。未適用でもサイトは動き、管理ページに案内が出ます。
 
 ## 2. 既存データを入れる(seed)
 
@@ -103,5 +109,5 @@ PostgreSQL 16 があれば、クラウドのプロジェクトなしで確認で
 bash supabase/tests/run.sh
 ```
 
-一時 DB を作り、`tests/stubs.sql`(auth.users / auth.uid() / storage / API ロールの代用品)→ migrations → `tests/rls_test.sql` の順に実行して、最後に `ALL TESTS PASSED` と出れば成功です。
+一時 DB を作り、`tests/stubs.sql`(auth.users / auth.uid() / storage / API ロールの代用品)→ migrations → `tests/rls_test.sql` の順に実行して `ALL TESTS PASSED`、続けて新しい DB で `tests/server_sql_test.sql`(Next.js のサーバーコードが使う SQL: service role での投稿・いいね・通報・管理操作、comments_public、レート制限のクエリ、comment_blocks、30日クリーンアップ)を実行して `SERVER SQL TESTS PASSED` と出れば成功です。
 確認している内容: Discord 情報から profiles 自動作成、anon は公開記事だけ読める、anon / ログインユーザーはコメント・いいね・通報を直接 insert できない、`ip_hash` は読めない、一般ユーザーは記事を編集できず自分の role も変えられない、管理者は記事・チーム・試合データを編集でき画像をアップロードできる、返信の返信は不可、通報3件で非表示と管理者による復帰、いいね/グッドの件数と重複防止、各種制約。

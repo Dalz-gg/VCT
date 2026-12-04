@@ -133,3 +133,6 @@ export const yearOf = (s: unknown) => {
   const m = String(s).match(/(20\d\d)/);
   return m ? Number(m[1]) : 0;
 };
+
+/** How to reach the operator (privacy / deletion requests). Optional env: Discord username or profile URL. */
+export const OPERATOR_DISCORD = (process.env.NEXT_PUBLIC_OPERATOR_DISCORD || '').trim();

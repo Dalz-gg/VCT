@@ -16,6 +16,9 @@ import type { Fact, FactStatus, ImageCredit, JapanTeamEntry, Player } from '@/li
 
 export const dynamicParams = false;
 
+// News comes from Supabase when configured: regenerate at most every 5 minutes (+ revalidatePath from /admin).
+export const revalidate = 300;
+
 export async function generateStaticParams() {
   return (await getTeams()).map((t) => ({ slug: t.slug }));
 }

@@ -366,7 +366,7 @@ function CreditsDrawer({ ctx }: { ctx: PageCtx }) {
   );
 }
 
-export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = false, teamColor, children }: {
+export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = false, teamColor, drawers = true, children }: {
   ctx: PageCtx;
   current: SectionKey;
   /** list page of a detail page (e.g. "/news" for an article) */
@@ -376,6 +376,8 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
   solidHead?: boolean;
   /** team pages: sets --tc / --tca on <body> */
   teamColor?: string;
+  /** false: no 出典 / クレジット drawers (account, admin and legal pages) */
+  drawers?: boolean;
   children: ReactNode;
 }) {
   const nav = navState(ctx.path, current, parent, leaf);
@@ -403,6 +405,7 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
 
       <main id="main">{children}</main>
 
+      {drawers ? (
       <aside className="drawers" aria-label="出典と画像クレジット">
         <div className="wrap">
           <details className="drawer">
@@ -429,6 +432,7 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
           </details>
         </div>
       </aside>
+      ) : null}
 
       <Tabbar current={current} />
 
@@ -447,6 +451,10 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
               ))}
             </nav>
           </div>
+          <nav className="foot-legal" aria-label="サイトについて">
+            <Link href="/terms">利用規約・コメントのルール</Link>
+            <Link href="/privacy">プライバシーポリシー</Link>
+          </nav>
           <p className="disclaimer">{DISCLAIMER}</p>
         </div>
       </footer>

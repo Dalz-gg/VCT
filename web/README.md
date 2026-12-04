@@ -13,6 +13,7 @@ npm run dev      # http://localhost:3000 (runs scripts/sync-static.mjs first)
 npm run build    # production build (runs scripts/sync-static.mjs first) — needs no env vars
 npm run start    # serve the build
 npm run typecheck
+npm test         # unit tests (node:test): validation, NG words, rate limits, anon key / ip hash, admin detection, editor
 ```
 
 `scripts/sync-static.mjs` copies the sources of truth into `web/` before `dev` / `build`:
@@ -32,7 +33,9 @@ copies are committed, so the app also builds when only `web/` is available.
 - Root Directory: `web`
 - Framework Preset: Next.js (build `npm run build`, output default)
 - Node.js 20.9+ (22 recommended)
-- Environment variables: none required for P0. See `.env.example` (Supabase, Turnstile, cron …) for P0 step 2+.
+- Environment variables: see the table below. None is required for the build; missing ones turn the related
+  feature into 「準備中」.
+- Cron: `vercel.json` calls `/api/cron/cleanup` once a day (18:17 UTC = 03:17 JST) with `Authorization: Bearer $CRON_SECRET`.
 
 Old static URLs (`/format.html`, `/teams/zeta-division.html`, `/format/season.html` …) redirect
 (308) to the new ones; see `next.config.ts`.
@@ -76,9 +79,92 @@ articles that embed X posts.
 `cacheComponents` is intentionally off for now: everything is static, and keeping previous routes
 mounted would duplicate in-page anchor ids. Revisit when Supabase data becomes dynamic.
 
-## P0 step 2 slots
+## Environment variables
 
-- `components/slots/AccountSlot.tsx` — rendered in the header bar (between the header links and MENU). Renders nothing yet.
-- `components/slots/NewsEngagement.tsx` — `<NewsEngagement newsId>` under each article body. Renders nothing yet.
+| name | where | used for | missing → |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | browser + server | everything Supabase | JSON news, login / likes / comments 「準備中」 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser + server | publishable key (`sb_publishable_…`): public reads, Discord login | same |
+| `SUPABASE_SERVICE_ROLE_KEY` | server only | secret key (`sb_secret_…`): comment / like / グッド / 通報 writes, admin pages | reads work, writes 「準備中」, admin read-only |
+| `ADMIN_DISCORD_IDS` | server | comma-separated Discord user IDs that are admins | only `profiles.role='admin'` users are admins |
+| `IP_HASH_SALT` | server | `ip_hash = sha256(ip + salt)` (rate limits, IP blocks) | anonymous comments 「準備中」 (logged-in users can still post) |
+| `CRON_SECRET` | server | protects `/api/cron/cleanup` | cron returns 401 |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | server | Cloudflare Turnstile for anonymous comments (used automatically when both are set) | stricter limits + honeypot + min. 3 s on the form |
+| `NG_WORDS` | server, optional | extra NG words, comma-separated | default list only |
+| `NEXT_PUBLIC_OPERATOR_DISCORD` | optional | operator's Discord shown on /privacy, /terms | generic 「運営者の Discord」 |
+| `DEV_ADMIN_BYPASS=1`, `DEV_ENGAGEMENT_FIXTURE=1` | `next dev` only | fake admin / sample comments for local work & screenshots; ignored when `NODE_ENV=production` | — |
 
-Both must keep rendering (「準備中」) when the env vars are missing.
+## Supabase (P0 step 2 + P1)
+
+```
+proxy.ts                         Next 16 "proxy" (= middleware): refreshes the Supabase session cookie (no-op without one)
+lib/supabase/env.ts              env checks (hasSupabase / hasSupabaseAdmin / devAdminBypass), Storage public URL
+lib/supabase/client.ts           browser client (@supabase/ssr)        lib/supabase/login.ts  Discord login
+lib/supabase/server.ts           server client with the visitor's cookies; public client (no cookies) for ISR reads
+lib/supabase/admin.ts            secret-key client — server only, after validation / requireAdmin()
+lib/auth.ts, lib/auth-rules.ts   getViewer() / requireAdmin(); admin = role 'admin' OR Discord ID in ADMIN_DISCORD_IDS
+lib/data/news.ts                 getNews(): Supabase (published + due scheduled) or JSON fallback
+lib/engagement/*                 engagement API helpers (post pipeline, votes, reports)
+lib/moderation/*                 validation, NG words, rate limits, anon key + ip hash, Turnstile
+lib/admin/*                      admin reads, editor form ↔ row
+app/auth/callback, /auth/signout OAuth code exchange (promotes listed admins), logout
+app/api/me                       header account state
+app/api/news/[id]/engagement     GET likes + comments (comments_public view: never ip_hash) + viewer state
+app/api/news/[id]/like|comments  POST like toggle / new comment
+app/api/comments/[id]/good|report POST グッド toggle / 通報
+app/api/cron/cleanup             nightly: ip_hash older than 30 days → NULL, expired IP blocks deleted
+app/me                           profile: name, avatar, 推しチーム, いいねした記事 (dynamic)
+app/admin                        ニュース list / editor, コメント moderation (dynamic, noindex, admins only)
+app/privacy, app/terms           privacy policy, terms + comment rules (#comments)
+```
+
+**News / ISR.** With the env set, news are read from Supabase with the publishable key (RLS: `published`, or
+`scheduled` whose `published_at` has passed). `/`, `/news`, `/news/[id]`, `/teams/[slug]` and `/news/feed.xml`
+are ISR (`revalidate = 300`); saving / publishing / deleting in /admin calls `revalidatePath` for them. Articles
+published after the build are rendered on first request (`dynamicParams = true`). If Supabase is unreachable
+during the build (or in `next dev`), the JSON in `data/news` is used; in production at runtime the error is
+thrown instead so ISR keeps the last good page. `image_path` = `assets/…` (file in `public/`) or an object path in
+the `news-images` bucket (public URL).
+
+**Login.** 「Discordでログイン」 → `signInWithOAuth({ provider: 'discord', scopes: 'identify email guilds' })` →
+`/auth/callback?next=…`. Add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback`) to
+Supabase → Authentication → URL Configuration → Redirect URLs. A user whose Discord ID is in `ADMIN_DISCORD_IDS` is
+promoted to `profiles.role = 'admin'` on login (secret key), so RLS `is_admin()` also lets them write.
+
+**Comments.** The article page stays static; `NewsEngagement` loads `/api/news/<id>/engagement` and refreshes when
+the tab regains focus (no Realtime: change payloads could carry `ip_hash`). Posting runs, in order: same-origin JSON
+check → honeypot → length (body 1–1000, name ≤ 20), ≤ 3 links, NG words → article is public → Turnstile (anonymous,
+when configured) or ≥ 3 s on the form → IP block → rate limit → insert with the secret key. Rate limits come from the
+poster's recent rows in `comments` (by `profile_id` and `ip_hash`):
+
+| poster | limit |
+| --- | --- |
+| Discord login | 1 / 20 s, 20 / hour |
+| anonymous + Turnstile | 1 / 20 s, 10 / hour |
+| anonymous, no Turnstile keys | 1 / 60 s, 5 / hour |
+
+Likes / グッド / 通報 are one per profile, or per device for anonymous visitors (httpOnly cookie `vf_anon`, random
+32 bytes). Replies are one level deep (a reply to a reply goes under its top-level comment). 3 open reports hide a
+comment (DB trigger). The NG word list is `lib/moderation/ngwords.ts` (+ `NG_WORDS`).
+
+**Admin** (`/admin`, admins only, checked on the server in every page and Server Action; 404 for everyone else):
+- ニュース: status filter, editor (title, slug → id `<JST date>-<slug>`, summary, paragraphs with add / remove /
+  reorder, category, fact status, regions, teams, sources, X post URLs, X image, image upload to `news-images` via a
+  signed upload URL (≤ 5 MB), credit, publish date/time in JST), preview, 下書き保存 / 公開する (future date → 予約) /
+  非公開に戻す / 削除.
+- コメント: hidden or reported comments with their open reports; 表示に戻す / 通報を却下 / 削除 (status `deleted`) /
+  24時間・7日間ブロック for anonymous comments (by `ip_hash`; needs `supabase/setup-0005.sql`).
+- Header: counts of drafts, scheduled, published, comments needing a look.
+
+**Moderation SQL.** IP blocks need the table from `supabase/migrations/0005_moderation.sql`. Run
+`supabase/setup-0005.sql` once in the SQL Editor (same content). Until then everything else works and the comments
+page shows a reminder.
+
+**Tests.** `npm test` (unit). SQL used by the server code: `bash supabase/tests/run.sh` (local PostgreSQL 16, runs
+`tests/rls_test.sql` and `tests/server_sql_test.sql`).
+
+## Slots
+
+- `components/slots/AccountSlot.tsx` — header bar (between the header links and MENU): 「ログイン準備中」 /
+  「Discordでログイン」 / avatar menu (プロフィール, 管理ページ for admins, ログアウト).
+- `components/slots/NewsEngagement.tsx` — under each article body: いいね + コメント (「準備中」 without env).
