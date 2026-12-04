@@ -1,0 +1,10 @@
+/* Next.js-only additions on top of site.css (a synced, unmodified copy of ../assets/css/site.css). */
+
+/* fonts from next/font (same families as the static site's Google Fonts link) */
+:root{
+  --f-display:var(--font-anton),'Anton','Bebas Neue',Impact,'Arial Narrow',sans-serif;
+  --f-jp:var(--font-noto-jp),'Noto Sans JP',system-ui,-apple-system,'Hiragino Sans','Yu Gothic',sans-serif;
+}
+
+/* The static site sets html.has-subnav per page. The root layout is shared, so derive it from the DOM. */
+html:has(.site-head .subnav){--sub-h:44px}

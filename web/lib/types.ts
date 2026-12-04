@@ -217,6 +217,15 @@ export interface FormatStep {
   status?: FactStatus;
   img?: string;
 }
+export interface PacificVenue {
+  event: string;
+  city: string;
+  city_jp: string;
+  img: string;
+  month: string;
+  dates: string;
+  status?: FactStatus;
+}
 export interface FormatEvent {
   key: string;
   en: string;
@@ -246,7 +255,7 @@ export interface Format {
   changes?: { en: string; title: string; line: string; detail?: string }[];
   flow?: { key: string; en: string; jp: string; kind: FlowKind }[];
   cycles?: { n: number; en: string; line: string; steps: FormatStep[] }[];
-  pacific_venues?: { event: string; city: string; city_jp: string; img: string; month: string; dates: string; status?: FactStatus }[];
+  pacific_venues?: PacificVenue[];
   date_notes?: string[];
   events?: FormatEvent[];
   rules?: {

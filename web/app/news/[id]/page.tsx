@@ -1,0 +1,129 @@
+// News article (newsPage)
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { SiteShell } from '@/components/layout/SiteShell';
+import { newsMedia, XEmbed } from '@/components/ui/cards';
+import { Go, Status } from '@/components/ui/primitives';
+import { SecHead, Section } from '@/components/ui/sections';
+import { XWidgets } from '@/components/ui/XWidgets';
+import { NewsEngagement } from '@/components/slots/NewsEngagement';
+import { getNews, getNewsItem, getSiteData } from '@/lib/data';
+import { teamName, xImage, xPosts } from '@/lib/derive';
+import { PageCtx } from '@/lib/page';
+import { assetSrc, dotDate, str, sv } from '@/lib/site';
+import type { NewsItem } from '@/lib/types';
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return (await getNews()).map((n) => ({ id: n.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const n = await getNewsItem((await params).id);
+  if (!n) return {};
+  return { title: `${n.title}｜ニュース`, description: n.summary || n.title };
+}
+
+export default async function NewsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [site, n] = await Promise.all([getSiteData(), getNewsItem(id)]);
+  if (!n) notFound();
+  const ctx = new PageCtx(`/news/${n.id}`, site);
+  ctx.src(n.sources);
+  if (n.status) ctx.checks.push({ label: 'このニュース', status: n.status });
+  const idx = site.news.findIndex((x) => x.id === n.id);
+  const newer = site.news[idx - 1];
+  const older = site.news[idx + 1];
+  const pager = (x: NewsItem | undefined, label: string) =>
+    x ? (
+      <Link className="card pager-card" href={`/news/${x.id}`}>
+        <span className="label">{label}</span>
+        <span className="t">{x.title}</span>
+        <Go />
+      </Link>
+    ) : (
+      <span />
+    );
+  const tags = n.teams.map((slug) =>
+    site.bySlug.has(slug) ? (
+      <Link key={slug} className="tag" href={`/teams/${slug}`}>{teamName(site, slug)}</Link>
+    ) : (
+      <span key={slug} className="tag">{teamName(site, slug)}</span>
+    ),
+  );
+  const head = (
+    <section className="hero hero--plain">
+      <div className="wrap wrap--narrow hero-inner">
+        <div className="news-meta ld" style={sv({ '--i': 1, marginTop: '20px' })}>
+          <time className="news-date" dateTime={n.date}>{dotDate(n.date)}</time>
+          <span className="news-cat">{n.category}</span>
+          <Status s={n.status} />
+        </div>
+        <h1 className="ld" style={sv({ '--i': 2, marginTop: '16px', fontSize: 'clamp(26px,4.4vw,40px)', lineHeight: '1.45' })}>{n.title}</h1>
+        {tags.length ? <div className="tags ld" style={sv({ '--i': 3, marginTop: '20px' })}>{tags}</div> : null}
+      </div>
+    </section>
+  );
+
+  // hero image: operator photo > X post image (credited) > design
+  const xi = assetSrc(n.image) ? null : xImage(site, n);
+  const media = newsMedia(ctx, n, { eager: true, alt: xi ? xi.alt : str(n.image_alt) || n.title });
+  const heroFig = (
+    <figure className="news-hero">
+      {media}
+      {xi ? (
+        <figcaption className="x-credit">
+          画像：<a href={xi.post} rel="noopener">{xi.account} / X</a>
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+
+  const posts = xPosts(site, n);
+  const pagerHtml = (
+    <>
+      <nav className="pager" aria-label="前後のニュース">
+        {pager(newer, 'Newer')}
+        {pager(older, 'Older')}
+      </nav>
+      <p style={{ marginTop: 32 }}>
+        <Link className="link-arrow" href="/news">← ニュース一覧</Link>
+      </p>
+    </>
+  );
+  const narrow = { padding: 0, margin: '0 auto' };
+  return (
+    <SiteShell ctx={ctx} current="news" solidHead parent="/news" leaf={n.title}>
+      {head}
+      <Section id="article" tone="cream">
+        <div className="wrap--narrow" style={narrow}>
+          {heroFig}
+          {n.summary ? <p className="lead">{n.summary}</p> : null}
+          {n.body.length ? (
+            <div className="prose" style={{ marginTop: 28 }}>
+              {n.body.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          ) : null}
+          <NewsEngagement newsId={n.id} />
+          {posts.length ? null : pagerHtml}
+        </div>
+      </Section>
+      {posts.length ? (
+        <Section id="posts" tone="dark" head={<SecHead id="posts" kicker="Official Posts" en="On X" jp="公式の投稿" center />}>
+          <XWidgets>
+            {posts.map((p) => (
+              <XEmbed key={p.id} p={p} />
+            ))}
+          </XWidgets>
+          <div className="wrap--narrow" style={narrow}>
+            {pagerHtml}
+          </div>
+        </Section>
+      ) : null}
+    </SiteShell>
+  );
+}
