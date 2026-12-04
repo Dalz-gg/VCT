@@ -1,0 +1,61 @@
+{
+  "id": "2026-11-23-japan-oq-day1-day2",
+  "date": "2026-11-23",
+  "title": "日本オープン予選Day1・Day2終了、6チームがグループ決勝へ",
+  "category": "結果",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "reject",
+    "fennel",
+    "murash-gaming",
+    "insomnia",
+    "scarz",
+    "astreva"
+  ],
+  "summary": "日本のオープン予選が11月22日・23日に行われ、各グループのアッパーブラケット(勝者側)をREJECT、FENNEL、MURASH GAMING、INSOMNIA、SCARZ、雨のち晴れが勝ち抜きました。Playoffsに進む6チームは、11月28日・29日の試合で決まります。",
+  "body": [
+    "アッパーブラケットの決勝の結果は、Aグループ REJECT 2-0 IGZIST ACADEMY、Bグループ FENNEL 2-0 CREST GAMING ACADEMY、Cグループ MURASH GAMING 2-0 KADOKAWA FAV VANTAN、Dグループ INSOMNIA 2-0 LFT、Eグループ SCARZ 2-0 TEAM Z、Fグループ 雨のち晴れ 2-0 ASTREVAでした。シードの4チームは1マップも落とさずに勝ち上がりました。",
+    "敗れた6チームはローワーブラケット(敗者側)に回り、もう一度チャンスがあります。Delightなどもローワーブラケットで勝ち残っています。11月28日にローワーブラケットの試合、29日にローワーブラケット決勝と各グループの決勝が行われ、各グループの1位がPlayoffs(12月2日〜6日)に進みます。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Open Qualifiers Day 2 結果発表(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2124804820968378691"
+    },
+    {
+      "title": "Open Qualifiers Day 1 結果発表(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2124474083530424363"
+    },
+    {
+      "title": "「2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers」Day2が終了(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169866"
+    },
+    {
+      "title": "「2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers」Day1が終了(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169840"
+    },
+    {
+      "title": "REJECT、FENNEL、ムラッシュ、INSOMNIAがアッパー突破(fistbump)",
+      "url": "https://fistbump-news.jp/article/2026/11/23/3244.html"
+    },
+    {
+      "title": "VCT 2027: Pacific Kickoff - Japan Qualifier(VLR.gg)",
+      "url": "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+    }
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_posts": [
+    "https://x.com/valesports_jp/status/2124804820968378691",
+    "https://x.com/valesports_jp/status/2124474083530424363"
+  ],
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HXzSFtmbUAAzSAb?format=jpg&name=medium",
+    "post": "https://x.com/valesports_jp/status/2124804820968378691",
+    "account": "@valesports_jp",
+    "alt": "2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers Da…"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "2026-12-02-japan-playoffs-day1",
+  "date": "2026-12-02",
+  "title": "日本予選Playoffs Day1、REJECTとMURASH GAMINGが勝利、DFMはローワーへ",
+  "category": "結果",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "reject",
+    "amenochihare",
+    "murash-gaming",
+    "detonation-focusme"
+  ],
+  "summary": "日本予選Playoffsが12月2日に始まり、REJECTが雨のち晴れに2-0、MURASH GAMINGがシードのDetonatioN FocusMe(DFM)に2-1で勝ちました。勝った2チームは12月5日のアッパー準決勝で対戦します。負けた2チームは12月4日、ローワーブラケット(負けたら敗退)で対戦します。",
+  "body": [
+    "REJECT対雨のち晴れはSunset 13-7、Lotus 13-11でREJECTの勝ち。MURASH GAMING対DFMは、Sunsetを延長の末に15-13でMURASH GAMINGが取り、AbyssをDFMが13-11で取り返しましたが、最後のLotusを13-5でMURASH GAMINGが取りました。",
+    "DFMは11月30日に発表した新しい5人(gyen、Minty、popogachi、Suggest、Lakia)での初めての公式戦でした。12月4日16時からのローワーブラケット1回戦で雨のち晴れと戦います。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Playoffs DAY 1 MATCH 2 vs MRG(DFM VALORANT 公式X)",
+      "url": "https://x.com/DFM_VALORANT/status/2128108041329684706"
+    },
+    {
+      "title": "MRG vs DFM 2-1 Win(MURASH GAMING 公式X)",
+      "url": "https://x.com/MURASHeSports/status/2128107979480379676"
+    },
+    {
+      "title": "amenochihare vs. REJECT(VLR.gg)",
+      "url": "https://www.vlr.gg/795959/amenochihare-vs-reject-vct-2027-pacific-kickoff-japan-qualifier-ubqf"
+    },
+    {
+      "title": "DetonatioN FocusMe vs. Murash Gaming(VLR.gg)",
+      "url": "https://www.vlr.gg/795960/detonation-focusme-vs-murash-gaming-vct-2027-pacific-kickoff-japan-qualifier-ubqf"
+    },
+    {
+      "title": "「2027 VCT Pacific Kickoff Japan Qualifier」Playoffs Day1(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/170035"
+    }
+  ],
+  "x_posts": [
+    "https://x.com/DFM_VALORANT/status/2128108041329684706",
+    "https://x.com/MURASHeSports/status/2128107979480379676"
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HYiO9FfaMAABuzc?format=jpg&name=medium",
+    "post": "https://x.com/DFM_VALORANT/status/2128108041329684706",
+    "account": "@DFM_VALORANT",
+    "alt": "2027 VCT Pacific Kickoff Japan Qualifier Playoffs DAY 1 | M…"
+  }
+}

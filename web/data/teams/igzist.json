@@ -1,0 +1,158 @@
+{
+  "slug": "igzist",
+  "name": "IGZIST",
+  "name_kana": "イグジスト",
+  "short": "IGZ",
+  "region": "Japan",
+  "tier": "open",
+  "country": "日本",
+  "base": {
+    "text": "日本(運営:BRBD)",
+    "status": "reported",
+    "sources": [
+      "https://liquipedia.net/valorant/IGZIST",
+      "https://igzist-gg.com/"
+    ]
+  },
+  "team_color": "#7B2CBF",
+  "path_2027": {
+    "text": "育成チームの「IGZIST ACADEMY」として日本予選のオープン予選(Aグループ)に出場。ローワーブラケット決勝に勝ちましたが、11月29日のグループ決勝でREJECTに0-2で敗れ、Playoffsには進めませんでした。",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/IGZIST_GG/status/2123691014489612515",
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
+    ]
+  },
+  "history": {
+    "text": "IGZISTは2021年12月にできた日本のチームで、VALORANT部門も同時に始まりました。2023年3月から株式会社BRBDが運営しています。2026年はVCJで戦い、Season Finalsで3〜4位に入りました。2026年10月26日、選手4人とコーチ・アナリスト3人の契約満了による退団を発表しました。",
+    "status": "reported",
+    "sources": [
+      "https://liquipedia.net/valorant/IGZIST",
+      "https://x.com/IGZIST_GG/status/2114658298687627501",
+      "https://x.com/IGZIST_GG/status/2114658545647997123"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "Predator League 2026 Japan 優勝(アジア太平洋大会はグループステージ5〜8位)",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2680/predator-league-2026-japan",
+        "https://www.vlr.gg/event/2623/predator-league-2026-asia-pacific"
+      ]
+    },
+    {
+      "text": "VALORANT Challengers Japan 2026 Split 1 Advance Stage(予選段階) グループB 3位",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2847/challengers-2026-japan-split-1"
+      ]
+    },
+    {
+      "text": "VALORANT Challengers Japan 2026 Split 2 メインステージ 6位",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2974/challengers-2026-japan-split-2"
+      ]
+    },
+    {
+      "text": "VALORANT Challengers Japan 2026 Season Finals 3〜4位",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2991/challengers-2026-japan-season-finals"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-11-26",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/IGZIST_GG/status/2114658298687627501",
+      "https://x.com/IGZIST_GG/status/2114658545647997123",
+      "https://www.vlr.gg/team/transactions/6869",
+      "https://x.com/IGZIST_GG/status/2123691014489612515",
+      "https://valorantnews.jp/archives/169787"
+    ],
+    "players": [
+      {
+        "ign": "katagiri",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "koro",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Lime",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Xyn",
+        "name": null,
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Hyun",
+        "name": null,
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "IGZIST ACADEMYとして加入(2026年11月20日発表)。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "EROC",
+        "role": "コーチ(復帰。2026年11月20日発表)"
+      }
+    ]
+  },
+  "featured_players": [],
+  "playstyle": {
+    "text": "新しいロスターが決まっていないため、現時点では書きません。",
+    "draft": true
+  },
+  "highlights_2027": {
+    "text": "2026年のSeason Finalsで3〜4位に入ったチームです。新しいメンバーが発表されるのを待っている段階です。",
+    "draft": true
+  },
+  "beginner_tip": {
+    "text": "2021年からVALORANTで戦う日本のチームです。",
+    "draft": true
+  },
+  "links": {
+    "official": "https://igzist-gg.com/",
+    "x": "https://x.com/IGZIST_GG",
+    "youtube": "https://www.youtube.com/@IGZIST_GG"
+  },
+  "images": {
+    "hero": null,
+    "logo": null
+  },
+  "image_credits": [],
+  "open_questions": [
+    "2027年の日本予選には、トップチームではなくアカデミーのメンバー5人が出場します。日本人選手の国籍はValorant News Japanの記事とチーム発表の表記から判断しました(Xyn・Hyunは韓国と報道)。oitaNの去就は引き続き不明です。",
+    "oitaNが2027年も選手として残るかどうか確認できませんでした。",
+    "公式サイトのメンバー一覧は古く、退団した選手(popogachi、Frxeez、SID、kAyle)がまだ載っています。ニュースは2026年6月で止まっています。",
+    "popogachiは本人のX投稿で2026年9月10日に退団を報告していますが、チームの発表(10月26日)にも名前があります。",
+    "team_colorは仮の値です。"
+  ],
+  "researched_at": "2026-11-30"
+}

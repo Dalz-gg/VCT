@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-03-korea-qualifier-varrel",
+  "date": "2026-12-03",
+  "title": "韓国予選Playoffs、日本のVARRELがアッパー決勝へ進出",
+  "category": "結果",
+  "regions": [
+    "Pacific",
+    "Japan"
+  ],
+  "teams": [
+    "varrel"
+  ],
+  "summary": "Pacific Kickoffの韓国予選Playoffsで、日本のチームのVARRELがDplus Esportsに2-1、KIWOOM DRXに2-0で勝ち、アッパー決勝に進みました。12月4日にNongshim RedForceとアッパー決勝で戦います。優勝した1チームがKickoffに出られます。",
+  "body": [
+    "VARRELは12月1日のアッパー準々決勝でDplus Esportsに勝ち(Haven 13-8、Summit 7-13、Corrode 13-4)、2日のアッパー準決勝でKIWOOM DRXに勝ちました(Abyss 13-11、Corrode 13-8)。韓国予選のグランドファイナルは12月6日の予定です(VLR.gg)。",
+    "東南アジア予選はまだ続いていて、優勝チームは決まっていません。日本・韓国・東南アジアの各予選の優勝チームと、LCQ(ラストチャンス予選、12月17日〜20日予定)の優勝チームの4チームがKickoffに進みます。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "VARREL vs. Dplus Esports(VLR.gg)",
+      "url": "https://www.vlr.gg/795637/varrel-vs-dplus-esports-vct-2027-pacific-kickoff-korea-qualifier-ubqf"
+    },
+    {
+      "title": "VARREL vs. KIWOOM DRX(VLR.gg)",
+      "url": "https://www.vlr.gg/795640/varrel-vs-kiwoom-drx-vct-2027-pacific-kickoff-korea-qualifier-ubsf"
+    },
+    {
+      "title": "VCT 2027: Pacific Kickoff - Korea Qualifier(VLR.gg)",
+      "url": "https://www.vlr.gg/event/matches/3211/vct-2027-pacific-kickoff-korea-qualifier/?series_id=all"
+    }
+  ],
+  "x_posts": [],
+  "image": null,
+  "image_credit": null,
+  "x_image": null
+}

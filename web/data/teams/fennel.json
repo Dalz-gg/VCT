@@ -1,0 +1,185 @@
+{
+  "slug": "fennel",
+  "name": "FENNEL",
+  "name_kana": "フェンネル",
+  "short": "FL",
+  "region": "Japan",
+  "tier": "open",
+  "country": "日本",
+  "base": {
+    "text": "日本（拠点の都市は未確認です）",
+    "status": "unverified",
+    "sources": [
+      "https://liquipedia.net/valorant/FENNEL"
+    ]
+  },
+  "team_color": "#2BB673",
+  "path_2027": {
+    "text": "日本予選のオープン予選Bグループで勝ち抜き、11月29日のグループ決勝でCREST GAMING ACADEMYに2-0で勝ってPlayoffsに進みました。Playoffs(12月2日〜6日、オンライン)は8チームのダブルエリミネーションで、上位3チームが12月11日・12日のFinals(シアターGロッソ)に進みます。 Playoffsのアッパーブラケット1回戦(12月3日)でSCARZに1-2で敗れ、ローワーブラケット(負けたら敗退)に回りました。12月4日19時のローワー1回戦でLFTと戦います(12月4日時点)。",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/valesports_jp/status/2127011626075472292",
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all",
+      "https://x.com/valesports_jp/status/2127366898082062378",
+      "https://vctjp-open.com/2027-kickoff-finals/",
+      "https://www.vlr.gg/795961/qt-dig-vs-lft-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://www.vlr.gg/795962/fennel-vs-scarz-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://valorantnews.jp/archives/170046",
+      "https://x.com/FENNEL_official/status/2128490765441741135"
+    ]
+  },
+  "history": {
+    "text": "2019年8月に創設された日本のチームで、VALORANT 部門は2021年2月に始まりました。VALORANT Challengers Japan の常連で、2025年 Stage 3 で優勝しています。2026年は Split 1 のプレーオフ準優勝、Season Finals 3〜4位でした。",
+    "status": "confirmed",
+    "sources": [
+      "https://liquipedia.net/valorant/FENNEL",
+      "https://www.vlr.gg/team/2934/fennel",
+      "https://www.vlr.gg/event/2991/challengers-2026-japan-season-finals"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VALORANT Challengers Japan 2026 Season Finals 3〜4位",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2991/challengers-2026-japan-season-finals"
+      ]
+    },
+    {
+      "text": "VALORANT Challengers Japan 2026 Split 2 Main Stage 4位",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2974/challengers-2026-japan-split-2"
+      ]
+    },
+    {
+      "text": "VALORANT Challengers Japan 2026 Split 1 プレーオフ 準優勝",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/2934/fennel"
+      ]
+    },
+    {
+      "text": "Red Bull Home Ground 2025 Japan Qualifiers 優勝",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/2934/fennel"
+      ]
+    },
+    {
+      "text": "Challengers 2025 Japan Stage 3 優勝",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/2934/fennel"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-11-26",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/FENNEL_official/status/2006379832725430356",
+      "https://x.com/FENNEL_official/status/2117934888590479389",
+      "https://x.com/FENNEL_official/status/2094364577660330119",
+      "https://x.com/AnthemFps/status/2114323398910505285",
+      "https://liquipedia.net/valorant/FENNEL",
+      "https://www.vlr.gg/team/2934/fennel",
+      "https://x.com/FENNEL_official/status/2122268438336786776",
+      "https://x.com/FENNEL_official/status/2122268438399971468",
+      "https://valorantnews.jp/archives/169712",
+      "https://x.com/FENNEL_official/status/2123733618942214376",
+      "https://valorantnews.jp/archives/169782"
+    ],
+    "players": [
+      {
+        "ign": "Hals",
+        "name": "Haruto Uehara",
+        "country": "日本",
+        "role": "デュエリスト（推定）",
+        "photo": null,
+        "note": "2026年から在籍。2026年の選手でただ一人、2027年も残ります(2026年11月20日発表)。"
+      },
+      {
+        "ign": "JoxJo",
+        "name": null,
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月20日発表で復帰。2023年にFENNELでVCJ Split 1優勝。2026年はRIDDLE ORDERに所属していました。"
+      },
+      {
+        "ign": "Magnyi",
+        "name": null,
+        "country": "日本",
+        "role": "デュエリスト(報道)",
+        "photo": null,
+        "note": "2026年11月20日発表で加入。19歳。配信を中心に活動してきた選手と報じられています。"
+      },
+      {
+        "ign": "muto",
+        "name": null,
+        "country": "日本",
+        "role": "イニシエーター(報道)",
+        "photo": null,
+        "note": "2026年11月20日発表で加入。元REJECT、2026年はSCARZに所属。"
+      },
+      {
+        "ign": "yutaro",
+        "name": null,
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月20日発表で加入。2026年はCREST GAMING ZstでVCJ Split 1優勝。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Euler",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "sieg",
+        "role": "コーチ"
+      }
+    ]
+  },
+  "featured_players": [
+    {
+      "ign": "Hals",
+      "why": "2024年から在籍している選手で、新体制の中心になるかどうかに注目です。",
+      "draft": true
+    }
+  ],
+  "playstyle": {
+    "text": "2026年の5人のうち3人がチームを離れていて、2027年の戦い方はロスターの発表待ちです。",
+    "draft": true
+  },
+  "highlights_2027": {
+    "text": "日本の上位常連チームが、メンバーが大きく変わる中でどんな体制を作るかが見どころです。",
+    "draft": true
+  },
+  "beginner_tip": {
+    "text": "日本の大会で上位の常連。新しいメンバー発表をチェックしましょう。",
+    "draft": true
+  },
+  "links": {
+    "official": "https://fennel-esports.com/",
+    "x": "https://x.com/FENNEL_official",
+    "youtube": "https://www.youtube.com/channel/UC-a4uAuNlxku2V_FEsOOsbQ"
+  },
+  "images": {
+    "hero": null,
+    "logo": null
+  },
+  "image_credits": [],
+  "open_questions": [
+    "2026年の5人のうち、CLZ(8月31日)とAace(11月4日)、Anthem・GangPin(11月16日)が契約満了で退団しました(チーム発表)。残る選手はHalsのみです。",
+    "アナリスト兼マネージャーの nolozy は9月11日に退団しました。",
+    "選手のロールは公式発表に記載がなく、VLR.gg の通算使用エージェントからの推定です。",
+    "team_color（#2BB673）は仮の値です。運営者の確認が必要です。",
+    "2027年の選手の国籍・ロールはValorant News Japanの記事によるもので、チームの発表には書かれていません。"
+  ],
+  "researched_at": "2026-12-04"
+}

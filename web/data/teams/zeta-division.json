@@ -1,0 +1,222 @@
+{
+  "slug": "zeta-division",
+  "name": "ZETA DIVISION",
+  "name_kana": "ゼータディビジョン",
+  "short": "ZETA",
+  "region": "Pacific",
+  "country": "日本",
+  "base": {
+    "text": "東京（運営会社 GANYMEDE株式会社 の本社は東京都港区）",
+    "status": "confirmed",
+    "sources": [
+      "https://zetadivision.com/about"
+    ]
+  },
+  "team_color": "#F2F2F2",
+  "partner": {
+    "text": "2027〜2028年 VCT Pacific パートナー",
+    "status": "confirmed",
+    "sources": [
+      "https://valorantesports.com/news/introducing-the-vct-2027-partner-teams",
+      "https://zetadivision.com/news/2026/10/19/47797",
+      "https://www.thespike.gg/valorant/news/riot-officially-reveals-all-vct-2027-partner-teams/9080"
+    ]
+  },
+  "history": {
+    "text": "東京を拠点とするゲーミングブランド「ZETA DIVISION」のVALORANT部門です。2020年4月に前身の「JUPITER」としてVALORANTに参入し、2021年7月に現在のチーム名に変わりました。2023〜2026年はVCT Pacific（アジア太平洋地域のトップリーグ）のパートナーチームとして戦い、2027年からも引き続きパートナーとして参戦します。",
+    "status": "confirmed",
+    "sources": [
+      "https://zetadivision.com/about",
+      "https://zetadivision.com/news/2026/10/19/47797",
+      "https://liquipedia.net/valorant/ZETA_DIVISION"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VALORANT Masters Reykjavík 2022 3位（日本のチームとして初の国際大会入賞と報じられています）",
+      "status": "reported",
+      "sources": [
+        "https://www.gamespark.jp/article/2022/04/24/118015.html",
+        "https://liquipedia.net/valorant/ZETA_DIVISION/Results"
+      ]
+    },
+    {
+      "text": "VALORANT Champions 2022（イスタンブール）出場",
+      "status": "confirmed",
+      "sources": [
+        "https://zetadivision.com/about"
+      ]
+    },
+    {
+      "text": "VCT 2022 Stage 1 Challengers Japan プレーオフ 優勝",
+      "status": "confirmed",
+      "sources": [
+        "https://zetadivision.com/about"
+      ]
+    },
+    {
+      "text": "VCT Pacific 2023 リーグ戦4位・プレーオフ5〜6位",
+      "status": "confirmed",
+      "sources": [
+        "https://zetadivision.com/about"
+      ]
+    },
+    {
+      "text": "VCT Pacific Last Chance Qualifier 2023 優勝（VALORANT Champions 2023 ロサンゼルスに出場）",
+      "status": "confirmed",
+      "sources": [
+        "https://zetadivision.com/about"
+      ]
+    },
+    {
+      "text": "VCT 2021 Masters Berlin 出場（13〜15位）",
+      "status": "confirmed",
+      "sources": [
+        "https://zetadivision.com/about"
+      ]
+    },
+    {
+      "text": "First Strike Japan 2020 優勝（JUPITER時代）",
+      "status": "reported",
+      "sources": [
+        "https://liquipedia.net/valorant/ZETA_DIVISION/Results"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-11-27",
+    "status": "confirmed",
+    "sources": [
+      "https://zetadivision.com/news/2026/11/27/48824",
+      "https://x.com/zetadivision/status/2126239860759613471",
+      "https://x.com/crazyraccoon406/status/2126239701631664170",
+      "https://valorantnews.jp/archives/169910",
+      "https://liquipedia.net/valorant/ZETA_DIVISION",
+      "https://www.vlr.gg/team/5448/zeta-division",
+      "https://zetadivision.com/news/2026/11/03/47546",
+      "https://zetadivision.com/news/2025/12/16/39973",
+      "https://x.com/zetadivision/status/2123672958438953288",
+      "https://x.com/zetadivision/status/2123657594099364264",
+      "https://x.com/zetadivision/status/2123687797986840744",
+      "https://valorantnews.jp/archives/169768",
+      "https://valorantnews.jp/archives/169772"
+    ],
+    "players": [
+      {
+        "ign": "eKo",
+        "name": "염왕룡（Yeom Wang-ryong）",
+        "country": "韓国",
+        "role": "イニシエーター／デュエリスト（フレックス）",
+        "photo": null,
+        "note": "2027年も残留(2026年11月27日の新体制発表、Valorant News Japan)。"
+      },
+      {
+        "ign": "Absol",
+        "name": "Kazuki Fujinoki",
+        "country": "日本",
+        "role": "デュエリスト（前に出て撃ち合う役）",
+        "photo": null,
+        "note": "2027年も残留(2026年11月27日の新体制発表、Valorant News Japan)。2025年12月にMURASH GAMINGから加入。"
+      },
+      {
+        "ign": "SyouTa",
+        "name": "青木 翔太",
+        "country": "日本",
+        "role": "センチネル／コントローラー",
+        "photo": null,
+        "note": "2027年も残留(2026年11月27日の新体制発表、Valorant News Japan)。2025年12月にMURASH GAMINGから加入。"
+      },
+      {
+        "ign": "KEN",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月27日加入(チーム発表)。前所属はCREST GAMING Zstで、VCJ 2026 Split 1優勝。"
+      },
+      {
+        "ign": "yatsuka",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年11月27日加入(チーム発表)。ZETAアカデミー出身で、2026年はDetonatioN FocusMe。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Astell",
+        "role": "ヘッドコーチ(2026年11月27日、Crazy Raccoonから移籍)"
+      },
+      {
+        "ign": "XQQ",
+        "role": "コーチ(チーム全体の管理)"
+      },
+      {
+        "ign": "JUNiOR",
+        "role": "アシスタントコーチ(アカデミーのコーチから転向)"
+      },
+      {
+        "ign": "gya9",
+        "role": "アナリスト"
+      }
+    ]
+  },
+  "featured_players": [
+    {
+      "ign": "yatsuka",
+      "why": "ZETAアカデミー出身で、DFMでPacificリーグを経験して戻ってきた選手です。「原点」に戻ってチームを勝たせると話しています。",
+      "draft": true
+    }
+  ],
+  "playstyle": {
+    "text": "新しい5人とヘッドコーチAstellさんの組み合わせは、まだ公式戦をしていません。12月のRed Bull Home Groundなど、最初の試合を見てから書き直す前提の下書きです。",
+    "draft": true
+  },
+  "highlights_2027": {
+    "text": "新フォーマットでは4年ぶりに日本国内での試合も予定されているとチームが発表しており、ファンイベントも準備中とのことです。新しいメンバー構成の発表にも注目です。",
+    "draft": true
+  },
+  "beginner_tip": {
+    "text": "日本で最も知られたチームのひとつ。2022年に世界3位になった歴史を知ると応援がもっと楽しくなります。",
+    "draft": true
+  },
+  "links": {
+    "official": "https://zetadivision.com/",
+    "x": "https://x.com/zetadivision",
+    "youtube": "https://www.youtube.com/ZETADIVISION"
+  },
+  "images": {
+    "hero": "assets/img/teams/zeta-division/hero.jpg",
+    "logo": "assets/img/teams/zeta-division/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/zeta-division/hero.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tokyo-Game-Show-2025_0408.jpg",
+      "author": "RuinDig/Yuki Uchida",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "file": "assets/img/teams/zeta-division/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "2027年のロスターは2026年11月27日に発表されました(KEN・yatsuka加入、eKo・Absol・SyouTa残留)。eKo・Absol・SyouTaの残留はValorant News Japanの記事で確認したもので、チームの発表文は新加入の4人(KEN・yatsuka・Astell・JUNiOR)を中心に書かれています。選手のロールは未発表です。",
+    "2026年11月20日、ヘッドコーチのryota-(ゲーミングアカデミー講師に就任)とコーチングアドバイザーのminiが契約満了で退団しました(公式発表)。後任のヘッドコーチは11月27日にAstell(Crazy Raccoonから移籍)と発表されました。同日、アカデミーのyamahamuがKickoff出場期間終了までSCARZへ期限付き移籍、yukiが退団しました。",
+    "Sheep Esports(2026-11-12)が報じたロスター(yatsuka・KEN・eKo・Absol・SyouTa)は、11月27日のチーム発表で確定しました。",
+    "Xdllは2026年11月3日に契約満了で退団（公式発表）。Liquipediaは移籍先をMURASH GAMINGと記載していますが、公式発表では移籍先に触れていません。",
+    "Riot発表の日付：valorantesports.comの記事は2026年10月22日付、Liquipediaの年表は10月21日付と記載（時差の可能性）。ZETA公式の発表は10月19日付です。",
+    "Masters Reykjavík 2022の3位はGame*SparkとLiquipediaで確認。ZETA公式サイトのHISTORYページでは2022年4月の記載を見つけられませんでした。",
+    "VALORANT Champions 2022の順位：ZETA公式は「9-13位」、Liquipediaは「9th-12th」と表記が異なるため、実績欄では「出場」とだけ記載しました。",
+    "staffの役職は2026年11月27日のチーム発表とValorant News Japanによります。gya9のアナリストの役職はValorant News Japan・Negitakuの記載です。",
+    "team_colorはチームの公式カラー指定が見つからなかったため、ブランドの白黒基調に合わせた仮の値です。",
+    "選手写真：Wikimedia Commons と Flickr を検索しましたが、現ロースター選手の再利用可能な写真は見つかりませんでした。RiotのFlickr（valorantesports）にあるZETAの写真は「All rights reserved」のため使っていません。",
+    "Absolの本名はLiquipedia・VLR.ggのローマ字表記（Kazuki Fujinoki）のみ確認。漢字表記は未確認です。"
+  ],
+  "researched_at": "2026-11-30"
+}

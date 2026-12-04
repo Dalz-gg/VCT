@@ -1,0 +1,50 @@
+{
+  "id": "2026-11-27-varrel-2027-roster",
+  "date": "2026-11-27",
+  "title": "VARRELが2027年のロスターを発表、韓国予選に挑戦",
+  "category": "移籍・ロスター",
+  "regions": [
+    "Pacific",
+    "Japan"
+  ],
+  "teams": [
+    "varrel",
+    "gen-g"
+  ],
+  "summary": "日本のチームVARRELが11月27日、2027年のロスターを発表しました。Foxy9選手・XuNa選手が残り、Ash選手、Jinboong選手、RaxcaL選手(Gen.Gから期限付き移籍)が加わります。VARRELは日本ではなく韓国の予選に出場します。",
+  "body": [
+    "5人はいずれも韓国の選手です。Ash選手は元Gen.G、Jinboong選手は元DetonatioN FocusMeです。RaxcaL選手はGen.Gからのレンタル(期限付き移籍)で、Gen.Gも同じ日に発表しました。ヘッドコーチはTK9さんが続け、アシスタントコーチにJoviさん(元RRQ)が加わると報じられています。",
+    "VARRELは2026年までPacificのパートナーでしたが、2027年からは外れました。韓国予選(2027 VCT Pacific Kickoff Korea Qualifier)のプレーオフに招待されていて、優勝すれば1月のPacific Kickoffに出られます。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "VARREL 公式X",
+      "url": "https://x.com/_VARREL/status/2126194310110757332"
+    },
+    {
+      "title": "RaxcaL On Loan(Gen.G 公式X)",
+      "url": "https://x.com/geng_gold/status/2126194317173706830"
+    },
+    {
+      "title": "「VARREL」が2027シーズンのロスターを発表(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169902"
+    },
+    {
+      "title": "VARRELがVCT 2027のロスターを発表(fistbump)",
+      "url": "https://fistbump-news.jp/article/2026/11/27/3264.html"
+    }
+  ],
+  "x_posts": [
+    "https://x.com/_VARREL/status/2126194310110757332",
+    "https://x.com/geng_gold/status/2126194317173706830"
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HYHD1T7bcAAV5Nr?format=jpg&name=medium",
+    "post": "https://x.com/_VARREL/status/2126194310110757332",
+    "account": "@_VARREL",
+    "alt": "All In for the Championship. VARREL VALORANT Div. #ALLVARRE…"
+  }
+}

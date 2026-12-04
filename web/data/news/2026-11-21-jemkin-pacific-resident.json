@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-21-jemkin-pacific-resident",
+  "date": "2026-11-21",
+  "title": "RRQのJemkin選手がPacificの「地域内選手」に正式認定",
+  "category": "移籍・ロスター",
+  "regions": [
+    "Pacific"
+  ],
+  "teams": [
+    "rrq",
+    "paper-rex"
+  ],
+  "summary": "RRQが、ロシア出身のJemkin選手がVCT 2027でPacific(インドネシア)の地域内選手として正式に認められたと発表しました。これでJemkin選手は「地域外の選手(インポート)」の人数に数えられなくなります。",
+  "body": [
+    "VCTでは、チームが起用できる地域外の選手の人数に上限があります。RRQによると、Riot Gamesが登録の変更を認めました。大会ルール上の区分が変わるだけで、国籍が変わるわけではありません。",
+    "同じロシア出身でPaper Rexのsomething選手についても、11月20日に地域内選手としての登録変更が認められたと報じられています。2人とも、日本のチームでキャリアを始めた選手です。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Same player. New status.(RRQ 公式X)",
+      "url": "https://x.com/teamrrqofficial/status/2124004880390181275"
+    },
+    {
+      "title": "RRQ JemkinがVCT Pacificの地域内選手として正式認定(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169808"
+    },
+    {
+      "title": "Paper Rex Reveal New VALORANT Roster for VCT 2027(Fragster)",
+      "url": "https://www.fragster.com/paper-rex-valorant-roster-vct-2027/"
+    }
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_posts": [
+    "https://x.com/teamrrqofficial/status/2124004880390181275"
+  ],
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HXj2M3LbMAAU7nB?format=jpg&name=medium",
+    "post": "https://x.com/teamrrqofficial/status/2124004880390181275",
+    "account": "@teamrrqofficial",
+    "alt": "Same player. New status. 👑 @Jemkin1 is officially recognize…"
+  }
+}

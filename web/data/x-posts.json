@@ -1,0 +1,541 @@
+{
+  "_note": "scripts/fetch-x.mjs が生成します。X の埋め込みが読み込めないときに表示する代替テキスト(投稿の抜粋・アカウント・日付)です。手で編集しないでください。",
+  "posts": {
+    "https://x.com/_VARREL/status/2126194310110757332": {
+      "id": "2126194310110757332",
+      "account": "@_VARREL",
+      "name": "VARREL",
+      "date": "2026-11-27",
+      "text": "All In for the Championship. VARREL VALORANT Div. #ALLVARREL #VCTPacific",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/Absol_s/status/2113150417274384625": {
+      "id": "2113150417274384625",
+      "account": "@Absol_s",
+      "name": "ZETA Absol",
+      "date": "2026-10-22",
+      "text": "LFT(制限付き) ZETA DIVISIONとの契約下ではありますが、他の選択肢を探す許可をもらいました。 Roles// Duelist (他ロールも可) Contact// fukaya@gnmd.com",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/AstellTwit/status/2126241241251872850": {
+      "id": "2126241241251872850",
+      "account": "@AstellTwit",
+      "name": "Astell",
+      "date": "2026-11-27",
+      "text": "2027シーズン、ZETA DIVISIONのヘッドコーチとして戦います。 勝利のために全力を尽くします。応援よろしくお願いします! Head Coach for ZETA DIVISION in 2027. Giving everything to win. Thank yo…",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/ASTREVA_vlrt/status/2122615740306243772": {
+      "id": "2122615740306243772",
+      "account": "@ASTREVA_vlrt",
+      "name": "ASTREVA",
+      "date": "2026-11-17",
+      "text": "【ROSTER ANNOUNCEMENT】 ◤ PLAYERS ◢ Day1 Yotaa Allen SmiLe Leame ◤ SUB ◢ Soa ◤ COACH ◢ Holiday(Head Coach) eleN0aH(Coach) One Team. One Visio…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/crazyraccoon406/status/2112548170773520557": {
+      "id": "2112548170773520557",
+      "account": "@crazyraccoon406",
+      "name": "Crazy Raccoon",
+      "date": "2026-10-20",
+      "text": "Crazy Raccoon has been selected as a VCT 2027 partner team! We Are Back この度、Crazy RaccoonがVCT 2027のパートナーチームとして選出されたことをお知らせいたします。 #CRWIN #VCT",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/crazyraccoon406/status/2127341891830386933": {
+      "id": "2127341891830386933",
+      "account": "@crazyraccoon406",
+      "name": "Crazy Raccoon",
+      "date": "2026-11-30",
+      "text": "【Valorant Div.】 Crazy Raccoon Roster - Meiy (@meiyfps) - SugarZ3ro (@SugarZ3roVL) - CLZ (@Cluzqhi_3) - Aace (@Aaceful) - Akame (@Akame_o3) …",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/DFM_VALORANT/status/2112093915297784227": {
+      "id": "2112093915297784227",
+      "account": "@DFM_VALORANT",
+      "name": "DFM VALORANT",
+      "date": "2026-10-19",
+      "text": "【Our VCT Partnership Ends in 2026】 この度、DFMは2027年シーズン以降の「VALORANT Champions Tour」におけるパートナーチームに選出されませんでした。 2023年の「VCT Pacific」開幕以来、苦しい時期も変わらず…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/DFM_VALORANT/status/2117179918169813452": {
+      "id": "2117179918169813452",
+      "account": "@DFM_VALORANT",
+      "name": "DFM VALORANT",
+      "date": "2026-11-02",
+      "text": "VALORANT部門 選手・コーチ7名との契約終了のお知らせ ・Meiy / Akame / Caedye / yatsuka 4選手 ・Vorz / NorthernLights / Melofovia 3コーチ これまでの多大な貢献と献身に心より感謝申し上げるとともに、それ…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/DFM_VALORANT/status/2127326780239556890": {
+      "id": "2127326780239556890",
+      "account": "@DFM_VALORANT",
+      "name": "DFM VALORANT",
+      "date": "2026-11-30",
+      "text": "FIVE STORIES. ONE GOAL. 新体制となったDFM VALORANT部門への応援を、よろしくお願いいたします🔥 🔗 #DFMWIN #VCTJP",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/DFM_VALORANT/status/2127327061857669467": {
+      "id": "2127327061857669467",
+      "account": "@DFM_VALORANT",
+      "name": "DFM VALORANT",
+      "date": "2026-11-30",
+      "text": "DFM VALORANT | 2027 ROSTER gyen | @gyen_ow Minty | @MintyVL popogachi | @popoG_C Suggest | @Suggest5811 Lakia | @lakiaone",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/DFM_VALORANT/status/2128108041329684706": {
+      "id": "2128108041329684706",
+      "account": "@DFM_VALORANT",
+      "name": "DFM VALORANT",
+      "date": "2026-12-02",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Playoffs DAY 1 | MATCH 2 vs MRG SUNSET 13-15 ABYSS 13-11 LOTUS 5-13 切り替えて次に臨む。 Still in the fight.…",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/eKoVLRT/status/2113143132938453066": {
+      "id": "2113143132938453066",
+      "account": "@eKoVLRT",
+      "name": "ZETA eKo",
+      "date": "2026-10-22",
+      "text": "LFT for any region I’m still in talks with ZETA DIVISION, but they’ve also given me permission to explore my options for next year. Contact…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/FENNEL_official/status/2122268438336786776": {
+      "id": "2122268438336786776",
+      "account": "@FENNEL_official",
+      "name": "FENNEL",
+      "date": "2026-11-16",
+      "text": "VALORANT Div. Roster Update: 契約満了に伴い、Anthem @AnthemFps が脱退する運びとなりました。 IGLとして重責を担い、数々の困難を乗り越えながら、チームのために尽力してくれました。 ともに歩んだ日々と、これまでの多大なる貢献に、心よ…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/FENNEL_official/status/2122268438399971468": {
+      "id": "2122268438399971468",
+      "account": "@FENNEL_official",
+      "name": "FENNEL",
+      "date": "2026-11-16",
+      "text": "VALORANT Div. Roster Update: 契約満了に伴い、GangPin @GangpinFPS が脱退する運びとなりました。 柔軟な対応力と献身的なプレーでチームを支え、幾度となく勝利に貢献してくれました。 ともに歩んだ日々と、これまでの多大なる貢献に、心より…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/FENNEL_official/status/2123733618942214376": {
+      "id": "2123733618942214376",
+      "account": "@FENNEL_official",
+      "name": "FENNEL",
+      "date": "2026-11-20",
+      "text": "@Halsvlrt @JoXJo_by @maguny1 @hnialw @yutarovlr VALORANT Div. Roster Player ・Hals ・JoxJo ・Magnyi ・muto ・yutaro Coach ・Euler ・sieg 新体制となったFE…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/FENNEL_official/status/2128490765441741135": {
+      "id": "2128490765441741135",
+      "account": "@FENNEL_official",
+      "name": "FENNEL",
+      "date": "2026-12-03",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier — Playoffs DAY 2 MATCH 2|BO3 vs. SCARZ 1-2 DEFEAT Thank you for your support. We rise from here. #…",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/fullsense_gg/status/2122584649214107979": {
+      "id": "2122584649214107979",
+      "account": "@fullsense_gg",
+      "name": "FULL SENSE",
+      "date": "2026-11-17",
+      "text": "OFFICIAL ANNOUNCEMENT: CONTRACT RENEW “CRWS” From a legendary player to the leader behind the team. FULL SENSE is proud to announce the con…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/fullsense_gg/status/2123008313948295177": {
+      "id": "2123008313948295177",
+      "account": "@fullsense_gg",
+      "name": "FULL SENSE",
+      "date": "2026-11-18",
+      "text": "THANK YOU FOR EVERYTHING, PRIMMIE Thank you, Primmie (Nong Kew), for every moment, every ounce of dedication, and every unforgettable play …",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/fullsense_gg/status/2125152451892498543": {
+      "id": "2125152451892498543",
+      "account": "@fullsense_gg",
+      "name": "FULL SENSE",
+      "date": "2026-11-24",
+      "text": "OFFICIAL ANNOUNCEMENT: CONTRACT RENEW “KILLUA” FULL SENSE is delighted to announce the contract renewal of “Krong” or \"killua\" with FS VALO…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/fullsense_gg/status/2125182661895323834": {
+      "id": "2125182661895323834",
+      "account": "@fullsense_gg",
+      "name": "FULL SENSE",
+      "date": "2026-11-24",
+      "text": "OFFICIAL ANNOUNCEMENT: CONTRACT RENEW “Seph1roth” FULL SENSE is pleased to officially announce the contract renewal of “Fast” or “Seph1roth…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/fullsense_gg/status/2128433310347231502": {
+      "id": "2128433310347231502",
+      "account": "@fullsense_gg",
+      "name": "FULL SENSE",
+      "date": "2026-12-03",
+      "text": "READY TO RUMBLE | FULL SENSE VALORANT The bell has rung. A new era of FS starts now. ━━━━ #FULLSENSE #FSVALORANT #FSFLYHIGH #CROCIRIS #ZOWI…",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/geng_gold/status/2118652361430426012": {
+      "id": "2118652361430426012",
+      "account": "@geng_gold",
+      "name": "Gen.G Gold",
+      "date": "2026-11-06",
+      "text": "Welcome, Dambi! We are excited to welcome Masters Santiago MVP, ‘Dambi’ Hyukgyu Lee to Gen.G VALORANT! Bringing his exceptional talent, fir…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/geng_gold/status/2118652613197701426": {
+      "id": "2118652613197701426",
+      "account": "@geng_gold",
+      "name": "Gen.G Gold",
+      "date": "2026-11-06",
+      "text": "Welcome, MaKo! An established veteran of the scene, ‘MaKo’ Myeong-Kwan Kim joins Gen.G VALORANT for the 2027 season! Bringing his precise a…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/geng_gold/status/2126194317173706830": {
+      "id": "2126194317173706830",
+      "account": "@geng_gold",
+      "name": "Gen.G Gold",
+      "date": "2026-11-27",
+      "text": "RaxcaL On Loan ‘RaxcaL’ Minseok Kim will be joining VARREL on loan! We’re excited to see him gain valuable experience and continue growing …",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/IGZIST_GG/status/2123691014489612515": {
+      "id": "2123691014489612515",
+      "account": "@IGZIST_GG",
+      "name": "IGZIST",
+      "date": "2026-11-20",
+      "text": "【IGZIST ACADEMY 選手/コーチ加入のお知らせ】 この度、IGZIST ACADEMYに以下の選手5名とコーチ1名が加入したことをお知らせいたします。 また、11月22日より開催される 2027 VCT Pacific Kickoff Japan Qualifier…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/insomnia_esp/status/2123689049953108286": {
+      "id": "2123689049953108286",
+      "account": "@insomnia_esp",
+      "name": "INSOMNIA💤",
+      "date": "2026-11-20",
+      "text": "◤INSOMNIA VALORANT Div.◢ Roster💤 ❒さとぅーし @satwoshi_ ❒Karaage @Karazerra ❒Luca @Luca_fps15 ◀︎NEW ❒DOZI @DOZI_071018 ◀︎NEW ❒Jan @Jansan9_ ◀︎NE…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/jitboyy_/status/2119387407665754253": {
+      "id": "2119387407665754253",
+      "account": "@jitboyy_",
+      "name": "jitboyy",
+      "date": "2026-11-08",
+      "text": "LFT | Free Agent Can play any position. Basic English communication skills. Experienced in playing with international players. Open to new …",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/killuaX456/status/2119398344149918105": {
+      "id": "2119398344149918105",
+      "account": "@killuaX456",
+      "name": "killua",
+      "date": "2026-11-08",
+      "text": "LFT | Free Agent Open to ALL REGIONS Can play Initiator, second duelist, can try sentinel Basic English communication skills. Open to new o…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/meiyfps/status/2127345674375364813": {
+      "id": "2127345674375364813",
+      "account": "@meiyfps",
+      "name": "Meiy",
+      "date": "2026-11-30",
+      "text": "CR Meiy、3年ぶりの帰還 世界一のチームを作るために全力を尽くします 応援よろしくお願いします #CRWIN",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/MURASHeSports/status/2119701532774126066": {
+      "id": "2119701532774126066",
+      "account": "@MURASHeSports",
+      "name": "MURASH GAMING / ムラッシュゲーミング 広報【公式】",
+      "date": "2026-11-09",
+      "text": "VALORANT Div. Announcement Part.1 ━━━━━━━━━━━━ 🔫 Player HoneyBunny(@HoneyBunnyTT) MrTenzouEz(@MrTenzouEz) 📋 Coach Reita(@ReitaTheFPS) 📊 Ana…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/MURASHeSports/status/2120425041766883677": {
+      "id": "2120425041766883677",
+      "account": "@MURASHeSports",
+      "name": "MURASH GAMING / ムラッシュゲーミング 広報【公式】",
+      "date": "2026-11-11",
+      "text": "VALORANT Div. Announcement Part.2 ━━━━━━━━━━━━ 🔫 Player Caedye(@CaedyeuS) Seoldam(@SeoldamTwit) Xdll(@Xdllvl) 📋 Coach mltdwn(@ikedamaru64) …",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/MURASHeSports/status/2128107979480379676": {
+      "id": "2128107979480379676",
+      "account": "@MURASHeSports",
+      "name": "MURASH GAMING / ムラッシュゲーミング 広報【公式】",
+      "date": "2026-12-02",
+      "text": "VCT 2027 Pacific Kickoff Japan Qualifier Playoffs ━━━━━━━━━━ MRG vs DFM 🔥 2 - 1 🔥 Win🎉 俺たちはタフ。初配信試合...勝ち🫵🫨!!️ このままオフライン行くぞ 🐐🐐🐐🐐🐐 🐐🐐🐐 🐐 👇 ne…",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/pprxteam/status/2116470243887292427": {
+      "id": "2116470243887292427",
+      "account": "@pprxteam",
+      "name": "Paper Rex",
+      "date": "2026-10-31",
+      "text": "Khalish has been part of Paper Rex since our founding in 2020, starting first on our CS:GO Roster and transitioning with the team to VALORA…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/pprxteam/status/2116499822173671558": {
+      "id": "2116499822173671558",
+      "account": "@pprxteam",
+      "name": "Paper Rex",
+      "date": "2026-10-31",
+      "text": "JJ first joined Paper Rex in September 2021, becoming a core member of our roster ever since. We will never forget the clutches, memes, ace…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/pprxteam/status/2123295238848647258": {
+      "id": "2123295238848647258",
+      "account": "@pprxteam",
+      "name": "Paper Rex",
+      "date": "2026-11-19",
+      "text": "slide to reveal our roster (finally)",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/QT_DIG/status/2119281758386753865": {
+      "id": "2119281758386753865",
+      "account": "@QT_DIG",
+      "name": "QT DIG∞",
+      "date": "2026-11-08",
+      "text": "【VALORANT DIV. Announcement】 Welcome to QT DIG∞ Meteor @Meteorvlrt TenTen @tentenvlrt さらなる高みを目指し戦い続けます。 #QTWIN",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/RC_REJECT/status/2124337069808037929": {
+      "id": "2124337069808037929",
+      "account": "@RC_REJECT",
+      "name": "REJECT",
+      "date": "2026-11-22",
+      "text": "VALORANT Div. | ROSTER UPDATE Dep (@Dep_ow) BRIAN (@BRIANvlrt) Yoshiii (@YoshiiVLR) Jremy (@Jremyvlr) Pkm (@Pkm_FPS)🆕 ENEMY TO ALLY. すべては、勝…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/ryotavlt/status/2124102057812693480": {
+      "id": "2124102057812693480",
+      "account": "@ryotavlt",
+      "name": "ryota-",
+      "date": "2026-11-21",
+      "text": "何故か僕、選手として出ることになりました",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/T1/status/2117089318820823120": {
+      "id": "2117089318820823120",
+      "account": "@T1",
+      "name": "T1 VALORANT",
+      "date": "2026-11-02",
+      "text": "Thank you 'Meteor' Having lifted the Masters Bangkok trophy together, we part ways with 'Meteor' as our contract comes to an end. It was an…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/T1/status/2117090067562815659": {
+      "id": "2117090067562815659",
+      "account": "@T1",
+      "name": "T1 VALORANT",
+      "date": "2026-11-02",
+      "text": "Thank you 'KDG' T1 VALORANT bids farewell to Head Coach 'KDG'. His relentless pursuit of victory, coupled with boundless guidance and belie…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/T1/status/2120350808248397831": {
+      "id": "2120350808248397831",
+      "account": "@T1",
+      "name": "T1 VALORANT",
+      "date": "2026-11-11",
+      "text": "Welcome Back 'crashies' Back and stronger than before, 'crashies' has joined T1. Join us in giving a warm welcome and loud cheers to 'crash…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/T1/status/2120713200475750401": {
+      "id": "2120713200475750401",
+      "account": "@T1",
+      "name": "T1 VALORANT",
+      "date": "2026-11-12",
+      "text": "Welcome 'TenZ' The KING is back! 👑 A living legend of VALORANT, 'TenZ' begins a new chapter with T1. Ready to make history under the red wi…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/teamrrqofficial/status/2124004880390181275": {
+      "id": "2124004880390181275",
+      "account": "@teamrrqofficial",
+      "name": "Team RRQ",
+      "date": "2026-11-21",
+      "text": "Same player. New status. 👑 @Jemkin1 is officially recognized as a Pacific-Indonesia resident for VCT 2027 and will no longer occupy an impo…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/tenhakyou/status/2124091934713270596": {
+      "id": "2124091934713270596",
+      "account": "@tenhakyou",
+      "name": "TENNN",
+      "date": "2026-11-21",
+      "text": "グループD LFTで出ます! メンバーは @AnthemFps @FortheMedusa @ryotavlt @fukuken_valo コーチ @revySheryl_inc 配信は出来たら個人視点やろうと思います、がんばります!",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/valesports_jp/status/2117059446518198273": {
+      "id": "2117059446518198273",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-02",
+      "text": "【エントリー開始】 2027 VCT Pacific Kickoff Japan Qualifier🔥 新シーズンへの挑戦はここから! 予選を勝ち抜き、オフラインFinalsを制して「Pacific Kickoff」への出場権を掴み取れ👊 📅受付:〜11/16(月)23:59 …",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/valesports_jp/status/2123989783928263051": {
+      "id": "2123989783928263051",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-21",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers トーナメント発表🔥 [Group A ~ Group F] Playoffsへの切符をつかむのはどのチームか── #VALORANT #VCTJP",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/valesports_jp/status/2124474083530424363": {
+      "id": "2124474083530424363",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-22",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers Day 1 結果発表🔥 [Group A ~ Group F] #VALORANT #VCTJP",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/valesports_jp/status/2124804820968378691": {
+      "id": "2124804820968378691",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-23",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers Day 2 結果発表🔥 [Group A ~ Group F] ⚠️Day 3は 11月28日(土)に実施されます。 #VALORANT #VCTJP",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/valesports_jp/status/2126239605909569592": {
+      "id": "2126239605909569592",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-27",
+      "text": "VCT 2027 開幕特番 11月30日18:50〜 配信決定! 2027 VCT Pacific Kickoff Japan Qualifier Playoffs、トーナメントの抽選結果を初公開❗️ Playoffs進出チームの紹介に加え、 各対戦カードやPlayoffsの見…",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/valesports_jp/status/2127011290908672123": {
+      "id": "2127011290908672123",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-29",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers Day 4 結果発表🔥 [Group A ~ Group F] #VALORANT #VCTJP",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/valesports_jp/status/2127011626075472292": {
+      "id": "2127011626075472292",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-29",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Playoffs に進出する8チームが決定🎉 Playoffsは12月2日(水) 16:00 開幕⚔️ 出場チームはこちら👇 REJECT @RC_REJECT FENNEL @FENNEL_of…",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/valesports_jp/status/2127366898082062378": {
+      "id": "2127366898082062378",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-30",
+      "text": "2027 VCT Pacific Kickoff Japan Qualifier Playoffs トーナメント組み合わせ決定!🔥 初戦の組み合わせはこちら👇 [Day 1] 雨のち晴れ vs REJECT DetonatioN FocusMe vs MURASH GAMING…",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/valesports_jp/status/2127370950308217304": {
+      "id": "2127370950308217304",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-11-30",
+      "text": "VCT 2027 反撃開始 VCT 2027 JAPAN OPENING FILM #VALORANT #VCTJP",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/valesports_jp/status/2128383039084642746": {
+      "id": "2128383039084642746",
+      "account": "@valesports_jp",
+      "name": "VALORANT Champions Tour JAPAN",
+      "date": "2026-12-03",
+      "text": "⚔️Match 1 QT DIG∞ @QT_DIG vs LFT #VCTJP 2027 VCT Pacific Kickoff Japan Qualifier Playoffs Day 2",
+      "fetched_at": "2026-12-04"
+    },
+    "https://x.com/ValorantEsports/status/2110715204468380049": {
+      "id": "2110715204468380049",
+      "account": "@ValorantEsports",
+      "name": "VALORANT Champions Tour",
+      "date": "2026-10-15",
+      "text": "The VCT in 2027 is going even bigger with more than 50 tournaments across 15 cities. Get your five stack ready—Open Qualifiers start this N…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/ValorantEsports/status/2110718040639930753": {
+      "id": "2110718040639930753",
+      "account": "@ValorantEsports",
+      "name": "VALORANT Champions Tour",
+      "date": "2026-10-15",
+      "text": "Global Events, Cups, Regional Opens. Here's where we'll be in 2027! #VCT",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/ValorantEsports/status/2126761706177355881": {
+      "id": "2126761706177355881",
+      "account": "@ValorantEsports",
+      "name": "VALORANT Champions Tour",
+      "date": "2026-11-28",
+      "text": "The first pickup for the new partner team. @GAMValorant signs @crazyguyfps as their IGL for 2027!",
+      "fetched_at": "2026-11-30"
+    },
+    "https://x.com/VARREL_VALORANT/status/2117466803656110527": {
+      "id": "2117466803656110527",
+      "account": "@VARREL_VALORANT",
+      "name": "VARREL VALORANT",
+      "date": "2026-11-03",
+      "text": "【Announcement: Team Roster Update】 平素よりVARRELを応援していただき、誠にありがとうございます。 VARRELはVALORANT部門所属の全選手およびコーチングスタッフと双方合意のもと契約を終了することとなりました。",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/vctpacific/status/2113450337147494604": {
+      "id": "2113450337147494604",
+      "account": "@vctpacific",
+      "name": "VCT Pacific",
+      "date": "2026-10-23",
+      "text": "Pacific, meet your 2027 Partnered Teams 👋 From returning names to new additions, here are the 8 organizations representing VCT Pacific in 2…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/vctpacific/status/2115361822236979691": {
+      "id": "2115361822236979691",
+      "account": "@vctpacific",
+      "name": "VCT Pacific",
+      "date": "2026-10-28",
+      "text": "A new format, more ways into VCT, regional Open Qualifiers, two new Cups, and three Pacific roadshows across Bangkok, Manila and Tokyo. Her…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/vctpacific/status/2115361826674520514": {
+      "id": "2115361826674520514",
+      "account": "@vctpacific",
+      "name": "VCT Pacific",
+      "date": "2026-10-28",
+      "text": "First, the calendar 🗓️ Kickoff starts us off in January, followed by two Pacific Cups and three global events as teams fight their way towa…",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/YotaaVLR/status/2122624410633072651": {
+      "id": "2122624410633072651",
+      "account": "@YotaaVLR",
+      "name": "Yotaa",
+      "date": "2026-11-17",
+      "text": "信頼してくれてありがとうございます! チームの一員になれて本当に嬉しいです!これからみんなと一緒に頑張っていくのが楽しみです!! 11月22日から始まるOQ Japan、応援よろしくお願いします!🇯🇵",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/zetadivision/status/2112137231829999869": {
+      "id": "2112137231829999869",
+      "account": "@zetadivision",
+      "name": "ZETA DIVISION",
+      "date": "2026-10-19",
+      "text": "⚡️ZETA DIVISION - VALORANT このたび、ZETA DIVISIONはRiot Gamesとのパートナーシップを再締結し、VALORANT競技シーンにおける2027年開幕の新シーズンへ参戦することをご報告いたします。 📝",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/zetadivision/status/2117496998769103326": {
+      "id": "2117496998769103326",
+      "account": "@zetadivision",
+      "name": "ZETA DIVISION",
+      "date": "2026-11-03",
+      "text": "⚡ZETA DIVISION - VALORANT この度、Xdllが契約満了に伴い退団する運びとなりました。 これからも変わらない明るさで突き進め🔊🙌 @XdllVL 📝",
+      "fetched_at": "2026-11-17"
+    },
+    "https://x.com/zetadivision/status/2123657594099364264": {
+      "id": "2123657594099364264",
+      "account": "@zetadivision",
+      "name": "ZETA DIVISION",
+      "date": "2026-11-20",
+      "text": "⚡️ZETA DIVISION - VALORANT この度、ryota-が契約満了に伴い退団、およびZETA DIVISIONゲーミングアカデミーの講師に就任し、miniが契約満了に伴い退団する運びとなりました。 Parting onto two new paths🔖 @ry…",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/zetadivision/status/2123672958438953288": {
+      "id": "2123672958438953288",
+      "account": "@zetadivision",
+      "name": "ZETA DIVISION",
+      "date": "2026-11-20",
+      "text": "⚡️ZETA DIVISION - VALORANT この度、SugarZ3roが契約満了に伴い退団する運びとなりました。 ともに駆け抜けた日々を胸に🤝 @SugarZ3roVL 📝",
+      "fetched_at": "2026-11-26"
+    },
+    "https://x.com/zetadivision/status/2126239860759613471": {
+      "id": "2126239860759613471",
+      "account": "@zetadivision",
+      "name": "ZETA DIVISION",
+      "date": "2026-11-27",
+      "text": "⚡️ZETA DIVISION - VALORANT KEN, yatsukaが加入、AstellがCrazy Raccoonより移籍加入、JUNiORがVALORANT部門コーチへ転向する運びとなりました。 FOUR PIECES. ZERO PAWNS. @Kenvlrt0…",
+      "fetched_at": "2026-11-30"
+    }
+  }
+}
