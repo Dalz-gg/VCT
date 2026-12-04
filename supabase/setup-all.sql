@@ -1,0 +1,833 @@
+-- 0001〜0004 をまとめたもの。SQL Editor に全部貼って Run(1回だけ)。
+
+-- ===== migrations/0001_init.sql =====
+-- =====================================================================
+-- 0001_init.sql — tables, constraints, indexes (VCT fan site, Phase P0)
+-- Spec: content/BACKEND.md. This file is the source of truth for columns.
+-- Apply in order: 0001 → 0002 → 0003 → 0004.
+-- =====================================================================
+
+-- gen_random_uuid() is built into PostgreSQL 13+, no extension needed.
+
+-- ---------------------------------------------------------------------
+-- Generic helper: keep updated_at fresh on every UPDATE
+-- ---------------------------------------------------------------------
+-- Trigger args (TG_ARGV) name counter columns to ignore, so that e.g. a new
+-- like does not bump news.updated_at. No-op updates do not bump it either.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  o jsonb := to_jsonb(old) - 'updated_at';
+  n jsonb := to_jsonb(new) - 'updated_at';
+  i int;
+begin
+  for i in 0 .. tg_nargs - 1 loop
+    o := o - tg_argv[i];
+    n := n - tg_argv[i];
+  end loop;
+  if n is distinct from o then
+    new.updated_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
+-- teams: one row per data/teams/<slug>.json (data = the whole JSON)
+-- ---------------------------------------------------------------------
+create table public.teams (
+  slug        text primary key
+              check (slug ~ '^[a-z0-9][a-z0-9-]*$'),
+  name        text not null check (char_length(name) between 1 and 100),
+  short       text check (short is null or char_length(short) between 1 and 12),
+  region      text,                       -- 'Japan' | 'Pacific' | ...
+  tier        text,                       -- 'partner' | 'open' | ...
+  team_color  text check (team_color is null or team_color ~ '^#[0-9A-Fa-f]{6}$'),
+  data        jsonb not null default '{}'::jsonb,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+comment on table public.teams is 'Teams. data = full former data/teams/<slug>.json document.';
+create index teams_region_idx on public.teams (region);
+
+-- ---------------------------------------------------------------------
+-- profiles: 1:1 with auth.users (created by trigger in 0002)
+-- ---------------------------------------------------------------------
+create table public.profiles (
+  id             uuid primary key references auth.users (id) on delete cascade,
+  discord_id     text unique,
+  display_name   text check (display_name is null or char_length(display_name) <= 64),
+  avatar_url     text check (avatar_url is null or char_length(avatar_url) <= 500),
+  role           text not null default 'member' check (role in ('member', 'admin')),
+  fav_team_slug  text references public.teams (slug) on delete set null on update cascade,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+comment on table public.profiles is 'Site users (Discord login). role=admin unlocks the admin pages and RLS write access.';
+
+-- ---------------------------------------------------------------------
+-- news
+-- ---------------------------------------------------------------------
+create table public.news (
+  id            text primary key
+                check (id ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9][a-z0-9-]*$'),  -- <date>-<slug>
+  status        text not null default 'draft'
+                check (status in ('draft', 'scheduled', 'published', 'archived')),
+  title         text not null check (char_length(title) between 1 and 200),
+  summary       text,
+  body          jsonb not null default '[]'::jsonb
+                check (jsonb_typeof(body) = 'array'),                 -- paragraphs (string[])
+  category      text,
+  regions       text[] not null default '{}',
+  teams         text[] not null default '{}',                         -- team slugs (no FK: may mention non-listed teams)
+  fact_status   text not null default 'unverified'
+                check (fact_status in ('confirmed', 'reported', 'unverified')),
+  sources       jsonb not null default '[]'::jsonb
+                check (jsonb_typeof(sources) = 'array'),              -- [{title,url}]
+  x_posts       text[] not null default '{}',
+  x_image       jsonb check (x_image is null or jsonb_typeof(x_image) = 'object'),
+  image_path    text,                                                 -- object path in bucket news-images
+  image_credit  text,
+  published_at  timestamptz,
+  created_by    text not null default 'admin' check (created_by in ('claude', 'admin')),
+  like_count    integer not null default 0 check (like_count >= 0),   -- maintained by trigger
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  constraint news_published_needs_date
+    check (status not in ('published', 'scheduled') or published_at is not null)
+);
+comment on table public.news is 'News articles. id = <YYYY-MM-DD>-<slug>. Claude drafts arrive with status=draft, created_by=claude.';
+comment on column public.news.like_count is 'Denormalised count of news_likes (trigger-maintained).';
+create index news_status_published_idx on public.news (status, published_at desc);
+create index news_teams_gin on public.news using gin (teams);
+create index news_regions_gin on public.news using gin (regions);
+create index news_category_idx on public.news (category);
+
+-- ---------------------------------------------------------------------
+-- news_likes: one per profile or per device key (anon_key)
+-- ---------------------------------------------------------------------
+create table public.news_likes (
+  id          bigint generated always as identity primary key,
+  news_id     text not null references public.news (id) on delete cascade on update cascade,
+  profile_id  uuid references public.profiles (id) on delete cascade,
+  anon_key    text check (anon_key is null or char_length(anon_key) between 8 and 128),
+  created_at  timestamptz not null default now(),
+  constraint news_likes_who check (num_nonnulls(profile_id, anon_key) >= 1),
+  -- NULLs are distinct, so these behave like "one per profile" / "one per device";
+  -- plain (non-partial) constraints so ON CONFLICT (news_id, profile_id) works.
+  constraint news_likes_one_per_profile unique (news_id, profile_id),
+  constraint news_likes_one_per_device  unique (news_id, anon_key)
+);
+comment on table public.news_likes is 'Likes on news. Insert only from server routes (service role).';
+create index news_likes_profile_idx on public.news_likes (profile_id) where profile_id is not null;
+
+-- ---------------------------------------------------------------------
+-- comments (replies are one level deep — enforced by trigger in 0002)
+-- ---------------------------------------------------------------------
+create table public.comments (
+  id            uuid primary key default gen_random_uuid(),
+  news_id       text not null references public.news (id) on delete cascade on update cascade,
+  parent_id     uuid references public.comments (id) on delete cascade,
+  profile_id    uuid references public.profiles (id) on delete set null,
+  anon_name     text check (anon_name is null or char_length(anon_name) between 1 and 32),
+  body          text not null check (char_length(btrim(body)) between 1 and 2000),
+  status        text not null default 'visible' check (status in ('visible', 'hidden', 'deleted')),
+  ip_hash       text,                                   -- salted hash, rate limiting only (never exposed)
+  report_count  integer not null default 0 check (report_count >= 0),   -- unresolved reports (trigger)
+  good_count    integer not null default 0 check (good_count >= 0),     -- comment_votes (trigger)
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  constraint comments_not_self_parent check (parent_id is null or parent_id <> id)
+);
+comment on table public.comments is 'Comments on news. Inserted only by server routes (service role) after Turnstile + rate limit.';
+comment on column public.comments.ip_hash is 'Salted IP hash (IP_HASH_SALT). Not readable by anon/authenticated.';
+create index comments_news_idx on public.comments (news_id, status, created_at);
+create index comments_parent_idx on public.comments (parent_id) where parent_id is not null;
+create index comments_profile_idx on public.comments (profile_id) where profile_id is not null;
+create index comments_ip_hash_idx on public.comments (ip_hash, created_at) where ip_hash is not null;
+
+-- ---------------------------------------------------------------------
+-- comment_votes ("グッド"): one per profile or per device key
+-- ---------------------------------------------------------------------
+create table public.comment_votes (
+  id          bigint generated always as identity primary key,
+  comment_id  uuid not null references public.comments (id) on delete cascade,
+  profile_id  uuid references public.profiles (id) on delete cascade,
+  anon_key    text check (anon_key is null or char_length(anon_key) between 8 and 128),
+  created_at  timestamptz not null default now(),
+  constraint comment_votes_who check (num_nonnulls(profile_id, anon_key) >= 1),
+  constraint comment_votes_one_per_profile unique (comment_id, profile_id),
+  constraint comment_votes_one_per_device  unique (comment_id, anon_key)
+);
+comment on table public.comment_votes is 'Good votes on comments. Insert only from server routes.';
+create index comment_votes_profile_idx on public.comment_votes (profile_id) where profile_id is not null;
+
+-- ---------------------------------------------------------------------
+-- reports: 3 unresolved reports → comment hidden (trigger in 0002)
+-- ---------------------------------------------------------------------
+create table public.reports (
+  id           bigint generated always as identity primary key,
+  comment_id   uuid not null references public.comments (id) on delete cascade,
+  reason       text check (reason is null or char_length(reason) <= 500),
+  profile_id   uuid references public.profiles (id) on delete set null,
+  anon_key     text check (anon_key is null or char_length(anon_key) between 8 and 128),
+  created_at   timestamptz not null default now(),
+  resolved     boolean not null default false,
+  resolved_at  timestamptz,
+  resolved_by  uuid references public.profiles (id) on delete set null,
+  constraint reports_who check (num_nonnulls(profile_id, anon_key) >= 1),
+  constraint reports_one_per_profile unique (comment_id, profile_id),
+  constraint reports_one_per_device  unique (comment_id, anon_key)
+);
+comment on table public.reports is 'Comment reports. Insert only from server routes; admins resolve them.';
+create index reports_open_idx on public.reports (comment_id) where not resolved;
+
+-- ---------------------------------------------------------------------
+-- Match data (filled by ingest/ with the service role)
+-- ---------------------------------------------------------------------
+create table public.tournaments (
+  id          bigint generated always as identity primary key,
+  slug        text not null unique check (slug ~ '^[a-z0-9][a-z0-9-]*$'),
+  name        text not null,
+  region      text,
+  tier        text,
+  start_date  date,
+  end_date    date,
+  status      text not null default 'upcoming' check (status in ('upcoming', 'live', 'finished')),
+  source      text,                           -- 'vlr' | 'liquipedia' | 'manual'
+  source_id   text,
+  bracket     jsonb,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint tournaments_dates check (end_date is null or start_date is null or end_date >= start_date),
+  constraint tournaments_source_unique unique (source, source_id)
+);
+comment on table public.tournaments is 'Tournaments (VLR.gg / Liquipedia ingest). bracket = raw bracket structure for rendering.';
+
+create table public.matches (
+  id             bigint generated always as identity primary key,
+  tournament_id  bigint references public.tournaments (id) on delete cascade,
+  round_label    text,
+  bracket_side   text check (bracket_side is null or bracket_side in ('upper', 'lower', 'final')),
+  best_of        smallint check (best_of is null or best_of in (1, 3, 5)),
+  team1_slug     text,       -- no FK: opponents may be teams we do not list
+  team2_slug     text,
+  team1_name     text,
+  team2_name     text,
+  score1         smallint check (score1 is null or score1 >= 0),
+  score2         smallint check (score2 is null or score2 >= 0),
+  status         text not null default 'upcoming' check (status in ('upcoming', 'live', 'finished')),
+  start_time     timestamptz,
+  stream_urls    jsonb not null default '[]'::jsonb,
+  source         text,
+  source_id      text,       -- VLR match id
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  constraint matches_source_unique unique (source, source_id)
+);
+comment on table public.matches is 'Matches. source_id = VLR.gg match id.';
+create index matches_tournament_idx on public.matches (tournament_id, start_time);
+create index matches_start_idx on public.matches (start_time);
+create index matches_team1_idx on public.matches (team1_slug);
+create index matches_team2_idx on public.matches (team2_slug);
+create index matches_status_idx on public.matches (status) where status <> 'finished';
+
+create table public.match_maps (
+  id          bigint generated always as identity primary key,
+  match_id    bigint not null references public.matches (id) on delete cascade,
+  map_order   smallint not null check (map_order between 1 and 5),
+  map_name    text,
+  score1      smallint check (score1 is null or score1 >= 0),
+  score2      smallint check (score2 is null or score2 >= 0),
+  picked_by   text,           -- team slug / 'decider'
+  status      text not null default 'upcoming' check (status in ('upcoming', 'live', 'finished')),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint match_maps_order_unique unique (match_id, map_order)
+);
+comment on table public.match_maps is 'Maps inside a match (map_order 1..5).';
+
+create table public.players (
+  id          bigint generated always as identity primary key,
+  ign         text not null,
+  name        text,
+  country     text,
+  team_slug   text,
+  source_id   text unique,    -- VLR player id
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+comment on table public.players is 'Players (VLR.gg ingest).';
+create index players_team_idx on public.players (team_slug);
+create index players_ign_idx on public.players (lower(ign));
+
+create table public.player_map_stats (
+  id            bigint generated always as identity primary key,
+  match_map_id  bigint not null references public.match_maps (id) on delete cascade,
+  player_id     bigint not null references public.players (id) on delete cascade,
+  team_slug     text,
+  agent         text,
+  rating        numeric(4,2),
+  acs           smallint,
+  kills         smallint check (kills is null or kills >= 0),
+  deaths        smallint check (deaths is null or deaths >= 0),
+  assists       smallint check (assists is null or assists >= 0),
+  kd_diff       smallint,
+  kast          numeric(5,2),  -- percent
+  adr           numeric(6,2),
+  hs_pct        numeric(5,2),  -- percent
+  first_kills   smallint check (first_kills is null or first_kills >= 0),
+  first_deaths  smallint check (first_deaths is null or first_deaths >= 0),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  constraint player_map_stats_unique unique (match_map_id, player_id)
+);
+comment on table public.player_map_stats is 'Per-player per-map scoreboard row.';
+create index player_map_stats_player_idx on public.player_map_stats (player_id);
+
+-- ---------------------------------------------------------------------
+-- x_posts: cache of data/x-posts.json (fallback text when the X embed fails)
+-- ---------------------------------------------------------------------
+create table public.x_posts (
+  url         text primary key,
+  post_id     text,
+  account     text,
+  name        text,
+  posted_on   date,
+  text        text,
+  fetched_at  date,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+comment on table public.x_posts is 'Fallback text for embedded X posts (from data/x-posts.json / scripts/fetch-x.mjs).';
+
+-- ---------------------------------------------------------------------
+-- updated_at triggers
+-- ---------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  foreach t in array array['teams','profiles','tournaments','matches',
+                           'match_maps','players','player_map_stats','x_posts']
+  loop
+    execute format(
+      'create trigger %I before update on public.%I
+         for each row execute function public.set_updated_at()',
+      t || '_set_updated_at', t);
+  end loop;
+end;
+$$;
+
+create trigger news_set_updated_at before update on public.news
+  for each row execute function public.set_updated_at('like_count');
+create trigger comments_set_updated_at before update on public.comments
+  for each row execute function public.set_updated_at('good_count', 'report_count');
+
+-- ===== migrations/0002_functions_triggers.sql =====
+-- =====================================================================
+-- 0002_functions_triggers.sql — helpers, profile sync, comment rules,
+-- counters, auto-hide on reports.
+-- All trigger functions that touch other tables are SECURITY DEFINER with an
+-- empty search_path, so they work regardless of the caller's RLS view.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- is_admin(): true when the current JWT user has profiles.role = 'admin'
+-- SECURITY DEFINER so it can read profiles without recursing into RLS.
+-- ---------------------------------------------------------------------
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  );
+$$;
+comment on function public.is_admin() is 'True when auth.uid() has profiles.role = admin. Used by RLS policies.';
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------------
+-- Profiles from Discord metadata (auth.users.raw_user_meta_data)
+--   provider_id            → discord_id
+--   custom_claims.global_name / full_name / name → display_name
+--   avatar_url             → avatar_url
+-- ---------------------------------------------------------------------
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  insert into public.profiles (id, discord_id, display_name, avatar_url)
+  values (
+    new.id,
+    nullif(coalesce(meta ->> 'provider_id', meta ->> 'sub'), ''),
+    left(coalesce(
+      nullif(meta -> 'custom_claims' ->> 'global_name', ''),
+      nullif(meta ->> 'full_name', ''),
+      nullif(meta ->> 'name', ''),
+      nullif(meta ->> 'user_name', '')
+    ), 64),
+    left(nullif(meta ->> 'avatar_url', ''), 500)
+  )
+  on conflict do nothing;   -- never block a sign-up
+  return new;
+end;
+$$;
+
+create or replace function public.handle_user_meta_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  -- Keep Discord id / avatar fresh; display_name is user-editable so it is left alone.
+  update public.profiles p
+     set discord_id = coalesce(nullif(coalesce(meta ->> 'provider_id', meta ->> 'sub'), ''), p.discord_id),
+         avatar_url = coalesce(left(nullif(meta ->> 'avatar_url', ''), 500), p.avatar_url)
+   where p.id = new.id;
+  return new;
+end;
+$$;
+
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.handle_user_meta_update() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+drop trigger if exists on_auth_user_meta_updated on auth.users;
+create trigger on_auth_user_meta_updated
+  after update of raw_user_meta_data on auth.users
+  for each row
+  when (old.raw_user_meta_data is distinct from new.raw_user_meta_data)
+  execute function public.handle_user_meta_update();
+
+-- Users may edit their own profile, but not role / discord_id / id.
+-- (Admins and the service role / SQL editor may.)
+create or replace function public.protect_profile_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (new.role is distinct from old.role
+      or new.discord_id is distinct from old.discord_id
+      or new.id is distinct from old.id)
+     and current_user in ('anon', 'authenticated')
+     and not public.is_admin() then
+    raise exception 'only admins can change role / discord_id'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger profiles_protect_columns
+  before update on public.profiles
+  for each row execute function public.protect_profile_columns();
+
+-- ---------------------------------------------------------------------
+-- Comments: replies are one level deep and stay on the same article
+-- ---------------------------------------------------------------------
+create or replace function public.enforce_comment_reply_depth()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  p record;
+begin
+  if new.parent_id is null then
+    return new;
+  end if;
+
+  select c.parent_id, c.news_id into p
+    from public.comments c where c.id = new.parent_id;
+
+  if not found then
+    raise exception 'parent comment % does not exist', new.parent_id
+      using errcode = '23503';
+  end if;
+  if p.parent_id is not null then
+    raise exception 'replies can only be one level deep (parent is itself a reply)'
+      using errcode = '23514';
+  end if;
+  if p.news_id <> new.news_id then
+    raise exception 'reply must belong to the same news article as its parent'
+      using errcode = '23514';
+  end if;
+  -- A comment that already has replies cannot itself become a reply.
+  if tg_op = 'UPDATE' and exists (select 1 from public.comments c where c.parent_id = new.id) then
+    raise exception 'a comment with replies cannot become a reply'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger comments_reply_depth
+  before insert or update of parent_id, news_id on public.comments
+  for each row execute function public.enforce_comment_reply_depth();
+
+-- ---------------------------------------------------------------------
+-- Counters
+-- ---------------------------------------------------------------------
+create or replace function public.bump_news_like_count()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    update public.news set like_count = like_count + 1 where id = new.news_id;
+  elsif tg_op = 'DELETE' then
+    update public.news set like_count = greatest(like_count - 1, 0) where id = old.news_id;
+  end if;
+  return null;
+end;
+$$;
+
+create trigger news_likes_count
+  after insert or delete on public.news_likes
+  for each row execute function public.bump_news_like_count();
+
+create or replace function public.bump_comment_good_count()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    update public.comments set good_count = good_count + 1 where id = new.comment_id;
+  elsif tg_op = 'DELETE' then
+    update public.comments set good_count = greatest(good_count - 1, 0) where id = old.comment_id;
+  end if;
+  return null;
+end;
+$$;
+
+create trigger comment_votes_count
+  after insert or delete on public.comment_votes
+  for each row execute function public.bump_comment_good_count();
+
+-- ---------------------------------------------------------------------
+-- Reports: report_count = unresolved reports; at 3 a visible comment is hidden.
+-- ---------------------------------------------------------------------
+create or replace function public.refresh_comment_reports(p_comment_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  open_reports integer;
+begin
+  select count(*) into open_reports
+    from public.reports r
+   where r.comment_id = p_comment_id and not r.resolved;
+
+  update public.comments c
+     set report_count = open_reports,
+         status = case when c.status = 'visible' and open_reports >= 3 then 'hidden' else c.status end
+   where c.id = p_comment_id
+     and (c.report_count is distinct from open_reports
+          or (c.status = 'visible' and open_reports >= 3));
+end;
+$$;
+revoke all on function public.refresh_comment_reports(uuid) from public, anon, authenticated;
+
+create or replace function public.on_report_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op in ('INSERT', 'UPDATE') then
+    perform public.refresh_comment_reports(new.comment_id);
+  end if;
+  if tg_op in ('UPDATE', 'DELETE') and (tg_op = 'DELETE' or old.comment_id <> new.comment_id) then
+    perform public.refresh_comment_reports(old.comment_id);
+  end if;
+  return null;
+end;
+$$;
+
+create trigger reports_refresh_comment
+  after insert or update or delete on public.reports
+  for each row execute function public.on_report_change();
+
+-- Stamp resolved_at / resolved_by when a report is resolved.
+create or replace function public.stamp_report_resolution()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.resolved and not old.resolved then
+    new.resolved_at := coalesce(new.resolved_at, now());
+    new.resolved_by := coalesce(new.resolved_by, auth.uid());
+  elsif not new.resolved then
+    new.resolved_at := null;
+    new.resolved_by := null;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger reports_stamp_resolution
+  before update of resolved on public.reports
+  for each row execute function public.stamp_report_resolution();
+
+-- When an admin restores a hidden comment (hidden → visible), its open
+-- reports are resolved so it is not immediately re-hidden by the next report.
+create or replace function public.on_comment_restored()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.reports
+     set resolved = true
+   where comment_id = new.id and not resolved;
+  return null;
+end;
+$$;
+
+create trigger comments_restored
+  after update of status on public.comments
+  for each row
+  when (old.status = 'hidden' and new.status = 'visible')
+  execute function public.on_comment_restored();
+
+-- ===== migrations/0003_rls.sql =====
+-- =====================================================================
+-- 0003_rls.sql — Row Level Security, grants and public views.
+--
+-- Model (content/BACKEND.md):
+--   * Public (anon + authenticated) read: published news, visible comments,
+--     teams, all match data, x_posts.
+--   * comments / news_likes / comment_votes / reports: NO direct insert by
+--     anon or authenticated. Server Route Handlers insert with the service
+--     role (which bypasses RLS) after Turnstile + rate-limit checks.
+--   * news / teams / match data / x_posts: written by admins
+--     (profiles.role = 'admin') or the service role.
+--   * Admins moderate comments and reports.
+--   * Users read / update their own profile (role & discord_id are
+--     protected by trigger profiles_protect_columns).
+-- =====================================================================
+
+alter table public.teams            enable row level security;
+alter table public.profiles         enable row level security;
+alter table public.news             enable row level security;
+alter table public.news_likes       enable row level security;
+alter table public.comments         enable row level security;
+alter table public.comment_votes    enable row level security;
+alter table public.reports          enable row level security;
+alter table public.tournaments      enable row level security;
+alter table public.matches          enable row level security;
+alter table public.match_maps       enable row level security;
+alter table public.players          enable row level security;
+alter table public.player_map_stats enable row level security;
+alter table public.x_posts          enable row level security;
+
+-- ---------------------------------------------------------------------
+-- Public reference data: teams, match data, x_posts
+--   read: everyone; write: admins (service role bypasses RLS)
+-- ---------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  foreach t in array array['teams','tournaments','matches','match_maps','players',
+                           'player_map_stats','x_posts']
+  loop
+    execute format('create policy %I on public.%I for select to anon, authenticated using (true)',
+                   t || '_public_read', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (public.is_admin())',
+                   t || '_admin_insert', t);
+    execute format('create policy %I on public.%I for update to authenticated using (public.is_admin()) with check (public.is_admin())',
+                   t || '_admin_update', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (public.is_admin())',
+                   t || '_admin_delete', t);
+  end loop;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
+-- news
+--   read: published (and scheduled whose published_at has passed); admins see all
+-- ---------------------------------------------------------------------
+create policy news_public_read on public.news
+  for select to anon, authenticated
+  using (status = 'published'
+         or (status = 'scheduled' and published_at <= now()));
+
+create policy news_admin_read on public.news
+  for select to authenticated using (public.is_admin());
+create policy news_admin_insert on public.news
+  for insert to authenticated with check (public.is_admin());
+create policy news_admin_update on public.news
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy news_admin_delete on public.news
+  for delete to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- profiles
+-- ---------------------------------------------------------------------
+create policy profiles_self_read on public.profiles
+  for select to authenticated using (id = auth.uid() or public.is_admin());
+create policy profiles_self_update on public.profiles
+  for update to authenticated
+  using (id = auth.uid() or public.is_admin())
+  with check (id = auth.uid() or public.is_admin());
+-- no insert policy: rows are created by the auth.users trigger
+-- no delete policy: deleting the auth user cascades
+
+-- ---------------------------------------------------------------------
+-- comments
+--   read: visible comments on publicly readable news; admins see all
+--   write: admins (moderation) only; inserts come from the service role
+-- ---------------------------------------------------------------------
+create policy comments_public_read on public.comments
+  for select to anon, authenticated
+  using (status = 'visible'
+         and exists (select 1 from public.news n where n.id = comments.news_id));  -- news RLS applies here
+create policy comments_admin_read on public.comments
+  for select to authenticated using (public.is_admin());
+create policy comments_admin_update on public.comments
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy comments_admin_delete on public.comments
+  for delete to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- news_likes / comment_votes
+--   read: own rows (to show "liked" state) or admins; delete: admins
+--   insert: service role only
+-- ---------------------------------------------------------------------
+create policy news_likes_self_read on public.news_likes
+  for select to authenticated using (profile_id = auth.uid() or public.is_admin());
+create policy news_likes_admin_delete on public.news_likes
+  for delete to authenticated using (public.is_admin());
+
+create policy comment_votes_self_read on public.comment_votes
+  for select to authenticated using (profile_id = auth.uid() or public.is_admin());
+create policy comment_votes_admin_delete on public.comment_votes
+  for delete to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- reports: admins only (insert via service role)
+-- ---------------------------------------------------------------------
+create policy reports_admin_read on public.reports
+  for select to authenticated using (public.is_admin());
+create policy reports_admin_update on public.reports
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy reports_admin_delete on public.reports
+  for delete to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Grants (defence in depth on top of RLS; Supabase grants ALL by default)
+-- ---------------------------------------------------------------------
+-- TRUNCATE bypasses RLS: never allow it to API roles.
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
+
+-- No direct writes to user-generated tables from API roles except moderation.
+revoke insert, update, delete on public.comments, public.news_likes, public.comment_votes, public.reports from anon;
+revoke insert on public.comments, public.news_likes, public.comment_votes, public.reports from authenticated;
+revoke update on public.news_likes, public.comment_votes from authenticated;
+
+-- Anonymous users never touch profiles directly.
+revoke all on public.profiles from anon;
+revoke insert, delete on public.profiles from authenticated;
+
+-- comments.ip_hash must never be readable through the API:
+-- column-level SELECT grant without ip_hash. (Clients must select explicit
+-- columns, or use the comments_public view; `select=*` on comments fails.)
+revoke select, update on public.comments from anon, authenticated;
+grant select (id, news_id, parent_id, profile_id, anon_name, body, status,
+              report_count, good_count, created_at, updated_at)
+  on public.comments to anon, authenticated;
+grant update (status, body) on public.comments to authenticated;   -- RLS: admins only
+
+grant all on all tables in schema public to service_role;
+
+-- ---------------------------------------------------------------------
+-- Public views
+-- ---------------------------------------------------------------------
+-- Public author card (no discord_id / role). Runs with owner rights on
+-- purpose so anyone can see commenters' names and avatars.
+create or replace view public.public_profiles as
+  select id, display_name, avatar_url, fav_team_slug
+  from public.profiles;
+comment on view public.public_profiles is 'Non-sensitive profile fields for showing comment authors.';
+revoke all on public.public_profiles from anon, authenticated;
+grant select on public.public_profiles to anon, authenticated, service_role;
+
+-- Comments with author info. security_invoker: comments RLS applies to the caller.
+create or replace view public.comments_public
+  with (security_invoker = true) as
+  select c.id, c.news_id, c.parent_id, c.profile_id, c.anon_name, c.body,
+         c.status, c.good_count, c.created_at,
+         p.display_name as author_name, p.avatar_url as author_avatar_url
+  from public.comments c
+  left join public.public_profiles p on p.id = c.profile_id;
+comment on view public.comments_public is 'Readable comments (RLS of the caller applies) + author name/avatar, without ip_hash.';
+revoke all on public.comments_public from anon, authenticated;
+grant select on public.comments_public to anon, authenticated, service_role;
+
+-- ===== migrations/0004_storage.sql =====
+-- =====================================================================
+-- 0004_storage.sql — Storage bucket for news images.
+--   news-images: public read (public bucket + select policy), admin write.
+--   The service role bypasses these policies.
+-- =====================================================================
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('news-images', 'news-images', true, 5242880,
+        array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "news-images public read"  on storage.objects;
+drop policy if exists "news-images admin insert" on storage.objects;
+drop policy if exists "news-images admin update" on storage.objects;
+drop policy if exists "news-images admin delete" on storage.objects;
+
+create policy "news-images public read" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'news-images');
+
+create policy "news-images admin insert" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'news-images' and public.is_admin());
+
+create policy "news-images admin update" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'news-images' and public.is_admin())
+  with check (bucket_id = 'news-images' and public.is_admin());
+
+create policy "news-images admin delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'news-images' and public.is_admin());
