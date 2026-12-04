@@ -3,6 +3,7 @@ import { getNews } from '@/lib/data';
 import { DISCLAIMER, SITE, SITE_JP, validDate } from '@/lib/site';
 
 export const dynamic = 'force-static';
+export const revalidate = 300;
 
 const esc = (v: unknown) =>
   String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

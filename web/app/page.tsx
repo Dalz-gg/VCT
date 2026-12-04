@@ -12,6 +12,9 @@ import { PageCtx } from '@/lib/page';
 import { arr, shortOf, sv, teamVars } from '@/lib/site';
 import type { PacificVenue } from '@/lib/types';
 
+// News comes from Supabase when configured: regenerate at most every 5 minutes (+ revalidatePath from /admin).
+export const revalidate = 300;
+
 export default async function HomePage() {
   const [site, fmt] = await Promise.all([getSiteData(), getFormat()]);
   const ctx = new PageCtx('/', site);

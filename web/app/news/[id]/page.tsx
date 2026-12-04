@@ -11,10 +11,13 @@ import { NewsEngagement } from '@/components/slots/NewsEngagement';
 import { getNews, getNewsItem, getSiteData } from '@/lib/data';
 import { teamName, xImage, xPosts } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
-import { assetSrc, dotDate, str, sv } from '@/lib/site';
+import { assetSrc, dotDate, safeUrl, str, sv } from '@/lib/site';
 import type { NewsItem } from '@/lib/types';
 
-export const dynamicParams = false;
+// Articles published from /admin after the build are rendered on first request (then cached like the rest).
+export const dynamicParams = true;
+// News comes from Supabase when configured: regenerate at most every 5 minutes (+ revalidatePath from /admin).
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   return (await getNews()).map((n) => ({ id: n.id }));
@@ -68,7 +71,7 @@ export default async function NewsPage({ params }: { params: Promise<{ id: strin
   );
 
   // hero image: operator photo > X post image (credited) > design
-  const xi = assetSrc(n.image) ? null : xImage(site, n);
+  const xi = assetSrc(n.image) || safeUrl(n.image_url) ? null : xImage(site, n);
   const media = newsMedia(ctx, n, { eager: true, alt: xi ? xi.alt : str(n.image_alt) || n.title });
   const heroFig = (
     <figure className="news-hero">

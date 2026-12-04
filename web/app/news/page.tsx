@@ -8,6 +8,9 @@ import { getSiteData } from '@/lib/data';
 import { PageCtx } from '@/lib/page';
 import { NEWS_CATS } from '@/lib/types';
 
+// News comes from Supabase when configured: regenerate at most every 5 minutes (+ revalidatePath from /admin).
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: 'ニュース',
   description: 'VCTと日本のVALORANTシーンのニュースを、はじめての人向けにまとめています。',

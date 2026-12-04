@@ -17,3 +17,11 @@ done
 "${PSQL[@]}" -d "$DB" -f "$DIR/migrations/0004_storage.sql"
 "${PSQL[@]}" -d "$DB" -f "$DIR/tests/rls_test.sql"
 dropdb "$DB"
+
+# Second run on a fresh DB: the SQL the Next.js server code (web/) relies on.
+createdb "$DB"
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/stubs.sql"
+for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
+"${PSQL[@]}" -d "$DB" -f "$DIR/migrations/0005_moderation.sql"   # re-runnable (setup-0005.sql)
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/server_sql_test.sql"
+dropdb "$DB"
