@@ -10,11 +10,13 @@ HTML / CSS / 少しの JS だけの静的サイトです。**すべてのペー�
 
 ```
 index.html                 HOME(ヒーロー、3つの入口、最新ニュース3件、東京 Cup 2)
-format/index.html          大会システム概要(3つの変化、流れ、下層への入口、2026との違い)  ┐
-format/season.html         1年の流れ(3サイクルのタイムライン、Pacificの開催地)            │ data/format.json
-format/events.html         大会の種類(5つの大会カード)                                    │ (原稿は content/format.md)
-format/rules.html          ルールと支援金(2つの道の図、3/5ルール、支援金の棒グラフ)        │
-format/glossary.html       用語集・FAQ(アコーディオン)                                    ┘
+format/index.html          大会システム(1ページ・5章。data/format.json、原稿は content/format.md)
+                             #overview 01 概要(3つの変化、2026との違い)
+                             #season   02 1年の流れ(流れの図、3サイクルの日程、Pacificの開催地)
+                             #events   03 大会の種類(5つの大会)
+                             #rules    04 ルールと支援金(2つの道、3/5ルール、支援金、Kickoff 12の内訳)
+                             #glossary 05 用語集・FAQ(アコーディオン)
+format/season.html ほか     旧URL。format/index.html#season などへ移動する短いページ(events / rules / glossary も同じ)
 teams/index.html           チーム入口(Pacific / 日本)
 teams/pacific.html         Pacific パートナー8チーム
 teams/japan.html           日本チーム(ロスター状況で絞り込み)
@@ -30,7 +32,7 @@ format.html / japan.html / news.html   旧URL。新ページへ移動する短�
 
 ```
 assets/css/site.css          デザインシステム(先頭のコメントにコンポーネント一覧)
-assets/js/site.js            共通JS(メニュー、スクロール表示、カウントアップ、MORE、タブ、絞り込み)
+assets/js/site.js            共通JS(メニュー、スクロール表示、カウントアップ、くわしく見る、章の scroll-spy、タブ、絞り込み)
 assets/img/site/             会場・都市などの写真(サイトロゴを置くなら logo.svg / logo.png)
 assets/img/teams/<slug>/     チームロゴ(logo.png)・チーム写真(hero.jpg)・選手写真(<ign小文字>.jpg)
 data/teams/<slug>.json       チームデータ
@@ -66,18 +68,21 @@ node scripts/build.mjs --fixture   # 架空データ(scripts/fixtures/)を足し
 ページは必ず次の流れで作ります。`layout()` が head・ヘッダー/メニュー・ページ下の「出典・確認状況」「画像クレジット」の折りたたみ・フッター(免責文)を付けます。
 
 ```js
-const ctx = newPage('format/season.html');           // 相対パスの接頭辞 ctx.P と、出典・クレジットの収集箱
+const ctx = newPage('teams/pacific.html');           // 相対パスの接頭辞 ctx.P と、出典・クレジットの収集箱
 const img = ctx.siteImg('champions-la-2023');        // data/credits.json の id。クレジットは自動で最下部へ
 const st  = ctx.fact('Masters Seoul の日程', field); // field.sources を出典へ、status を確認状況へ。本文用の「● 報道 / ● 未定」を返す
 ctx.src([...]); ctx.openQ.push('...'); ctx.asOf = '2026-11-16';
-writeFile('format/season.html', layout(ctx, { title, desc, current: 'format', body }));
+writeFile('teams/pacific.html', layout(ctx, { title, desc, current: 'teams', body }));
 ```
 
-部品の関数：`hero()`、`section({ id, tone: 'dark'|'cream'|'surface', num, head: secHead({...}), inner })`、`secHead()`、`teamCard()`、`teamLogo()`、`playerCard()`、`newsCard()`、`readmore(text)`、`more(html)`、`status(s)`、`soonPanel()`、`crumbsHtml()`、`flowStrip()`(大会の流れの帯)、`bars()`(カウントアップ付き棒グラフ)、`acc()`(アコーディオン)、`cmpTable()`(比較表)、`pagerSec()`(下層ページの前後リンク)。
+部品の関数：`hero()`、`section({ id, tone: 'dark'|'cream'|'surface', num, head: secHead({...}), inner })`、`secHead()`、`teamCard()`、`teamLogo()`、`playerCard()`、`newsCard()`、`readmore(text)`、`more(html, { label })`(「くわしく見る」バー)、`status(s)`、`soonPanel()`、`crumbsHtml()`、`flowStrip()`(大会の流れの図。線と点)、`kindMark()`(オンライン/地域/世界の点)、`bars()`(カウントアップ付き棒グラフ)、`acc()`(アコーディオン)、`cmpTable()`(比較表)、`chapter()` / `blk()`(大会システムの章とブロック)、`pagerSec()`(日本の下層ページの前後リンク)。
+
+大会システムは `formatPage()` の1ページです。章は `FORMAT_CHAPTERS`(id・名前・説明)で決まり、サブナビ(章のページ内リンク＋「02 / 05」)とメニューのサイトマップにも使われます。今読んでいる章は `site.js` が scroll-spy で切り替えます。
 
 ### ルール(content/DESIGN.md より)
 
-- 1セクション＝大きな見出し＋1〜2行のリード＋ビジュアル。長い文は `readmore()`(2行＋MORE)か `more()`(`<details>`)に入れる。1ページ3〜5セクション
+- 1セクション＝大きな見出し＋1〜2行のリード＋ビジュアル。長い文は `readmore()`(2行＋くわしく見る)か `more()`(`<details>`)に入れる。1ページ3〜5セクション
+- 押せるものと押せないものを見た目で分ける(DESIGN.md「操作できる/できない」)。リンクには「→」かボタンの形、情報のカード・図は平らに(矢印・浮き・切り欠き・赤い塗りなし)
 - セクションは `sec--dark` と `sec--cream` を交互に
 - 「確定」は表示しない。報道・未確定だけ `status()` の小さな点(1行に最大1つ)。出典は本文に書かず `ctx.fact()` / `ctx.src()` で最下部へ
 - 画像の枠は固定比率(`.slot--16x9` / `.slot-team-logo` 1:1 / `.slot-photo` 3:4)。画像が無ければ空枠
@@ -88,13 +93,13 @@ writeFile('format/season.html', layout(ctx, { title, desc, current: 'format', bo
 | --- | --- |
 | セクション | `.sec.sec--dark / --cream / --surface`、`.wrap`、`.sec-head`(`.kicker` `.sec-title` `.sec-jp` `.sec-lead`)、`.sec-num` |
 | ヒーロー | `.hero.hero--home / --page / --plain`、`.hero-title`、`.hero-catch`、`.stats`(`[data-count]` でカウントアップ)、`.band` |
-| ボタン | `.btn`、`.btn--solid`、`.btn--sm`、`.link-arrow` |
+| ボタン | `.btn`、`.btn--solid`(赤：セクションに1つだけ)、`.btn--sm`、`.link-arrow`、`.go`(リンクカードの枠付き →) |
 | グリッド | `.grid.grid--2 / --3 / --4 / --5` |
 | カード | `.card` ＋ `.entry-card` / `.team-card` / `.player-card` / `.news-card` / `.info-card` |
 | 画像枠 | `.slot`、`.slot--16x9`、`.slot-team-logo`、`.slot-photo`、`.slot-logo`(ヘッダー) |
-| 開閉 | `details.more`、`.readmore`、`details.drawer`(最下部) |
+| 開閉 | `details.more > summary.more-bar`(くわしく見る＋`.chev`)、`.readmore`、`details.drawer`(最下部) |
 | その他 | `.tabs`、`.timeline`、`.chips[data-filter-group]`、`.facts`、`.tip`、`.tags`、`.status--rep / --tbd`、`.soon` |
-| 図・PHASE 2 | `.flow`、`.change-card`、`.link-card`、`.vs`/`.cmp`、`.cycles`/`.step-card`、`.venue-card`、`.event-card`、`.paths`/`.lane`、`.keep`、`.bars`、`.segs`、`.acc`、`.road`、`.date-tile`、`.callout`、`.year-track`、`.ynav`/`.tl2`/`.yr`/`.ev`(歴史の年表) |
+| 図・PHASE 2 | `.chap`/`.chap-head`/`.blk`(大会システムの章)、`.flow`(線と点)、`.kmark`、`.change-card`、`.vs`/`.cmp`、`.cycles`/`.step-card`、`.venue-card`、`.event-card`、`.paths`/`.lane`、`.keep`、`.bars`、`.segs`、`.acc`、`.road`、`.date-tile`、`.callout`、`.year-track`、`.ynav`/`.tl2`/`.yr`/`.ev`(歴史の年表) |
 | 動き | `.ld`(読み込み時、`style="--i:n"`)、`.rv`(スクロール表示、`style="--d:n"`)。`prefers-reduced-motion` では停止、JSなしでも全部表示 |
 
 ## ロゴと写真の枠

@@ -6,7 +6,9 @@
    - reveal: .rv gets .in when it enters the viewport
    - count:  [data-count] numbers count up once visible
    - more:   <details class="more"> / <details class="acc"> open/close height animation
-   - readmore: .readmore → 2-line clamp + MORE button (only if text overflows)
+   - readmore: .readmore → 2-line clamp +「くわしく見る」bar (only if text overflows)
+   - chapters: format/index.html sub-nav = in-page chapter links; scroll-spy marks the chapter being read,
+               updates「02 / 05」, the bar and the header location. Smooth scroll = CSS (instant under reduced motion)
    - tabs:   .tabs (anchor links → ARIA tabs)
    - filter: .chips[data-filter-group] buttons filter [data-filter-key] items ([data-filter-scope] hides when empty)
    - history: sticky year nav marks the current year; .tl2 line grows with scroll (--p)
@@ -53,6 +55,56 @@
       var target = left + li.offsetWidth - subList.clientWidth + 32;
       subList.scrollLeft = Math.max(0, Math.min(left - 8, target > 0 ? target : 0));
     }
+  }
+
+  /* ---------- chapters (one long page): scroll-spy for the sub-nav + 「02 / 05」 ---------- */
+  var chLinks = $$('[data-chapter-link]');
+  var chs = chLinks.map(function (a) { return document.getElementById((a.getAttribute('href') || '').slice(1)); });
+  if (chLinks.length && chs.every(Boolean)) {
+    var chNum = document.querySelector('[data-chapter-num]');
+    var chBars = $$('[data-chapter-prog] .prog-bar i');
+    var chLabel = document.querySelector('[data-chapter-label]');
+    var chList = chLinks[0].closest('.subnav-list');
+    var chCur = -1, chTick = false, chLockUntil = 0;
+    var siteHead = document.querySelector('.site-head');
+    var setChapter = function (i) {
+      if (i === chCur) return;
+      chCur = i;
+      chLinks.forEach(function (a, j) {
+        a.classList.toggle('is-cur', j === i);
+        if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      if (chNum) chNum.textContent = (i < 9 ? '0' : '') + (i + 1);
+      chBars.forEach(function (b, j) { b.classList.toggle('on', j <= i); });
+      var l = chLinks[i].querySelector('.subnav-l');
+      if (chLabel && l) chLabel.textContent = l.textContent;
+      if (chList && chList.scrollWidth > chList.clientWidth) {
+        var li2 = chLinks[i].parentNode;
+        var to = Math.max(0, li2.offsetLeft - chList.offsetLeft - (chList.clientWidth - li2.offsetWidth) / 2);
+        if (chList.scrollTo) chList.scrollTo({ left: to, behavior: reduce ? 'auto' : 'smooth' }); else chList.scrollLeft = to;
+      }
+    };
+    var spy = function () {
+      chTick = false;
+      if (Date.now() < chLockUntil) return;
+      var line = (siteHead ? siteHead.offsetHeight : 100) + Math.min(160, window.innerHeight * 0.25);
+      var idx = 0;
+      chs.forEach(function (c, j) { if (c.getBoundingClientRect().top <= line) idx = j; });
+      setChapter(idx);
+    };
+    window.addEventListener('scroll', function () { if (!chTick) { chTick = true; requestAnimationFrame(spy); } }, { passive: true });
+    window.addEventListener('resize', spy);
+    // a chapter link (sub-nav or site map) marks its chapter at once; the spy waits until the smooth scroll ends
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="#"]');
+      if (!a || a.pathname !== location.pathname) return;
+      var i = chs.findIndex(function (c) { return '#' + c.id === a.hash; });
+      if (i < 0) return;
+      setChapter(i);
+      chLockUntil = Date.now() + (reduce ? 0 : 900);
+      setTimeout(spy, reduce ? 0 : 950);
+    });
+    spy();
   }
 
   /* ---------- menu ---------- */
@@ -179,11 +231,12 @@
     check();
     window.addEventListener('resize', check);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+    var bl = b.querySelector('.more-t') || b;
     b.setAttribute('aria-expanded', 'false');
     b.addEventListener('click', function () {
       var clamped = text.classList.toggle('is-clamped');
       b.setAttribute('aria-expanded', clamped ? 'false' : 'true');
-      b.textContent = clamped ? 'MORE +' : 'CLOSE −';
+      bl.textContent = clamped ? 'くわしく見る' : '閉じる';
     });
   });
 

@@ -9,7 +9,8 @@
 //
 // 生成するもの(content/DESIGN.md のページ構成)
 //   index.html                       HOME
-//   format/{index,season,events,rules,glossary}.html   大会システム(data/format.json。原稿は content/format.md)
+//   format/index.html                大会システム(1ページ・5章 #overview #season #events #rules #glossary。data/format.json、原稿は content/format.md)
+//   format/{season,events,rules,glossary}.html   旧URL → format/index.html#<章> への移動ページ
 //   teams/index.html                 チーム入口(Pacific / 日本)
 //   teams/pacific.html               Pacific パートナー8チーム
 //   teams/japan.html                 日本チーム(ロスター状況で絞り込み)
@@ -327,16 +328,21 @@ function newPage(rel) {
 const FONTS = 'https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+JP:wght@400;700;900&display=swap';
 
 // サイトの地図。items は [href, メニューでの名前, サブナビでの短い名前, 1行の説明]。
-// series:true のセクション(大会システム・日本)は「02 / 05」の進み具合と前後リンクを出します。
+// series:true のセクション(日本)は「02 / 05」の進み具合と前後リンクを出します。
+// chapters のセクション(大会システム)は1ページで、章 [id, 名前, 1行の説明, 英字] をページ内リンクで並べます
+// (サブナビ＝章の目次、「02 / 05」は読んでいる章。site.js が scroll-spy で更新)。
+const FORMAT_CHAPTERS = [
+  ['overview', '概要', '2027年に変わること、2026年との違い', 'Overview'],
+  ['season', '1年の流れ', '予選→地域大会→世界大会を3回、Pacificの開催地', 'Season'],
+  ['events', '大会の種類', 'Open・Kickoff・Cup・Masters・Champions', 'Events'],
+  ['rules', 'ルールと支援金', '2つの出場ルートと、チームへの支援金', 'Rules'],
+  ['glossary', '用語集・FAQ', 'わからない言葉と、よくある質問', 'Glossary'],
+];
 const MENU = [
   { key: 'home', en: 'Home', jp: 'ホーム', href: 'index.html', items: [
     ['index.html', 'ホーム', 'ホーム', 'VCTってなに？ から最新ニュースまで']] },
-  { key: 'format', en: 'Format', jp: '大会システム', href: 'format/index.html', series: true, items: [
-    ['format/index.html', '概要', '概要', '2027年に変わること、全体の流れ'],
-    ['format/season.html', '1年の流れ', '1年の流れ', '予選→地域大会→世界大会を3回'],
-    ['format/events.html', '大会の種類', '大会の種類', 'Open・Kickoff・Cup・Masters・Champions'],
-    ['format/rules.html', 'ルールと支援金', 'ルールと支援金', '2つの出場ルートと、チームへの支援金'],
-    ['format/glossary.html', '用語集・FAQ', '用語集・FAQ', 'わからない言葉と、よくある質問']] },
+  { key: 'format', en: 'Format', jp: '大会システム', href: 'format/index.html', chapters: FORMAT_CHAPTERS, items: [
+    ['format/index.html', '大会システム', '大会システム', '5つの章で、VCT 2027のしくみを1ページに']] },
   { key: 'teams', en: 'Teams', jp: 'チーム', href: 'teams/index.html', items: [
     ['teams/index.html', 'チームトップ', 'トップ', 'Pacific と日本、2つの入口'],
     ['teams/pacific.html', 'Pacific パートナー', 'Pacific', 'Pacific リーグで戦う8チーム'],
@@ -354,7 +360,8 @@ function navState(ctx, current, parent, leaf) {
   const g = MENU.find((x) => x.key === current) || null;
   const here = parent || ctx.rel;
   const idx = g ? g.items.findIndex(([h]) => h === here) : -1;
-  return { g, here, idx, item: idx >= 0 ? g.items[idx] : null, leaf: leaf || '' };
+  const chapters = g && g.chapters && idx >= 0 && !leaf ? g.chapters : null;
+  return { g, here, idx, item: idx >= 0 ? g.items[idx] : null, leaf: leaf || '', chapters };
 }
 
 // サイトロゴ：assets/img/site/logo.(svg|png|webp) があれば画像、なければ文字ロゴ
@@ -369,13 +376,17 @@ function logoSlot(P) {
 // B. ヘッダーの現在地「大会システム › 1年の流れ」(スマホはページ名だけ)
 function headLoc(nav) {
   if (!nav.g || nav.g.key === 'home') return '';
-  const page = nav.leaf || (nav.item ? nav.item[1] : '');
+  const page = nav.leaf || (nav.chapters ? nav.chapters[0][1] : (nav.item ? nav.item[1] : ''));
   if (!page) return '';
-  return `<p class="head-loc" aria-label="現在地"><span class="head-loc-sec">${esc(nav.g.jp)}</span><span class="head-loc-sep" aria-hidden="true">›</span><span class="head-loc-page">${esc(page)}</span></p>`;
+  return `<p class="head-loc" aria-label="現在地"><span class="head-loc-sec">${esc(nav.g.jp)}</span><span class="head-loc-sep" aria-hidden="true">›</span><span class="head-loc-page"${nav.chapters ? ' data-chapter-label' : ''}>${esc(page)}</span></p>`;
 }
 
 // E. 「02 / 05」＋細い進み具合のバー
 function progressHtml(nav, cls = '') {
+  if (nav.chapters) {
+    const n = nav.chapters.length;
+    return `<div class="prog prog--chapters${cls ? ` ${cls}` : ''}" data-chapter-prog aria-live="off"><span class="prog-num"><span class="sr-only">${n}章中</span><b data-chapter-num>01</b><span class="prog-of"> / ${pad2(n)}</span><span class="sr-only">章目</span></span><span class="prog-bar" aria-hidden="true">${nav.chapters.map((_, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</span></div>`;
+  }
   if (!nav.g?.series || nav.idx < 0) return '';
   const n = nav.g.items.length;
   return `<div class="prog${cls ? ` ${cls}` : ''}" role="img" aria-label="${esc(nav.g.jp)} ${n}ページ中${nav.idx + 1}ページ目"><span class="prog-num"><b>${pad2(nav.idx + 1)}</b><span class="prog-of"> / ${pad2(n)}</span></span><span class="prog-bar" aria-hidden="true">${nav.g.items.map((_, i) => `<i${i <= nav.idx ? ' class="on"' : ''}></i>`).join('')}</span></div>`;
@@ -384,6 +395,17 @@ function progressHtml(nav, cls = '') {
 // A. セクションのサブナビ(ヘッダーの下、ヘッダーと一緒に固定)
 function subnavHtml(ctx, nav) {
   if (!nav.g || nav.g.key === 'home') return '';
+  if (nav.chapters) {
+    // 1ページの章立て：ページ内リンク(#id)。現在の章は site.js が scroll-spy で切り替え
+    const ch = nav.chapters.map(([id, , , ], i) => `<li><a href="#${id}" data-chapter-link${i === 0 ? ' class="is-cur" aria-current="true"' : ''}><span class="subnav-n" aria-hidden="true">${pad2(i + 1)}</span><span class="subnav-l">${esc(nav.chapters[i][1])}</span></a></li>`).join('');
+    return `<nav class="subnav subnav--chapters" aria-label="${esc(nav.g.jp)}の章(このページ内)">
+    <div class="wrap subnav-bar">
+      <span class="subnav-sec en" aria-hidden="true">${esc(nav.g.en)}</span>
+      <ul class="subnav-list">${ch}</ul>
+      ${progressHtml(nav)}
+    </div>
+  </nav>`;
+  }
   const items = nav.g.items.map(([h, , short], i) => {
     const on = h === nav.here;
     const attr = on ? (nav.leaf ? ' class="is-cur"' : ' class="is-cur" aria-current="page"') : '';
@@ -425,10 +447,11 @@ function menuHtml(ctx, nav) {
       const exact = isHere && !nav.leaf;
       const num = g.series ? `<span class="map-n" aria-hidden="true">${pad2(j + 1)}</span>` : '<span class="map-n map-n--dot" aria-hidden="true"></span>';
       const leaf = isHere && nav.leaf ? `<li class="map-item map-item--leaf is-here"><span class="map-link"><span class="map-n" aria-hidden="true">›</span><span class="map-t"><span class="map-name" aria-current="page">${esc(nav.leaf)}</span>${HERE}</span></span></li>` : '';
-      return `<li class="map-item${exact ? ' is-here' : ''}${isHere && nav.leaf ? ' is-parent' : ''}"><a class="map-link" href="${ctx.P}${h}"${exact ? ' aria-current="page"' : ''}>${num}<span class="map-t"><span class="map-name">${esc(label)}</span>${exact ? HERE : ''}</span><span class="map-d">${esc(d)}</span></a></li>${leaf}`;
+      const chap = g.chapters ? `<li class="map-item map-item--chapters"><ol class="map-chapters" aria-label="${esc(g.jp)}の章">${g.chapters.map(([id, l], k) => `<li><a class="map-ch" href="${ctx.P}${h}#${id}"><span class="map-n" aria-hidden="true">${pad2(k + 1)}</span>${esc(l)}</a></li>`).join('')}</ol></li>` : '';
+      return `<li class="map-item${exact ? ' is-here' : ''}${isHere && nav.leaf ? ' is-parent' : ''}"><a class="map-link" href="${ctx.P}${h}"${exact ? ' aria-current="page"' : ''}>${num}<span class="map-t"><span class="map-name">${esc(label)}</span>${exact ? HERE : ''}</span><span class="map-d">${esc(d)}</span></a></li>${leaf}${chap}`;
     }).join('');
     return `<div class="menu-group menu-group--${g.key}${curSec ? ' is-cur-sec' : ''}" style="--i:${i}">
-        <p class="menu-head"><span class="en">${esc(g.en)}</span><span class="jp">${esc(g.jp)}</span>${g.items.length > 1 ? `<span class="menu-count">${g.items.length} pages</span>` : ''}</p>
+        <p class="menu-head"><span class="en">${esc(g.en)}</span><span class="jp">${esc(g.jp)}</span>${g.chapters ? `<span class="menu-count">1 page · ${g.chapters.length} chapters</span>` : (g.items.length > 1 ? `<span class="menu-count">${g.items.length} pages</span>` : '')}</p>
         <ul class="map-items">${items}</ul>
       </div>`;
   }).join('\n      ');
@@ -514,13 +537,13 @@ ${body}
 <aside class="drawers" aria-label="出典と画像クレジット">
   <div class="wrap">
     <details class="drawer">
-      <summary><span><span class="en">SOURCES</span>出典・確認状況</span></summary>
+      <summary><span><span class="en">SOURCES</span>出典・確認状況</span>${CHEVRON}</summary>
       <div class="drawer-body">
 ${sourcesDrawer(ctx)}
       </div>
     </details>
     <details class="drawer">
-      <summary><span><span class="en">CREDITS</span>画像クレジット</span></summary>
+      <summary><span><span class="en">CREDITS</span>画像クレジット</span>${CHEVRON}</summary>
       <div class="drawer-body">
 ${creditsDrawer(ctx)}
       </div>
@@ -546,6 +569,10 @@ ${tabbarHtml(ctx, current)}
 
 // ---------------------------------------------------------------- components
 const ARROW = '<span class="arrow" aria-hidden="true">→</span>';
+// リンクカード(チーム・ニュース・入口)の「押せる」印：枠付きの四角に →。情報カードには付けない
+const GO = '<span class="go" aria-hidden="true"><span class="arrow">→</span></span>';
+// 開閉の印(くわしく見る・アコーディオン・年表の行・最下部の折りたたみで共通)。開くと180°回る
+const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5.5 9l6.5 6.5L18.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>';
 
 // セクション見出し：kicker(赤い小さな英字)＋大きな英字＋和文 h2＋1〜2行のリード
 function secHead({ id, kicker, en, jp, lead = '', center = false, d = 0 }) {
@@ -599,7 +626,7 @@ function teamCard(t, ctx, { href = null, sub = '', d = 0, filterKey = '' } = {})
   const tag = href ? 'a' : 'div';
   return `<${tag} class="card team-card rv"${href ? ` href="${esc(href)}"` : ''} style="${teamVars(t.team_color)};--d:${d}"${filterKey ? ` data-filter-key="${esc(filterKey)}"` : ''}>
   ${teamLogo(t, ctx.P)}
-  <div class="team-body"><div><h3 class="team-name">${esc(t.name)}</h3>${sub ? `<span class="team-sub">${sub}</span>` : ''}</div>${href ? ARROW : ''}</div>
+  <div class="team-body"><div><h3 class="team-name">${esc(t.name)}</h3>${sub ? `<span class="team-sub">${sub}</span>` : ''}</div>${href ? GO : ''}</div>
 </${tag}>`;
 }
 
@@ -712,7 +739,7 @@ function newsCard(n, ctx, { d = 0, filter = false, featured = false } = {}) {
   <div class="news-meta"><time class="news-date" datetime="${esc(n.date)}">${esc(dotDate(n.date))}</time><span class="news-cat">${esc(n.category)}</span>${status(n.status)}</div>
   <h3 class="news-title">${esc(n.title)}</h3>
   ${featured && n.summary ? `<p class="news-sum">${esc(n.summary)}</p>` : ''}
-  <span class="news-read">READ ${ARROW}</span>
+  <span class="news-read">READ ${GO}</span>
   </div>
 </a>`;
 }
@@ -728,10 +755,10 @@ function xEmbed(p) {
 </div>`;
 }
 
-// 2行だけ見せて MORE で全文(JS なしでは全文)
-const readmore = (text) => `<div class="readmore"><p class="readmore-text">${esc(text)}</p><button type="button" class="readmore-btn">MORE +</button></div>`;
-// <details> の MORE
-const more = (inner, { open = 'MORE', close = 'CLOSE' } = {}) => `<details class="more"><summary><span class="more-label-closed">${open}</span><span class="more-label-open">${close}</span></summary><div class="more-body">${inner}</div></details>`;
+// 2行だけ見せて「くわしく見る」で全文(JS なしでは全文・ボタンは出ない)
+const readmore = (text) => `<div class="readmore"><p class="readmore-text">${esc(text)}</p><button type="button" class="readmore-btn more-bar" aria-expanded="false"><span class="more-t">くわしく見る</span>${CHEVRON}</button></div>`;
+// <details> の「くわしく見る」バー(全幅・枠線・シェブロン。開くと「閉じる」)。label は何が開くかの小さな補足
+const more = (inner, { label = '' } = {}) => `<details class="more"><summary class="more-bar"><span class="more-t"><span class="more-label-closed">くわしく見る</span><span class="more-label-open">閉じる</span></span>${label ? `<span class="more-ctx">${esc(label)}</span>` : ''}${CHEVRON}</summary><div class="more-body">${inner}</div></details>`;
 
 const soonPanel = (ctx, text, links = []) => `<div class="soon rv"><span class="en">Coming Soon</span><p>${esc(text)}</p>${links.length ? `<div class="btns">${links.map(([h, l]) => `<a class="btn btn--sm" href="${ctx.P}${h}">${esc(l)}</a>`).join('')}</div>` : ''}</div>`;
 
@@ -766,7 +793,7 @@ function homePage() {
   const tiles = pac.slice(0, 8).map(({ team: t }) => `<span style="${teamVars(t.team_color)}">${esc(shortOf(t))}</span>`).join('');
   const entry = (n, href, en, jp, line, media, d) => `<a class="card entry-card rv" href="${P}${href}" style="--d:${d}">
   <div class="slot slot--16x9">${media}</div>
-  <div class="entry-body"><span class="entry-num" aria-hidden="true">${n}</span><h3 class="entry-title">${en}</h3><span class="entry-jp">${jp}</span><p class="entry-line">${line}</p>${ARROW}</div>
+  <div class="entry-body"><span class="entry-num" aria-hidden="true">${n}</span><h3 class="entry-title">${en}</h3><span class="entry-jp">${jp}</span><p class="entry-line">${line}</p>${GO}</div>
 </a>`;
   const entries = section({
     id: 'start', tone: 'cream', num: '01',
@@ -798,7 +825,7 @@ ${entry('03', 'japan/index.html', 'Japan', '日本', 'VCJからオープン予�
     <span class="kicker rv">Pacific ${esc(cup2.event)} — ${esc(cup2.month)}</span>
     <h2 class="band-title rv" style="--d:1" id="tokyo-h" aria-label="東京で${esc(cup2.event)}">Tokyo</h2>
     <p class="band-line rv" style="--d:2">2027年${cup2Month}月、Pacificの決戦が東京へ。 ${cup2St}</p>
-    <div class="btns rv" style="--d:3"><a class="btn" href="${P}format/season.html">1年の流れを見る ${ARROW}</a></div>
+    <div class="btns rv" style="--d:3"><a class="btn" href="${P}format/index.html#season">1年の流れを見る ${ARROW}</a></div>
   </div>
 </section>`;
 
@@ -824,7 +851,7 @@ function teamsIndexPage() {
   });
   const bigCard = (href, en, jp2, line, tilesList, d) => `<a class="card entry-card rv" href="${href}" style="--d:${d}">
   <div class="slot slot--16x9"><div class="entry-tiles" aria-hidden="true">${tilesList.slice(0, 8).map((t) => `<span style="${teamVars(t.team_color)}">${esc(shortOf(t))}</span>`).join('')}</div></div>
-  <div class="entry-body"><h3 class="entry-title">${en}</h3><span class="entry-jp">${jp2}</span><p class="entry-line">${line}</p>${ARROW}</div>
+  <div class="entry-body"><h3 class="entry-title">${en}</h3><span class="entry-jp">${jp2}</span><p class="entry-line">${line}</p>${GO}</div>
 </a>`;
   const jpTiles = jp.filter((x) => x.linked).map((x) => x.team);
   const choose = section({
@@ -998,7 +1025,7 @@ function teamPage(t) {
   const feat = featured.length ? `<div class="block"><div class="block-head"><h3>Watch</h3><span class="jp">注目選手</span></div><div class="grid grid--2">${featured.map((f, i) => `<div class="info-card rv" style="--d:${i}">${draftNote(f)}<h3><span class="en">Player</span>${esc(f.ign)}</h3>${f.why ? readmore(f.why) : ''}</div>`).join('')}</div></div>` : '';
   const rosterPanel = `${players.length ? `<div class="roster-list rv">${rosterRows}</div>` : '<p class="muted">2027年の選手はまだ発表されていません。</p>'}
     ${str(roster?.note) ? `<p class="muted" style="margin-top:16px">${esc(roster.note)}</p>` : ''}
-    ${notes.length ? more(`<ul class="list-dots">${notes.map((p) => `<li><b>${esc(p.ign)}</b>：${esc(p.note)}</li>`).join('')}</ul>`, { open: 'PLAYER NOTES', close: 'CLOSE' }) : ''}
+    ${notes.length ? more(`<ul class="list-dots">${notes.map((p) => `<li><b>${esc(p.ign)}</b>：${esc(p.note)}</li>`).join('')}</ul>`, { label: '選手メモ' }) : ''}
     ${staff.length ? `<div class="block"><div class="block-head"><h3>Staff</h3><span class="jp">スタッフ</span></div><div class="staff">${staff.map((s) => `<div><b>${esc(s.ign || s.name)}</b><span>${esc(s.role || '')}</span></div>`).join('')}</div></div>` : ''}
     ${feat}`;
 
@@ -1010,7 +1037,7 @@ function teamPage(t) {
     return `<li class="tl-item"><span class="tl-when">${y || '—'}</span><p class="tl-body">${esc(a.text)}${a.status === 'unverified' ? ` ${status('unverified')}` : ''}</p></li>`;
   }).join('')}</ol>`;
   const achPanel = achSorted.length
-    ? `${tl(achSorted.slice(0, 3))}${achSorted.length > 3 ? more(tl(achSorted.slice(3)), { open: `MORE (${achSorted.length - 3})`, close: 'CLOSE' }) : ''}`
+    ? `${tl(achSorted.slice(0, 3))}${achSorted.length > 3 ? more(tl(achSorted.slice(3)), { label: `ほかの実績 ${achSorted.length - 3}件` }) : ''}`
     : '<p class="muted">実績は準備中です。</p>';
 
   // --- ニュース
@@ -1083,7 +1110,7 @@ function newsPage(n) {
   const idx = news.indexOf(n);
   const newer = news[idx - 1];
   const older = news[idx + 1];
-  const pager = (x, label) => (x ? `<a class="card" href="${esc(x.id)}.html"><span class="label">${label}</span><span class="t">${esc(x.title)}</span></a>` : '<span></span>');
+  const pager = (x, label) => (x ? `<a class="card pager-card" href="${esc(x.id)}.html"><span class="label">${label}</span><span class="t">${esc(x.title)}</span>${GO}</a>` : '<span></span>');
   const tags = n.teams.map((slug) => (bySlug.has(slug) ? `<a class="tag" href="${P}teams/${esc(slug)}.html">${esc(teamName(slug))}</a>` : `<span class="tag">${esc(teamName(slug))}</span>`)).join('');
   const head = `<section class="hero hero--plain">
   <div class="wrap wrap--narrow hero-inner">
@@ -1160,7 +1187,6 @@ ${entries}
 // ---------------------------------------------------------------- FORMAT(data/format.json、原稿は content/format.md)
 const KIND = { online: { en: 'Online', jp: 'オンライン予選' }, lan: { en: 'LAN', jp: '地域大会(LAN)' }, intl: { en: 'World', jp: '世界大会' } };
 const EVENT_KIND = { open: 'online', kickoff: 'lan', cup: 'lan', masters: 'intl', champions: 'intl' };
-const FORMAT_NAV = MENU.find((g) => g.key === 'format').items;
 const JAPAN_NAV = MENU.find((g) => g.key === 'japan').items;
 
 function fmtCtx(rel) {
@@ -1169,14 +1195,13 @@ function fmtCtx(rel) {
   ctx.asOf = str(fmt?.as_of);
   return ctx;
 }
-const fmtCrumbs = (ctx, label) => crumbsHtml(ctx, label ? [['index.html', 'HOME'], ['format/index.html', '大会システム'], [null, label]] : [['index.html', 'HOME'], [null, '大会システム']]);
 
 // データが無いときの「準備中」
 function soonSection(ctx, related = []) {
   return section({ id: 'soon', tone: 'cream', inner: soonPanel(ctx, 'このページは準備中です。', related) });
 }
 
-// 前後のページ(大会システム・日本の下層ページ共通)。次のページは大きく、タイトルと1行の説明つき
+// 前後のページ(日本の下層ページ)。次のページは大きく、タイトルと1行の説明つき
 function pagerSec(ctx, list) {
   const i = list.findIndex(([h]) => h === ctx.rel);
   const n = list.length;
@@ -1197,12 +1222,22 @@ function pagerSec(ctx, list) {
   });
 }
 
-// Open Qualifiers → Kickoff → … → Champions の帯
-function flowStrip(list) {
-  const items = arr(list).map((s, i) => `<li class="flow-step flow-step--${esc(s.kind)}" style="--d:${i}"><span class="flow-en">${esc(s.en)}</span><span class="flow-jp">${esc(s.jp)}</span></li>`).join('');
-  const kinds = [...new Set(arr(list).map((s) => s.kind))].filter((k) => KIND[k]);
-  return `<ol class="flow rv" aria-label="2027年の大会の流れ">${items}</ol>
-    <div class="flow-legend rv" style="--d:2">${kinds.map((k) => `<span class="flow-key flow-key--${k}">${KIND[k].jp}</span>`).join('')}</div>`;
+// 大会の種類の印(点＋文字)。オンライン=中抜きの点、地域大会=塗りの点、世界大会=赤い点＋赤い文字
+const kindMark = (k) => (KIND[k] ? `<span class="kmark kmark--${k}">${KIND[k].jp}</span>` : '');
+
+// Open Qualifiers → Kickoff → … → Champions：線と点の図(PCは横、スマホは縦)。押せる要素ではないので矢印・塗りのボタン形は使わない
+function flowStrip(list, cycles = []) {
+  let cyc = 0;
+  const steps = arr(list);
+  const items = steps.map((s, i) => {
+    const startCycle = i === 0 || steps[i - 1].kind === 'intl';
+    const c = startCycle ? arr(cycles)[cyc++] : null;
+    const cycLabel = startCycle ? `<span class="flow-cyc">Cycle ${cyc}${c?.line ? `<small>${esc(c.line)}</small>` : ''}</span>` : '';
+    return `<li class="flow-step flow-step--${esc(s.kind)}${startCycle ? ' flow-step--start' : ''}" style="--d:${i}">${cycLabel}<span class="flow-dot" aria-hidden="true"></span><span class="flow-txt"><span class="flow-en">${esc(s.en)}</span><span class="flow-jp">${esc(s.jp)}</span>${s.kind === 'intl' ? '<span class="flow-tag">世界大会</span>' : ''}</span></li>`;
+  }).join('');
+  const kinds = [...new Set(steps.map((s) => s.kind))].filter((k) => KIND[k]);
+  return `<div class="flow-wrap rv"><ol class="flow" aria-label="2027年の大会の流れ(左から順に)">${items}</ol>
+    <p class="flow-legend" aria-label="点の意味">${kinds.map(kindMark).join('')}</p></div>`;
 }
 
 // 2026 / 2027 の比較表(スマホでは縦に積む)
@@ -1222,140 +1257,104 @@ function bars(items, { pre = '', post = '' } = {}) {
 }
 
 // アコーディオン(用語集・FAQ)。開閉は site.js が more と同じアニメーション
-const acc = (sumHtml, bodyHtml, i = 0) => `<details class="acc rv" style="--d:${i % 4}"><summary>${sumHtml}<span class="acc-ic" aria-hidden="true"></span></summary><div class="more-body">${bodyHtml}</div></details>`;
+const acc = (sumHtml, bodyHtml, i = 0) => `<details class="acc rv" style="--d:${i % 4}"><summary>${sumHtml}<span class="acc-ic" aria-hidden="true">${CHEVRON}</span></summary><div class="more-body">${bodyHtml}</div></details>`;
 
-function formatIndexPage() {
+// 章の見出し(大きな「CHAPTER 01」＋タイトル＋1行)と、章の中のブロックの見出し
+function chapHead({ id, n, total, en, jp, lead }) {
+  return `<header class="chap-head rv">
+      <p class="chap-num en" aria-hidden="true">Chapter <b>${pad2(n)}</b><span class="chap-of">/ ${pad2(total)}</span></p>
+      <h2 class="chap-title" id="${id}-h"><span class="sr-only">第${n}章 </span>${esc(jp)}</h2>
+      <span class="chap-en en" aria-hidden="true">${esc(en)}</span>
+      ${lead ? `<p class="chap-lead">${lead}</p>` : ''}
+    </header>`;
+}
+const blkHead = ({ id, kicker, jp, lead = '' }) => `<header class="blk-head rv">
+      <span class="kicker">${esc(kicker)}</span>
+      <h3 class="blk-title" id="${id}-h">${esc(jp)}</h3>
+      ${lead ? `<p class="blk-lead">${lead}</p>` : ''}
+    </header>`;
+// head が null のブロック(章にブロックが1つだけのとき)は、章の見出しをそのまま使う
+const blk = (id, head, inner) => `<div class="blk" id="${id}"${head ? ` aria-labelledby="${id}-h"` : ''}>
+    ${head ? blkHead({ id, ...head }) : ''}
+    ${inner}
+  </div>`;
+function chapter({ id, n, total, tone, en, jp, lead, blocks }) {
+  return `<section class="sec sec--${tone} chap" id="${id}" aria-labelledby="${id}-h" data-chapter="${n}">
+  <div class="wrap">
+    ${chapHead({ id, n, total, en, jp, lead })}
+    ${blocks.join('\n    ')}
+  </div>
+</section>`;
+}
+
+// 大会システム：1ページ・5章(概要 / 1年の流れ / 大会の種類 / ルールと支援金 / 用語集・FAQ)
+// 旧 format/season.html などは formatRedirect() で #season などへ移動します
+function formatPage() {
   const ctx = fmtCtx('format/index.html');
+  ctx.src(fmt?.date_sources);
   const img = ctx.siteImg('champions-la-2023');
   const top = hero(ctx, {
     variant: 'page', img, kicker: 'Format — 2027 Season',
     titleHtml: 'How VCT <span class="r">Works</span>',
     catchHtml: '2027年、VCTはトーナメント中心に。',
-    crumbs: fmtCrumbs(ctx),
+    lead: `${FORMAT_CHAPTERS.length}つの章で、1ページにまとめました。上から順に読めば全体がわかります。`,
   });
   if (!fmt) return layout(ctx, { title: '大会システム', current: 'format', desc: 'VCT 2027の大会システム(準備中)', body: [top, soonSection(ctx)].join('\n') });
   ctx.openQ.push(...arr(fmt.open_questions).map((q) => `${q}は未確定です。`));
   const n = fmt.numbers || {};
+  const r = fmt.rules || {};
+  const total = FORMAT_CHAPTERS.length;
+  const C = Object.fromEntries(FORMAT_CHAPTERS.map(([id, jp, , en], i) => [id, { id, n: i + 1, total, jp, en, tone: i % 2 ? 'dark' : 'cream' }]));
 
-  const changes = section({
-    id: 'changes', tone: 'cream', num: '01',
-    head: secHead({ id: 'changes', kicker: "What's New", en: '3 Big Changes', jp: '2027年の大きな変化', lead: esc(fmt.headline || '') }),
-    inner: `<ol class="grid grid--3 change-grid">${arr(fmt.changes).map((c, i) => `<li class="change-card rv" style="--d:${i}">
+  // ---- 01 概要
+  const changes = blk('changes', { kicker: "What's New", jp: '2027年の3つの変化' },
+    `<ol class="grid grid--3 change-grid">${arr(fmt.changes).map((c, i) => `<li class="change-card rv" style="--d:${i}">
       <span class="change-num" aria-hidden="true">${pad2(i + 1)}</span>
       <span class="change-en">${esc(c.en)}</span>
-      <h3 class="change-title">${esc(c.title)}</h3>
+      <h4 class="change-title">${esc(c.title)}</h4>
       <p class="change-line">${esc(c.line)}</p>
-    </li>`).join('')}</ol>`,
-  });
-
-  const flow = section({
-    id: 'flow', tone: 'dark', num: '02',
-    head: secHead({ id: 'flow', kicker: 'The Flow', en: 'One Season', jp: '1年の流れ', lead: `予選 → 地域大会 → 世界大会を、1年に${esc(n.cycles || 3)}回。` }),
-    inner: `${flowStrip(fmt.flow)}
-    <p class="sec-cta rv"><a class="link-arrow" href="season.html">日程と開催地を見る ${ARROW}</a></p>`,
-  });
-
-  const SUBS = [
-    ['season.html', 'Season', '1年の流れ', '3つのサイクルと開催地。'],
-    ['events.html', 'Events', '大会の種類', '5つの大会を1枚ずつ。'],
-    ['rules.html', 'Rules', 'ルールと支援金', 'パートナーとオープンの違い。'],
-    ['glossary.html', 'Glossary', '用語集・FAQ', 'わからない言葉は、ここで。'],
-  ];
-  const subs = section({
-    id: 'deeper', tone: 'cream', num: '03',
-    head: secHead({ id: 'deeper', kicker: 'Dig Deeper', en: 'Learn More', jp: 'くわしく見る' }),
-    inner: `<div class="grid grid--4 link-grid">${SUBS.map(([h, en, jp, line], i) => `<a class="card link-card rv" href="${h}" style="--d:${i}">
-      <span class="link-num" aria-hidden="true">${pad2(i + 1)}</span>
-      <h3 class="link-title">${en}</h3><span class="link-jp">${jp}</span>
-      <p class="link-line">${line}</p>${ARROW}
-    </a>`).join('\n')}</div>`,
-  });
-
-  const vs = (label, a, b, d) => `<div class="vs rv" style="--d:${d}"><span class="vs-label">${label}</span><span class="vs-row"><span class="vs-a">${a}</span><span class="vs-arrow" aria-hidden="true">→</span><span class="vs-b">${b}</span></span></div>`;
-  const compare = section({
-    id: 'compare', tone: 'dark', num: '04',
-    head: secHead({ id: 'compare', kicker: '2026 → 2027', en: 'Then vs Now', jp: '2026年との違い', lead: 'パートナーは減り、地域リーグはトーナメントに。' }),
-    inner: `<div class="grid grid--2 vs-grid">
+    </li>`).join('')}</ol>
+    ${arr(fmt.changes).some((c) => c.detail) ? more(`<dl class="facts">${arr(fmt.changes).map((c) => `<div><dt>${esc(c.title)}</dt><dd>${esc(c.detail || c.line)}</dd></div>`).join('')}</dl>`, { label: '3つの変化の説明' }) : ''}`);
+  const vs = (label, a, b, d) => `<div class="vs rv" style="--d:${d}"><span class="vs-label">${label}</span><span class="vs-row"><span class="vs-y">2026</span><span class="vs-a">${a}</span><span class="vs-line" aria-hidden="true"></span><span class="vs-y vs-y--now">2027</span><span class="vs-b">${b}</span></span></div>`;
+  const compare = blk('compare', { kicker: '2026 → 2027', jp: '2026年との違い', lead: 'パートナーは減り、地域リーグはトーナメントに。' },
+    `<div class="grid grid--2 vs-grid">
       ${vs('1地域のパートナー', esc(n.partners_2026 ?? 10), esc(n.partners_per_region ?? 8), 0)}
       ${vs('地域の大会', 'Stage', 'Cup', 1)}
     </div>
-    ${arr(fmt.compare).length ? more(cmpTable(fmt.compare), { open: 'MORE — 比較表', close: 'CLOSE' }) : ''}`,
-  });
+    ${arr(fmt.compare).length ? more(cmpTable(fmt.compare), { label: '2026年と2027年の比較表' }) : ''}`);
 
-  return layout(ctx, {
-    title: '大会システム', current: 'format', source: 'data/format.json',
-    desc: 'VCT 2027の大会システムを、3つの変化と1年の流れでひと目で紹介します。',
-    body: [top, changes, flow, subs, compare, pagerSec(ctx, FORMAT_NAV)].join('\n'),
-  });
-}
-
-function formatSeasonPage() {
-  const ctx = fmtCtx('format/season.html');
-  ctx.src(fmt?.date_sources);
-  const img = ctx.siteImg('city-seoul');
-  const top = hero(ctx, {
-    variant: 'page', img, kicker: 'Format — Season',
-    titleHtml: 'The <span class="r">Season</span>',
-    catchHtml: '予選 → 地域大会 → 世界大会を、3回。',
-    crumbs: fmtCrumbs(ctx, '1年の流れ'),
-  });
-  if (!fmt) return layout(ctx, { title: '1年の流れ', current: 'format', desc: 'VCT 2027の1年の流れ(準備中)', body: [top, soonSection(ctx)].join('\n') });
-  ctx.openQ.push(...arr(fmt.open_questions).filter((q) => /日程|終了日/.test(q)).map((q) => `${q}は未確定です。`));
-
+  // ---- 02 1年の流れ
+  const flow = blk('flow', { kicker: 'At a Glance', jp: '1年の流れ', lead: `オープン予選から世界大会までを、1年に${esc(n.cycles || 3)}回くり返します。` }, flowStrip(fmt.flow, fmt.cycles));
   const stepCard = (s) => {
     const im = s.img ? ctx.siteImg(s.img) : null;
     const st = str(s.dates) === '未発表' ? '' : ctx.fact(`${s.event}(${s.city})の日程`, { status: s.status });
     return `<li class="step-card step-card--${esc(s.kind)}">
       <div class="slot slot--16x9">${im ? `<img src="${esc(im.src)}" alt="" loading="lazy">` : '<span class="step-online" aria-hidden="true"></span>'}
-        <span class="step-kind">${esc(KIND[s.kind]?.en || '')}</span>
         <span class="step-cap"><span class="step-event">${esc(s.event)}</span><span class="step-city">${esc(s.city)}</span></span>
       </div>
+      <p class="step-meta">${kindMark(s.kind)}</p>
       <p class="step-date">${esc(s.dates)} ${st}</p>
     </li>`;
   };
-  const cycles = section({
-    id: 'cycles', tone: 'dark', num: '01',
-    head: secHead({ id: 'cycles', kicker: 'Three Cycles', en: 'The Road', jp: '3つのサイクル', lead: 'オンライン予選から地域大会、そして世界大会へ。日程は Pacific のものです。' }),
-    inner: `<ol class="cycles">${arr(fmt.cycles).map((c) => `<li class="cycle rv">
-      <div class="cycle-head"><span class="cycle-num" aria-hidden="true">${pad2(c.n)}</span><div><h3 class="cycle-en">${esc(c.en)}</h3><span class="cycle-when">${esc(c.line)}</span></div></div>
+  const cycles = blk('cycles', { kicker: 'Three Cycles', jp: '3つのサイクルの日程', lead: '日程は Pacific のものです。' },
+    `<ol class="cycles">${arr(fmt.cycles).map((c) => `<li class="cycle rv">
+      <div class="cycle-head"><span class="cycle-num" aria-hidden="true">${pad2(c.n)}</span><div><h4 class="cycle-en">${esc(c.en)}</h4><span class="cycle-when">${esc(c.line)}</span></div></div>
       <ol class="cycle-steps">${arr(c.steps).map(stepCard).join('')}</ol>
     </li>`).join('\n')}</ol>
-    ${arr(fmt.date_notes).length ? more(`<ul class="list-dots">${fmt.date_notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`, { open: 'MORE — 日程について', close: 'CLOSE' }) : ''}`,
-  });
-
-  const venues = section({
-    id: 'venues', tone: 'cream', num: '02',
-    head: secHead({ id: 'venues', kicker: 'Pacific Venues', en: 'Host Cities', jp: 'Pacificの開催地', lead: 'Kickoffはバンコク、Cup 1はマニラ、Cup 2は東京。' }),
-    inner: `<div class="grid grid--3 venue-grid">${arr(fmt.pacific_venues).map((v, i) => {
+    ${arr(fmt.date_notes).length ? more(`<ul class="list-dots">${fmt.date_notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`, { label: '日程について' }) : ''}`);
+  const venues = blk('venues', { kicker: 'Pacific Venues', jp: 'Pacificの開催地', lead: 'Kickoffはバンコク、Cup 1はマニラ、Cup 2は東京。' },
+    `<div class="grid grid--3 venue-grid">${arr(fmt.pacific_venues).map((v, i) => {
       const im = ctx.siteImg(v.img);
       const st = ctx.fact(`${v.event}(${v.city_jp})の日程`, { status: v.status });
       const home = v.city === 'Tokyo';
       return `<article class="venue-card${home ? ' venue-card--home' : ''} rv" style="--d:${i}">
         <div class="slot venue-media">${im ? `<img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="lazy">` : ''}${home ? '<span class="venue-flag">日本開催</span>' : ''}</div>
-        <div class="venue-cap"><span class="venue-event">${esc(v.event)} — ${esc(v.month)}</span><h3 class="venue-city">${esc(v.city)}</h3><span class="venue-meta">${esc(v.city_jp)}・${esc(v.dates)} ${st}</span></div>
+        <div class="venue-cap"><span class="venue-event">${esc(v.event)} — ${esc(v.month)}</span><h4 class="venue-city">${esc(v.city)}</h4><span class="venue-meta">${esc(v.city_jp)}・${esc(v.dates)} ${st}</span></div>
       </article>`;
-    }).join('\n')}</div>`,
-  });
+    }).join('\n')}</div>`);
 
-  return layout(ctx, {
-    title: '1年の流れ', current: 'format', source: 'data/format.json',
-    desc: 'VCT 2027の1年を、3つのサイクルとPacificの開催地(バンコク・マニラ・東京)で紹介します。',
-    body: [top, cycles, venues, pagerSec(ctx, FORMAT_NAV)].join('\n'),
-  });
-}
-
-function formatEventsPage() {
-  const ctx = fmtCtx('format/events.html');
-  const img = ctx.siteImg('champions-istanbul-2022');
-  const top = hero(ctx, {
-    variant: 'page', img, kicker: 'Format — Events',
-    titleHtml: 'The <span class="r">Events</span>',
-    catchHtml: '入口から、世界一まで。5つの大会。',
-    crumbs: fmtCrumbs(ctx, '大会の種類'),
-  });
-  if (!fmt) return layout(ctx, { title: '大会の種類', current: 'format', desc: 'VCT 2027の大会の種類(準備中)', body: [top, soonSection(ctx)].join('\n') });
-
-  const card = (e, i) => {
+  // ---- 03 大会の種類
+  const eventCard = (e, i) => {
     const kind = EVENT_KIND[e.key] || 'lan';
     const whoSt = e.who_status ? ctx.fact(`${e.en}の出場チーム数`, { status: e.who_status }) : '';
     const facts = [['形式', esc(e.format)], ['出場', `${esc(e.who)} ${whoSt}`], ['次へ', esc(e.next)]].filter(([, v]) => v.trim());
@@ -1363,121 +1362,100 @@ function formatEventsPage() {
     return `<article class="event-card event-card--${kind} rv" style="--d:${i % 2}">
       <div class="event-key"><span class="event-num"${isNum ? ` data-count="${esc(e.num)}"` : ''}>${esc(e.num)}</span><span class="event-unit">${esc(e.unit)}</span></div>
       <div class="event-body">
-        <span class="event-kind">${pad2(i + 1)} — ${esc(KIND[kind].jp)}</span>
-        <h3 class="event-name">${esc(e.en)}</h3>
+        <p class="event-kind"><span class="event-i en">${pad2(i + 1)}</span>${kindMark(kind)}</p>
+        <h4 class="event-name">${esc(e.en)}</h4>
         <p class="event-line">${esc(e.line)}</p>
-        ${more(`<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`)}
+        ${more(`<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`, { label: '形式・出場・次の大会' })}
       </div>
     </article>`;
   };
-  const list = section({
-    id: 'events', tone: 'dark', num: '01',
-    head: secHead({ id: 'events', kicker: 'Know the Events', en: 'Five Events', jp: '5つの大会', lead: '大きな数字は、その大会をひと言で表す数です。' }),
-    inner: `<div class="event-list">${arr(fmt.events).map(card).join('\n')}</div>`,
-  });
-  const link = section({
-    id: 'connect', tone: 'cream', num: '02',
-    head: secHead({ id: 'connect', kicker: 'How They Connect', en: 'Connected', jp: '大会のつながり', lead: 'Cup 1の先はMasters Valencia、Cup 2の先はChampions。' }),
-    inner: `${flowStrip(fmt.flow)}
-    <div class="btns rv sec-cta"><a class="btn btn--solid" href="season.html">1年の流れ ${ARROW}</a><a class="btn" href="rules.html">ルールと支援金</a></div>`,
-  });
-  return layout(ctx, {
-    title: '大会の種類', current: 'format', source: 'data/format.json',
-    desc: 'Open Qualifiers・Kickoff・Cup・Masters・Champions。VCT 2027の5つの大会をカードで紹介します。',
-    body: [top, list, link, pagerSec(ctx, FORMAT_NAV)].join('\n'),
-  });
-}
+  const events = blk('event-list', null,
+    `<p class="blk-note rv">大きな数字は、その大会をひと言で表す数です。</p>
+    <div class="event-list">${arr(fmt.events).map(eventCard).join('\n')}</div>`);
 
-function formatRulesPage() {
-  const ctx = fmtCtx('format/rules.html');
-  const top = hero(ctx, {
-    variant: 'plain', kicker: 'Format — Rules',
-    titleHtml: 'Rules &amp; <span class="r">Support</span>',
-    catchHtml: 'パートナーも、オープンも。',
-    crumbs: fmtCrumbs(ctx, 'ルールと支援金'),
-  });
-  const r = fmt?.rules;
-  if (!r) return layout(ctx, { title: 'ルールと支援金', current: 'format', solidHead: true, desc: 'VCT 2027のルールと支援金(準備中)', body: [top, soonSection(ctx)].join('\n') });
-
+  // ---- 04 ルールと支援金
   const lane = (cls, en, jp, steps, note = '', d = 0) => `<div class="lane lane--${cls} rv" style="--d:${d}">
       <div class="lane-label"><span class="lane-en">${en}</span><span class="lane-jp">${jp}</span></div>
-      <ol class="lane-steps">${arr(steps).map((s) => `<li class="lane-step">${esc(s)}</li>`).join('')}</ol>
+      <ol class="lane-steps">${arr(steps).map((x) => `<li class="lane-step">${esc(x)}</li>`).join('')}</ol>
       ${note ? `<p class="lane-note">${esc(note)}</p>` : ''}
     </div>`;
-  const paths = section({
-    id: 'paths', tone: 'cream', num: '01',
-    head: secHead({ id: 'paths', kicker: 'Two Paths', en: 'Open System', jp: 'パートナーとオープン', lead: 'どちらも最後は成績しだい。パートナーの保証はKickoffだけです。' }),
-    inner: `<div class="paths">
+  const paths = blk('paths', { kicker: 'Two Paths', jp: 'パートナーとオープン', lead: 'パートナーの保証はKickoffだけです。' },
+    `<div class="paths">
       ${lane('partner', 'Partner', 'パートナー', r.partner_path, r.partner_else, 0)}
       ${lane('open', 'Open', 'オープン', r.open_path, '', 1)}
-      <div class="paths-goal rv" style="--d:2"><span class="kicker">Goal</span><p class="paths-goal-t">${arr(r.goal).map(esc).join(' <span class="r" aria-hidden="true">→</span> ')}</p><span class="paths-goal-sub">成績しだいで、どちらの道からでも。</span></div>
-    </div>`,
-  });
-
+      <div class="paths-goal rv" style="--d:2"><span class="kicker">Goal</span><p class="paths-goal-t">${arr(r.goal).map(esc).join('<span class="paths-sep" aria-hidden="true"></span>')}</p><span class="paths-goal-sub">成績しだいで、どちらの道からでも。</span></div>
+    </div>`);
   const keep = Number(r.roster_keep) || 3;
   const size = Number(r.roster_size) || 5;
-  const roster = section({
-    id: 'roster', tone: 'dark', num: '02',
-    head: secHead({ id: 'roster', kicker: 'Roster Rule', en: `Keep ${keep} of ${size}`, jp: 'ロスター継続ルール', lead: esc(r.roster_line || '') }),
-    inner: `<div class="keep rv">
+  const roster = blk('roster', { kicker: 'Roster Rule', jp: `ロスター継続ルール(${keep}/${size})`, lead: esc(r.roster_line || '') },
+    `<div class="keep rv">
       <div class="keep-ratio" aria-hidden="true"><span class="keep-big">${keep}</span><span class="keep-of">/${size}</span></div>
       <ol class="keep-slots" aria-label="${size}人中${keep}人が継続">${Array.from({ length: size }, (_, i) => `<li class="keep-slot${i < keep ? ' is-keep' : ''}" style="--d:${i}">${SILHOUETTE}<span>${i < keep ? 'KEEP' : 'NEW'}</span></li>`).join('')}</ol>
-    </div>`,
-  });
-
-  const stip = arr(r.stipends).filter((s) => Number(s.amount) > 0);
-  const support = section({
-    id: 'support', tone: 'cream', num: '03',
-    head: secHead({ id: 'support', kicker: 'Support', en: 'Stipends', jp: '支援金', lead: esc(r.stipend_line || '') }),
-    inner: stip.length ? bars(stip.map((s) => ({ labelHtml: esc(s.label), value: Math.round(Number(s.amount) / 1000) })), { pre: '$', post: 'K' }) : '',
-  });
-
+    </div>`);
+  const stip = arr(r.stipends).filter((x) => Number(x.amount) > 0);
+  const support = stip.length ? blk('support', { kicker: 'Support', jp: '支援金', lead: esc(r.stipend_line || '') },
+    bars(stip.map((x) => ({ labelHtml: esc(x.label), value: Math.round(Number(x.amount) / 1000) })), { pre: '$', post: 'K' })) : '';
   const regs = arr(r.regions);
   const segRegions = regs.filter((x) => arr(x.segments).length);
-  const region = section({
-    id: 'regions', tone: 'dark', num: '04',
-    head: secHead({ id: 'regions', kicker: 'By Region', en: 'Kickoff 12', jp: '地域ごとの違い', lead: `Kickoffはどの地域も${esc(fmt.numbers?.kickoff_teams ?? 12)}チーム。中身が少しだけ違います。` }),
-    inner: `<div class="segs">${segRegions.map((x, i) => `<div class="seg rv" style="--d:${i}">
+  const regions = blk('regions', { kicker: 'By Region', jp: 'Kickoff 12チームの内訳', lead: `どの地域も${esc(n.kickoff_teams ?? 12)}チーム。中身が少しだけ違います。` },
+    `<div class="segs">${segRegions.map((x, i) => `<div class="seg rv" style="--d:${i}">
         <span class="seg-name">${esc(x.region)}</span>
-        <div class="seg-bar" role="img" aria-label="${esc(x.segments.map((s) => `${s.label}${s.n}`).join('・'))}">${x.segments.map((s) => Array.from({ length: Number(s.n) || 0 }, () => `<i class="seg-c seg-c--${esc(s.kind)}"></i>`).join('')).join('')}</div>
-        <span class="seg-legend">${x.segments.map((s) => `<span class="seg-k seg-k--${esc(s.kind)}">${esc(s.label)} ${esc(s.n)}</span>`).join('')}</span>
+        <div class="seg-bar" role="img" aria-label="${esc(x.segments.map((sg) => `${sg.label}${sg.n}`).join('・'))}">${x.segments.map((sg) => Array.from({ length: Number(sg.n) || 0 }, () => `<i class="seg-c seg-c--${esc(sg.kind)}"></i>`).join('')).join('')}</div>
+        <span class="seg-legend">${x.segments.map((sg) => `<span class="seg-k seg-k--${esc(sg.kind)}">${esc(sg.label)} ${esc(sg.n)}</span>`).join('')}</span>
       </div>`).join('')}</div>
-      ${regs.length ? more(`<dl class="facts">${regs.map((x) => `<div><dt>${esc(x.region)}</dt><dd>${esc(x.text)}</dd></div>`).join('')}</dl>`) : ''}`,
-  });
+      ${regs.length ? more(`<dl class="facts">${regs.map((x) => `<div><dt>${esc(x.region)}</dt><dd>${esc(x.text)}</dd></div>`).join('')}</dl>`, { label: '地域ごとの説明' }) : ''}`);
+
+  // ---- 05 用語集・FAQ
+  const gl = arr(fmt.glossary).filter((g) => g && g.term);
+  const fq = arr(fmt.faq).filter((f) => f && f.q);
+  const words = blk('words', { kicker: 'Glossary', jp: '用語集', lead: '言葉の行をタップすると、説明が開きます。' },
+    `<div class="acc-list">${gl.map((g, i) => acc(`<span class="acc-en">${esc(g.en || '')}</span><span class="acc-t">${esc(g.term)}</span>`, `<p>${esc(g.def)} ${g.status ? ctx.fact(g.term, { status: g.status }) : ''}</p>`, i)).join('\n')}</div>`);
+  const faq = blk('faq', { kicker: 'FAQ', jp: 'よくある質問' },
+    `<div class="acc-list">${fq.map((f, i) => acc(`<span class="acc-q" aria-hidden="true">Q</span><span class="acc-t">${esc(f.q)}</span>`, `<p>${esc(f.a)} ${f.status ? ctx.fact(f.q, { status: f.status }) : ''}</p>${Array.isArray(f.link) ? `<p class="acc-link"><a class="link-arrow" href="${ctx.P}${esc(f.link[0])}">${esc(f.link[1])} ${ARROW}</a></p>` : ''}`, i)).join('\n')}</div>`);
+
+  const chapters = [
+    chapter({ ...C.overview, lead: '2027年、VCTはリーグ戦をやめてトーナメント中心に。', blocks: [changes, compare] }),
+    chapter({ ...C.season, lead: `予選 → 地域大会 → 世界大会を、1年に${esc(n.cycles || 3)}回。`, blocks: [flow, cycles, venues] }),
+    chapter({ ...C.events, lead: '入口から世界一まで、5つの大会。', blocks: [events] }),
+    chapter({ ...C.rules, lead: 'パートナーもオープンも、最後は成績しだい。', blocks: [paths, roster, support, regions].filter(Boolean) }),
+    chapter({ ...C.glossary, lead: 'わからない言葉と、よくある質問。', blocks: [words, faq] }),
+  ];
+  // ページの最後だけ：次の一歩(赤い塗りはここだけ)＋先頭へ
+  const end = `<section class="sec sec--surface sec--end" aria-label="次に読むページ">
+  <div class="wrap end-bar">
+    <a class="btn btn--solid btn--next" href="${ctx.P}japan/index.html"><span class="btn-k en">Next</span>次は：日本予選 ${ARROW}</a>
+    <a class="link-top" href="#main"><span aria-hidden="true">↑</span><u>ページの先頭へ</u></a>
+  </div>
+</section>`;
 
   return layout(ctx, {
-    title: 'ルールと支援金', current: 'format', source: 'data/format.json', solidHead: true,
-    desc: 'VCT 2027のオープン形式、ロスター継続ルール、非パートナーへの支援金を図で紹介します。',
-    body: [top, paths, roster, support, region, pagerSec(ctx, FORMAT_NAV)].join('\n'),
+    title: '大会システム', current: 'format', source: 'data/format.json',
+    desc: 'VCT 2027の大会システムを1ページで。概要・1年の流れ・大会の種類・ルールと支援金・用語集の5章で紹介します。',
+    body: [top, ...chapters, end].join('\n'),
   });
 }
 
-function formatGlossaryPage() {
-  const ctx = fmtCtx('format/glossary.html');
-  const top = hero(ctx, {
-    variant: 'plain', kicker: 'Format — Glossary',
-    titleHtml: 'Glossary &amp; <span class="r">FAQ</span>',
-    catchHtml: 'わからない言葉は、ここで。',
-    crumbs: fmtCrumbs(ctx, '用語集・FAQ'),
-  });
-  if (!fmt) return layout(ctx, { title: '用語集・FAQ', current: 'format', solidHead: true, desc: '用語集・FAQ(準備中)', body: [top, soonSection(ctx)].join('\n') });
-  const gl = arr(fmt.glossary).filter((g) => g && g.term);
-  const fq = arr(fmt.faq).filter((f) => f && f.q);
-  const glossary = section({
-    id: 'glossary', tone: 'cream', num: '01',
-    head: secHead({ id: 'glossary', kicker: 'Glossary', en: 'Words', jp: '用語集', lead: '言葉をタップすると、説明が開きます。' }),
-    inner: `<div class="acc-list">${gl.map((g, i) => acc(`<span class="acc-en">${esc(g.en || '')}</span><span class="acc-t">${esc(g.term)}</span>`, `<p>${esc(g.def)} ${g.status ? ctx.fact(g.term, { status: g.status }) : ''}</p>`, i)).join('\n')}</div>`,
-  });
-  const faq = section({
-    id: 'faq', tone: 'dark', num: '02',
-    head: secHead({ id: 'faq', kicker: 'FAQ', en: 'Questions', jp: 'よくある質問' }),
-    inner: `<div class="acc-list">${fq.map((f, i) => acc(`<span class="acc-q" aria-hidden="true">Q</span><span class="acc-t">${esc(f.q)}</span>`, `<p>${esc(f.a)} ${f.status ? ctx.fact(f.q, { status: f.status }) : ''}</p>${Array.isArray(f.link) ? `<p class="acc-link"><a class="link-arrow" href="${ctx.P}${esc(f.link[0])}">${esc(f.link[1])} ${ARROW}</a></p>` : ''}`, i)).join('\n')}</div>`,
-  });
-  return layout(ctx, {
-    title: '用語集・FAQ', current: 'format', source: 'data/format.json', solidHead: true,
-    desc: 'VCT 2027の用語(パートナー、LCQ、トリプルエリミネーションなど)と、よくある質問。',
-    body: [top, glossary, faq, pagerSec(ctx, FORMAT_NAV)].join('\n'),
-  });
+// 旧URL(format/season.html など) → format/index.html#season。meta refresh＋JS(元の # があればそれを優先)＋見えるリンク
+function formatRedirect(hash, label) {
+  const to = `index.html#${hash}`;
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="${GENERATOR}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${to}">
+<link rel="canonical" href="${to}">
+<title>${esc(label)}｜大会システム｜${SITE}</title>
+<script>location.replace('index.html' + (location.hash && location.hash.length > 1 ? location.hash : '#${hash}'));</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#0F1923;color:#ECE8E1;font-family:system-ui,sans-serif;text-align:center}a{display:inline-flex;align-items:center;min-height:44px;color:#FF4655;font-weight:700}</style>
+</head>
+<body>
+<p>「${esc(label)}」は、大会システムのページ(1ページ)の章になりました。<br><a href="${to}">大会システム › ${esc(label)} へ移動する →</a></p>
+</body>
+</html>
+`;
 }
 
 // ---------------------------------------------------------------- JAPAN(data/japan.json)
@@ -1541,7 +1519,7 @@ function japanIndexPage() {
         <span class="road-sub">${esc(x.sub)}</span>
         <span class="road-where">${esc(x.where)}</span>
       </li>`).join('\n')}</ol>
-      ${more(`<dl class="facts">${steps.map((x) => `<div><dt>${esc(x.step)}</dt><dd>${esc(x.text)}${x.dates ? `<br><span class="muted">${esc(x.dates)}</span>` : ''} ${status(x.status)}</dd></div>`).join('')}</dl>`, { open: 'MORE — 各段階のくわしい説明', close: 'CLOSE' })}`,
+      ${more(`<dl class="facts">${steps.map((x) => `<div><dt>${esc(x.step)}</dt><dd>${esc(x.text)}${x.dates ? `<br><span class="muted">${esc(x.dates)}</span>` : ''} ${status(x.status)}</dd></div>`).join('')}</dl>`, { label: '各段階の説明' })}`,
   });
 
   const tiles = ROAD.map((x) => ({ x, r: dateRange(x.s.dates) })).filter((t) => t.r);
@@ -1567,7 +1545,7 @@ function japanIndexPage() {
     id: 'teams', tone: 'dark', num: '03',
     head: secHead({ id: 'teams', kicker: 'Seeded & Partners', en: 'Head Start', jp: '先に待つチーム', lead: `招待の${invited.length}チームはPlayoffsから。パートナーの2チームはKickoffから出場します。` }),
     inner: `<div class="grid grid--4">${cards.map((c, i) => teamCard(c.t, ctx, { href: bySlug.has(c.t.slug) ? `${P}teams/${c.t.slug}.html` : null, sub: c.sub, d: i })).join('\n')}</div>
-      ${invited.length ? more(`<ul class="list-dots">${invited.map((x) => `<li><b>${esc(x.name)}</b>：${esc(x.reason)}</li>`).join('')}</ul>`, { open: 'MORE — 招待の理由', close: 'CLOSE' }) : ''}
+      ${invited.length ? more(`<ul class="list-dots">${invited.map((x) => `<li><b>${esc(x.name)}</b>：${esc(x.reason)}</li>`).join('')}</ul>`, { label: '招待の理由' }) : ''}
       <div class="btns rv sec-cta"><a class="btn" href="${P}teams/japan.html">日本チームをすべて見る ${ARROW}</a></div>`,
   });
 
@@ -1580,9 +1558,9 @@ function japanIndexPage() {
     inner: `<div class="callout rv">
         <span class="callout-num" aria-hidden="true">${nCup}</span>
         <div class="callout-body"><p class="callout-t">Cup 1・Cup 2 に、日本から各${nCup}チーム。</p><p class="callout-sub">Cup 2の舞台は東京。日本予選の日程は未発表です。</p>
-        <a class="link-arrow" href="${P}format/season.html">1年の流れを見る ${ARROW}</a></div>
+        <a class="link-arrow" href="${P}format/index.html#season">1年の流れを見る ${ARROW}</a></div>
       </div>
-      ${more(`${J.slots?.text ? `<p>${esc(J.slots.text)}</p>` : ''}${sCup ? `<p style="margin-top:12px">${esc(sCup.text)}</p>` : ''}`)}`,
+      ${more(`${J.slots?.text ? `<p>${esc(J.slots.text)}</p>` : ''}${sCup ? `<p style="margin-top:12px">${esc(sCup.text)}</p>` : ''}`, { label: 'Cupの枠' })}`,
   });
 
   return layout(ctx, {
@@ -1662,7 +1640,7 @@ function japanHistoryPage() {
     }
     return `<li ${attrs}>
         <details class="ev-row">
-          <summary>${meta}<span class="ev-title">${esc(e.title)}</span><span class="ev-plus" aria-hidden="true"></span></summary>
+          <summary>${meta}<span class="ev-title">${esc(e.title)}</span><span class="ev-plus" aria-hidden="true">${CHEVRON}</span></summary>
           <div class="more-body"><p class="ev-text">${esc(e.text)}</p>${teamTags(e)}</div>
         </details>
       </li>`;
@@ -1766,11 +1744,8 @@ writeFile('news/index.html', newsIndexPage());
 for (const n of news) writeFile(`news/${n.id}.html`, newsPage(n));
 writeFile('news/feed.xml', newsFeed());
 
-writeFile('format/index.html', formatIndexPage());
-writeFile('format/season.html', formatSeasonPage());
-writeFile('format/events.html', formatEventsPage());
-writeFile('format/rules.html', formatRulesPage());
-writeFile('format/glossary.html', formatGlossaryPage());
+writeFile('format/index.html', formatPage());
+for (const [id, label] of FORMAT_CHAPTERS.slice(1)) writeFile(`format/${id}.html`, formatRedirect(id, label));
 writeFile('japan/index.html', japanIndexPage());
 writeFile('japan/history.html', japanHistoryPage());
 
