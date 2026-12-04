@@ -16,12 +16,17 @@
   },
   "team_color": "#E4007F",
   "path_2027": {
-    "text": "2027 VCT Pacific Kickoff Japan Qualifier のプレーオフ（Playoffs）に招待されています。Riot は理由を「2026 Challengers Split 2 での優勝」と説明しており、オープン予選は免除されます。 11月29日にオープン予選を勝ち抜いた6チームが決まり、Playoffs(12月2日〜6日)の8チームがそろいました。組み合わせは11月30日の「VCT 2027 開幕特番」で発表されます。",
+    "text": "2027 VCT Pacific Kickoff Japan Qualifier のプレーオフ（Playoffs）に招待されています。Riot は理由を「2026 Challengers Split 2 での優勝」と説明しており、オープン予選は免除されます。 11月29日にオープン予選を勝ち抜いた6チームが決まり、Playoffs(12月2日〜6日)の8チームがそろいました。 Playoffsのアッパーブラケット1回戦(12月3日)でLFTに2-1で勝ちました。12月5日19時のアッパー準決勝でSCARZと戦い、勝てばFinals進出が決まります(12月4日時点)。",
     "status": "confirmed",
     "sources": [
       "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier",
       "https://x.com/valesports_jp/status/2127011626075472292",
-      "https://valorantnews.jp/archives/169951"
+      "https://valorantnews.jp/archives/169951",
+      "https://x.com/valesports_jp/status/2127366898082062378",
+      "https://vctjp-open.com/2027-kickoff-finals/",
+      "https://www.vlr.gg/795961/qt-dig-vs-lft-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://www.vlr.gg/795962/fennel-vs-scarz-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://valorantnews.jp/archives/170046"
     ]
   },
   "history": {
@@ -173,5 +178,5 @@
     "選手のロールは公式発表に記載がなく、VLR.gg の通算使用エージェントからの推定です。",
     "team_color（#E4007F）は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-30"
+  "researched_at": "2026-12-04"
 }

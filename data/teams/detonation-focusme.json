@@ -15,12 +15,18 @@
   },
   "team_color": "#1E3A8A",
   "path_2027": {
-    "text": "2027 VCT Pacific Kickoff Japan Qualifier のプレーオフ（Playoffs）に招待されています。2026年に VCT Pacific に参加したことが理由で、オープン予選は免除されます。 11月29日にオープン予選を勝ち抜いた6チームが決まり、Playoffs(12月2日〜6日)の8チームがそろいました。組み合わせは11月30日の「VCT 2027 開幕特番」で発表されます。",
+    "text": "2027 VCT Pacific Kickoff Japan Qualifier のプレーオフ（Playoffs）に招待されています。2026年に VCT Pacific に参加したことが理由で、オープン予選は免除されます。 11月29日にオープン予選を勝ち抜いた6チームが決まり、Playoffs(12月2日〜6日)の8チームがそろいました。 Playoffsのアッパーブラケット1回戦(12月2日)でMURASH GAMINGに1-2で敗れ、ローワーブラケット(負けたら敗退)に回りました。12月4日16時のローワー1回戦で雨のち晴れと戦います(12月4日時点)。",
     "status": "confirmed",
     "sources": [
       "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier",
       "https://x.com/valesports_jp/status/2127011626075472292",
-      "https://valorantnews.jp/archives/169951"
+      "https://valorantnews.jp/archives/169951",
+      "https://x.com/valesports_jp/status/2127366898082062378",
+      "https://vctjp-open.com/2027-kickoff-finals/",
+      "https://www.vlr.gg/795959/amenochihare-vs-reject-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://www.vlr.gg/795960/detonation-focusme-vs-murash-gaming-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://valorantnews.jp/archives/170035",
+      "https://x.com/DFM_VALORANT/status/2128108041329684706"
     ]
   },
   "history": {
@@ -64,43 +70,91 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
+    "as_of": "2026-12-04",
     "status": "confirmed",
     "sources": [
-      "https://x.com/DFM_VALORANT/status/2117179918169813452",
-      "https://team-detonation.net/news/52654",
-      "https://x.com/DFM_VALORANT/status/1980227571007865280",
-      "https://www.vlr.gg/784043/detonation-focusme-resets-roster-ssees-remains"
+      "https://team-detonation.net/news/53021",
+      "https://x.com/DFM_VALORANT/status/2127327061857669467",
+      "https://valorantnews.jp/archives/169985",
+      "https://www.vlr.gg/797161/dfm-announces-post-partnership-roster-welcoming-back-three"
     ],
     "players": [
+      {
+        "ign": "gyen",
+        "country": "日本",
+        "role": "センチネル(2026年の主な役割)",
+        "photo": null,
+        "note": "2026年はRIDDLE ORDER。2024年10月〜2025年にDFMに在籍し、1年ぶりの復帰です。"
+      },
+      {
+        "ign": "Minty",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はRIDDLE ORDER。FAV gamingなどでプレーし、2025年はRIDDLE ORDERで国内大会を3つ制しました。DFMには初加入です。"
+      },
+      {
+        "ign": "popogachi",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はIGZIST。約2年半ぶりのDFM復帰です。"
+      },
+      {
+        "ign": "Suggest",
+        "country": "韓国",
+        "role": "フレックス(デュエリスト・センチネル・イニシエーター)",
+        "photo": null,
+        "note": "2026年はGen.G。2021年末〜2024年にDFMに在籍し、約3年ぶりの復帰です。"
+      },
+      {
+        "ign": "Lakia",
+        "country": "韓国",
+        "role": "イニシエーター",
+        "photo": null,
+        "note": "2026年はGen.G。2024年にMasters Shanghaiで優勝。DFMには初加入です。"
+      },
       {
         "ign": "SSeeS",
         "name": "Tomonori Okimura",
         "country": "日本",
-        "role": "コントローラー（推定）／キャプテン",
+        "role": "リザーブ(控え)",
         "photo": null,
-        "note": "2025年10月に2026年シーズンの再契約が発表されています。2026年11月2日の契約終了の発表に名前がなく、チームに残る唯一の選手と報じられています。2027年の契約は個別には発表されていません。"
+        "note": "2026年から残った唯一の選手。2026年11月30日のロスター発表で、選手活動を一時休止してリザーブ(控え)になりました。"
       }
     ],
-    "staff": []
+    "staff": [
+      {
+        "ign": "ENZA",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "Mocchan",
+        "role": "コーチ"
+      },
+      {
+        "ign": "Novady",
+        "role": "コーチ"
+      }
+    ]
   },
   "featured_players": [
     {
-      "ign": "SSeeS",
-      "why": "Pacific を経験したキャプテンで、新しいチームの中心になるとみられる選手です。",
+      "ign": "Lakia",
+      "why": "Gen.GでMasters Shanghaiを制した、世界大会の経験が豊富な選手です。",
       "draft": true
     }
   ],
   "playstyle": {
-    "text": "2027年のロスターがまだ発表されていないため、戦い方は未定です。新メンバーが発表されてから書き直します。",
+    "text": "新しい5人での公式戦が始まったばかりのため、戦い方はこれから見えてきます。試合を見てから書き直します。",
     "draft": true
   },
   "highlights_2027": {
-    "text": "Pacific のパートナーから外れた後、どんなメンバーで日本の予選に挑むのかが最初の注目点です。",
+    "text": "復帰した3人と世界王者のLakia選手らで、日本予選を勝ち抜いてPacificに戻れるかが注目点です。",
     "draft": true
   },
   "beginner_tip": {
-    "text": "2026年まで Pacific で戦った日本の古豪。新体制の発表を待ちましょう。",
+    "text": "懐かしい顔ぶれが戻った日本の古豪。新体制の連携に注目です。",
     "draft": true
   },
   "links": {
@@ -114,13 +168,12 @@
   },
   "image_credits": [],
   "open_questions": [
-    "2027年の選手・コーチは11月30日時点で未発表です。Playoffsの出場チーム一覧(Valorant News Japan 11月29日)でもDFMのロスターは「TBD(未定)」です。",
+    "選手の役割(ロール)はチーム発表で一部(gyen・Suggest・Lakia)しか示されていません。Minty・popogachiの役割は未発表です。",
     "2026年11月2日に Meiy・Akame・Caedye・yatsuka の4選手と Vorz・NorthernLights・Melofovia の3コーチとの契約終了が発表されました。11月16日時点で残る選手は SSeeS のみで、新しい選手・コーチは発表されていません。",
-    "予選の規定では、プレーオフ出場チームはメイン5人のうち3人以上を日本在住にする必要があります。DFM がどう選手をそろえるかは未発表です。",
     "Meiy と Akame が Crazy Raccoon に加わるという報道（Sheep Esports）がありますが、記事を開けなかったため未確認です。",
     "2026年の Pacific での順位は VLR.gg の大会成績欄によるもので、Riot 公式の記録とは照合していません。",
     "SSeeS のロールは VLR.gg の通算使用エージェント（Omen・Astra など）からの推定です。",
     "team_color（#1E3A8A）は仮の値です。運営者の確認が必要です。"
   ],
-  "researched_at": "2026-11-30"
+  "researched_at": "2026-12-04"
 }

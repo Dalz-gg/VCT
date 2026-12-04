@@ -73,15 +73,62 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-16",
-    "status": "reported",
+    "as_of": "2026-12-04",
+    "status": "confirmed",
     "sources": [
-      "https://liquipedia.net/valorant/Crazy_Raccoon",
-      "https://gamewith.jp/valorant/article/show/583394",
-      "https://crazyraccoon.jp/news/"
+      "https://x.com/crazyraccoon406/status/2127341891830386933",
+      "https://gamewith.jp/valorant/article/show/590843",
+      "https://www.vlr.gg/797165/crazy-raccoon-returns-unveiling-roster-led-by-meiy"
     ],
-    "players": [],
-    "staff": []
+    "players": [
+      {
+        "ign": "Meiy",
+        "name": "関 芽生",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はDetonatioN FocusMe。2023年11月までCRに在籍し、3年ぶりの復帰です。"
+      },
+      {
+        "ign": "SugarZ3ro",
+        "name": "渡邊 翔太",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はZETA DIVISION(11月20日に契約満了で退団)。"
+      },
+      {
+        "ign": "CLZ",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はFENNEL(8月31日に退団)。"
+      },
+      {
+        "ign": "Aace",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はFENNEL(11月4日に退団)。"
+      },
+      {
+        "ign": "Akame",
+        "country": "韓国",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年はDetonatioN FocusMe(11月2日に契約終了)。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Vorz",
+        "role": "コーチ(2026年はDFM)"
+      },
+      {
+        "ign": "NorthernLights",
+        "role": "コーチ(2026年はDFM)"
+      }
+    ]
   },
   "featured_players": [],
   "playstyle": {
@@ -116,15 +163,12 @@
     }
   ],
   "open_questions": [
-    "2026年11月27日、Crazy RaccoonのコーチだったAstellがZETA DIVISIONのヘッドコーチとして移籍すると発表されました(Crazy Raccoon公式X)。2027年の選手・ヘッドコーチは11月30日時点で未発表で、The Spikeの移籍まとめもakame・Meiy・Aace・SugarZ3ro・CLZを「Rumored(噂)」としています。",
-    "2027年のVALORANTロースター（選手・コーチ）は未発表です（2026-11-16時点）。Liquipediaにも現役選手の登録はなく、公式サイトのニュース一覧にもVALORANT部門の加入発表はありません。GameWith（2026-10-21）も「ロースターは現時点では発表されていない」と書いています。",
-    "海外メディアSheep Esportsが、情報筋の話としてakame（Yu Gwang-hui）、Meiy（関 芽生）、Aace（Souta Ito）、SugarZ3ro（渡邊 翔太）、CLZ（Hikaru Mizutani）、ヘッドコーチVorz（五十嵐 駆）の加入見込みを報じています（2026年10月24日〜11月10日）。ただし同サイトは自動アクセスを拒否（403）したため記事本文を開けず、内容は検索結果の要約でしか確認できていません。チームの発表はありません。運営者が記事を直接確認してから掲載を判断してください。",
-    "上記のSheep EsportsのCLZ記事は、URLが「vct-pacific-2026」、見出しが2027年となっており、どのシーズンの話か食い違いがあるとの検索要約がありました（未確認）。",
+    "2026年11月27日、CRのコーチだったAstellがZETA DIVISIONのヘッドコーチに移籍。11月30日にチームが2027年のロスター(Meiy、SugarZ3ro、CLZ、Aace、Akame、コーチVorz・NorthernLights)を発表しました。どちらがヘッドコーチかと、選手の役割は発表文では示されていません。",
     "Riot発表の日付：valorantesports.comの記事は2026年10月22日付、Liquipediaは10月21日付。チームのX発表は10月20日（GameWith記事による。X投稿そのものは開いていません）。",
     "VALORANT部門の開始日：Liquipediaは2020年7月25日と記載。公式サイトでは確認できていません。",
     "国際大会での順位（Liquipedia）：Masters Reykjavík 2021は9〜10位、Masters Berlin 2021は9〜12位、Champions 2021は13〜16位。公式サイトでの確認はできていません。",
     "team_colorはチームの公式カラー指定が見つからなかったため仮の値です。運営者が確認してください。",
     "写真：Wikimedia Commons・Flickrを検索しましたが、CRのVALORANT部門や報道されている選手の再利用可能な写真は見つかりませんでした。Commonsの「Crazy Raccoon vs Team Falcons in 2024 OWCS.jpg」（CC BY 3.0）はOverwatch部門の試合の画面写真で、写っている看板はZETA DIVISIONのものだったため、誤解を避けて使っていません。そのためheroはnullです。"
   ],
-  "researched_at": "2026-11-30"
+  "researched_at": "2026-12-04"
 }

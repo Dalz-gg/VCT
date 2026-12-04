@@ -1,0 +1,59 @@
+{
+  "id": "2026-12-03-japan-playoffs-day2",
+  "date": "2026-12-03",
+  "title": "日本予選Playoffs Day2、QT DIG∞とSCARZがフルマップの末に勝利",
+  "category": "結果",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "qt-dig",
+    "lft",
+    "scarz",
+    "fennel"
+  ],
+  "summary": "日本予選Playoffsの2日目(12月3日)は、QT DIG∞がLFTに2-1、SCARZがFENNELに2-1で勝ちました。2試合とも3マップ目までもつれました。QT DIG∞とSCARZは12月5日のアッパー準決勝で対戦し、LFTとFENNELは12月4日のローワーブラケットで対戦します。",
+  "body": [
+    "QT DIG∞はHavenを10-13で落としましたが、Lotusを13-11、Corrodeを13-2で取って逆転しました。SCARZはSummitを10-13で落としたあと、Abyssを13-9、Sunsetを13-9で取りました。VCJで3回優勝しているFENNELは、オープン予選から勝ち上がったSCARZに敗れてローワーブラケットに回りました。",
+    "12月4日はローワーブラケット1回戦(16時 雨のち晴れ対DFM、19時 LFT対FENNEL)で、負けたチームは敗退します。12月5日はアッパー準決勝(16時 REJECT対MURASH GAMING、19時 QT DIG∞対SCARZ)で、勝った2チームがFinals進出を決めます。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "QT DIG∞ vs. LFT(VLR.gg)",
+      "url": "https://www.vlr.gg/795961/qt-dig-vs-lft-vct-2027-pacific-kickoff-japan-qualifier-ubqf"
+    },
+    {
+      "title": "FENNEL vs. SCARZ(VLR.gg)",
+      "url": "https://www.vlr.gg/795962/fennel-vs-scarz-vct-2027-pacific-kickoff-japan-qualifier-ubqf"
+    },
+    {
+      "title": "Playoffs DAY 2 MATCH 2 vs. SCARZ 1-2(FENNEL 公式X)",
+      "url": "https://x.com/FENNEL_official/status/2128490765441741135"
+    },
+    {
+      "title": "「2027 VCT Pacific Kickoff Japan Qualifier」Playoffs Day2(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/170046"
+    },
+    {
+      "title": "QTDとSCARZがアッパー準決勝へ(fistbump)",
+      "url": "https://fistbump-news.jp/article/2026/12/04/3327.html"
+    },
+    {
+      "title": "2027 VCT Pacific Kickoff Japan Qualifier Finals(大会公式サイト)",
+      "url": "https://vctjp-open.com/2027-kickoff-finals/"
+    }
+  ],
+  "x_posts": [
+    "https://x.com/FENNEL_official/status/2128490765441741135",
+    "https://x.com/valesports_jp/status/2128383039084642746"
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HYnqZqiacAA27kH?format=jpg&name=medium",
+    "post": "https://x.com/FENNEL_official/status/2128490765441741135",
+    "account": "@FENNEL_official",
+    "alt": "2027 VCT Pacific Kickoff Japan Qualifier — Playoffs DAY 2 M…"
+  }
+}

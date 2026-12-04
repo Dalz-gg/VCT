@@ -70,9 +70,11 @@
     }
   ],
   "roster": {
-    "as_of": "2026-11-26",
-    "status": "reported",
+    "as_of": "2026-12-04",
+    "status": "confirmed",
     "sources": [
+      "https://www.vlr.gg/797182/full-sense-shakes-things-up-with-ara-and-kr1stal",
+      "https://x.com/fullsense_gg/status/2128433310347231502",
       "https://liquipedia.net/valorant/FULL_SENSE",
       "https://www.vlr.gg/team/4050/full-sense",
       "https://www.vlr.gg/team/transactions/4050/full-sense/",
@@ -99,7 +101,7 @@
         "country": "タイ",
         "role": "コントローラー(使用エージェントからの推定)",
         "photo": null,
-        "note": "2026年7月から控え(サブ)の扱い"
+        "note": "2020年からのチーム最初期のメンバー。2026年12月3日発表の2027年ロスターに入りました。"
       },
       {
         "ign": "JitBoyS",
@@ -107,7 +109,7 @@
         "country": "タイ",
         "role": "センチネル(使用エージェントからの推定)",
         "photo": null,
-        "note": "2026年11月8日に非アクティブ(試合に出ない登録)になり、他チームとの交渉が許可されたと報じられています"
+        "note": "2026年11月に非アクティブになっていましたが、12月3日発表の2027年ロスターに戻りました。"
       },
       {
         "ign": "killua",
@@ -115,25 +117,33 @@
         "country": "タイ",
         "role": "デュエリスト(使用エージェントからの推定)",
         "photo": null,
-        "note": "2026年11月8日に非アクティブとなり他チームとの交渉が許可されましたが、11月24日にチームが契約更新を発表しました。"
+        "note": "11月24日にチームが契約更新を発表。12月3日発表の2027年ロスターに入りました。"
+      },
+      {
+        "ign": "Kr1stal",
+        "name": "Savva Fedorov",
+        "country": "ロシア",
+        "role": "センチネル/イニシエーター",
+        "photo": null,
+        "note": "2026年12月3日加入。前所属はGlobal Esports(2026年Pacific Stage 2優勝)。"
+      },
+      {
+        "ign": "ara",
+        "name": "Hanceriuc Eduard-George",
+        "country": "ルーマニア",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年12月3日加入。前所属はGIANTX(EMEA)。"
       }
     ],
     "staff": [
       {
         "ign": "Crws",
-        "role": "ヘッドコーチ(2026年11月17日にチームが発表。元選手で、2026年8月に引退)"
-      },
-      {
-        "ign": "FrosT",
-        "role": "コーチ(2026年7月からヘッドコーチ。Crwsさん就任後の役割は発表されていません)"
+        "role": "ヘッドコーチ(2026年11月17日にチームが発表)"
       },
       {
         "ign": "THEE",
-        "role": "アシスタントコーチ"
-      },
-      {
-        "ign": "sushiboys",
-        "role": "アシスタントコーチ(2026年11月に非アクティブ、他チームとの交渉許可と報道)"
+        "role": "コーチ"
       }
     ]
   },
@@ -186,7 +196,8 @@
     "VLR.gg(2026-10)の記事は「Masters Londonで初めて国際大会に出場」としていますが、2021年にChampionsに出場しています(VCTのパートナー制度になってからの初出場という意味と思われます)。",
     "拠点(タイ)はLiquipedia・VLR.ggと、Riotの紹介文を引用したVALO2ASIAによるものです。Riot公式本文での確認はできていないため reported としています。",
     "写真:Wikimedia Commons(チーム名・選手名・大会名で検索)とOpenverse(FlickrのCC画像)を探しましたが、再利用できる写真は見つかりませんでした。",
-    "チームカラー(#FF7300)は運営提供のロゴの色に合わせました。"
+    "チームカラー(#FF7300)は運営提供のロゴの色に合わせました。",
+    "12月3日の2027年ロスターはVLR.gg(Leviathan、Killua、JitBoyS、seph1roth、Kr1stal、ara、HC Crws、コーチTHEE)によります。チームのX投稿は動画中心で、本文の文字では選手名を確認できていません。FrosT・sushiboysの退団もVLR.ggによります。"
   ],
-  "researched_at": "2026-11-26"
+  "researched_at": "2026-12-04"
 }

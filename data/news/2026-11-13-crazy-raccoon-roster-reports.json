@@ -1,7 +1,7 @@
 {
   "id": "2026-11-13-crazy-raccoon-roster-reports",
   "date": "2026-11-13",
-  "title": "Crazy Raccoonの2027年ロスター、元DFMのMeiy選手・Akame選手らの加入が報じられる",
+  "title": "Crazy Raccoonの2027年ロスター、元DFMのMeiy選手・Akame選手らの加入が報じられる(11月30日に正式発表)",
   "category": "移籍・ロスター",
   "regions": [
     "Pacific",
@@ -11,14 +11,14 @@
     "crazy-raccoon",
     "zeta-division"
   ],
-  "summary": "Crazy Raccoonの2027年のロスターについて、akame選手、Meiy選手、Aace選手、SugarZ3ro選手、CLZ選手が加わると報じられています。11月30日時点で、チームからの正式な発表はありません。",
+  "summary": "Crazy Raccoonの2027年のロスターについて、akame選手、Meiy選手、Aace選手、SugarZ3ro選手、CLZ選手が加わると報じられていました。11月30日にチームが正式に発表し、報道どおりの5人に決まりました。",
   "body": [
     "The Spikeのロスター変更まとめでは、Crazy Raccoonの5人がこのメンバーになると「噂」として紹介されています。",
     "このうちMeiy選手とAkame選手は、11月2日にDetonatioN FocusMeとの契約終了が発表されています。正式発表があればこのニュースを更新します。",
     "このうちSugarZ3ro選手は、11月20日にZETA DIVISIONからの契約満了による退団が発表されました。Crazy Raccoonへの加入はまだ発表されていません。",
-    "11月27日には、Crazy RaccoonのコーチだったAstellさんがZETA DIVISIONのヘッドコーチとして移籍することが、両チームから発表されました。Crazy Raccoonの2027年の選手・ヘッドコーチは、11月30日時点でまだ発表されていません。"
+    "11月27日には、Crazy RaccoonのコーチだったAstellさんがZETA DIVISIONのヘッドコーチとして移籍することが、両チームから発表されました。11月30日、Crazy RaccoonはMeiy、SugarZ3ro、CLZ、Aace、Akameの5選手と、コーチのVorzさん・NorthernLightsさんを正式に発表しました。"
   ],
-  "status": "reported",
+  "status": "confirmed",
   "sources": [
     {
       "title": "VCT 2027 roster changes(The Spike)",
@@ -31,6 +31,10 @@
     {
       "title": "SugarZ3ro 退団のお知らせ(ZETA DIVISION 公式X)",
       "url": "https://x.com/zetadivision/status/2123672958438953288"
+    },
+    {
+      "title": "Crazy Raccoon Roster(Crazy Raccoon 公式X)",
+      "url": "https://x.com/crazyraccoon406/status/2127341891830386933"
     }
   ],
   "image": null,

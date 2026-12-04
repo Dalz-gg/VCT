@@ -15,12 +15,14 @@
   },
   "team_color": "#1F6FEB",
   "path_2027": {
-    "text": "VCT 2027のパートナーには選ばれていません。韓国予選(2027 VCT Pacific Kickoff Korea Qualifier)のプレーオフに招待チームとして出場し(初戦は11月30日から、Nongshim RedForceなどと同じ8チームの大会)、日本のオープン予選には出ていません。",
+    "text": "VCT 2027のパートナーには選ばれていません。韓国予選(2027 VCT Pacific Kickoff Korea Qualifier)のプレーオフに招待チームとして出場し(初戦は11月30日から、Nongshim RedForceなどと同じ8チームの大会)、日本のオープン予選には出ていません。 韓国予選のPlayoffsでは、12月1日にDplus Esportsに2-1、2日にKIWOOM DRXに2-0で勝ち、12月4日のアッパー決勝でNongshim RedForceと戦います(12月4日時点)。",
     "status": "reported",
     "sources": [
       "https://www.invenglobal.com/articles/28012/valorant-2027-vct-korea-qualifier-to-kick-off-on-the-25th",
       "https://www.vlr.gg/event/3211",
-      "https://www.vlr.gg/784050/varrel-parts-ways-with-full-roster"
+      "https://www.vlr.gg/784050/varrel-parts-ways-with-full-roster",
+      "https://www.vlr.gg/795637/varrel-vs-dplus-esports-vct-2027-pacific-kickoff-korea-qualifier-ubqf",
+      "https://www.vlr.gg/795640/varrel-vs-kiwoom-drx-vct-2027-pacific-kickoff-korea-qualifier-ubsf"
     ]
   },
   "history": {
@@ -158,5 +160,5 @@
     "VLR.ggは「運営を日本から韓国へ移すとみられる」と書いていますが、チームの発表はありません。日本チームとして載せ続けるかは運営者の判断が必要です。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-30"
+  "researched_at": "2026-12-04"
 }
