@@ -1,0 +1,52 @@
+# 動的サイト(v3)の共通仕様 — エージェント共通
+
+決定事項(2026-12-04, 運営者):
+- 案B：Next.js(App Router, TypeScript)+ Supabase(Postgres / Auth / Storage / Realtime)、Vercel の無料URLで公開
+- 選手データは VLR.gg からの自動取得を試す。トーナメント表・結果・日程も自動化(Liquipedia API と VLR.gg)
+- Discord Bot は運営者が別プロジェクトで作成中。後で Supabase 経由でつなぐ(今は作らない)
+- Claude は Pro プラン(API なし)。ニュース自動下書きは「定期実行の Claude Code セッション」が Supabase に下書きを書き込む方式(API キー不要)
+
+## ディレクトリ(リポジトリ Dalz-gg/VCT)
+```
+web/                Next.js アプリ(Vercel の Root Directory = web)
+supabase/migrations/  SQL(テーブル・RLS・関数)
+supabase/seed/      既存 data/*.json → DB の投入スクリプト
+ingest/             試合データ取り込み(Node/TS, Vercel Cron または GitHub Actions から実行)
+data/ content/      既存の静的サイトのデータ・原稿(移行元。当面 GitHub Pages も残す)
+```
+既存の静的サイト(ルートの *.html, assets/, scripts/build.mjs)は、Vercel 版が公開されるまで壊さないこと。
+
+## 環境変数(値はリポジトリに書かない)
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`(ブラウザ可)
+- `SUPABASE_SERVICE_ROLE_KEY`(サーバー・ingest のみ)
+- `ADMIN_DISCORD_IDS`(カンマ区切り。管理ページに入れる Discord ユーザーID)
+- `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`(ログインなしコメントのボット判定)
+- `CRON_SECRET`(定期実行エンドポイントの保護)
+- `IP_HASH_SALT`
+環境変数が無いときもビルドと表示は通ること(ログイン・コメント等は「準備中」表示にフォールバック)。
+
+## テーブル(主要カラムのみ。詳細は migrations が正)
+- `profiles`(id = auth.users.id, discord_id, display_name, avatar_url, role: 'member'|'admin', fav_team_slug, created_at)
+- `teams`(slug PK, name, short, region, tier, team_color, data jsonb = 既存 data/teams/*.json 全体, updated_at)
+- `news`(id text PK = 既存の <date>-<slug>, status: 'draft'|'scheduled'|'published'|'archived', title, summary, body jsonb(段落配列), category, regions text[], teams text[], fact_status: 'confirmed'|'reported'|'unverified', sources jsonb, x_posts text[], x_image jsonb, image_path(Storage), image_credit, published_at, created_by: 'claude'|'admin', updated_at)
+- `news_likes`(news_id, profile_id NULL, anon_key NULL(端末ごとのキー), created_at; 1人/1端末1回)
+- `comments`(id uuid, news_id, parent_id NULL(返信は1段だけ), profile_id NULL, anon_name NULL, body, status: 'visible'|'hidden'|'deleted', ip_hash, report_count, good_count, created_at)
+- `comment_votes`(comment_id, profile_id NULL, anon_key NULL; グッドは1人1回)
+- `reports`(id, comment_id, reason, profile_id NULL, anon_key NULL, created_at, resolved)
+- 試合系:
+  - `tournaments`(id, slug, name, region, tier, start_date, end_date, status: 'upcoming'|'live'|'finished', source, source_id, bracket jsonb, updated_at)
+  - `matches`(id, tournament_id, round_label, bracket_side: 'upper'|'lower'|'final'|null, best_of, team1_slug, team2_slug, team1_name, team2_name, score1, score2, status: 'upcoming'|'live'|'finished', start_time timestamptz, stream_urls jsonb, source, source_id(VLRの試合ID), updated_at)
+  - `match_maps`(id, match_id, map_order, map_name, score1, score2, picked_by, status)
+  - `players`(id, ign, name, country, team_slug, source_id(VLR player id), updated_at)
+  - `player_map_stats`(id, match_map_id, player_id, team_slug, agent, rating, acs, kills, deaths, assists, kd_diff, kast, adr, hs_pct, first_kills, first_deaths)
+- 後回し: levels, prediction_points(換金不可の予想ポイント)
+
+## 権限(RLS)
+- 公開読み取り: published news、visible comments、teams、試合系すべて
+- コメント投稿: 誰でも可(ただしサーバーの Route Handler 経由のみ。Turnstile と連投制限をサーバーで確認してから service role で insert)。直接 insert は不可
+- いいね・グッド・通報: 同様にサーバー経由、1人/1端末1回
+- news / teams / 試合系の書き込み: admin か service role のみ
+- 通報が3件で自動 hidden(DBトリガー)、管理ページで戻せる
+
+## デザイン
+既存の `assets/css/site.css` / `assets/js/site.js` と content/DESIGN.md(押せる・押せないのルール含む)をそのまま使う。見た目は今の公開サイトと同じにする。
