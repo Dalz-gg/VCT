@@ -1,0 +1,116 @@
+{
+  "slug": "amenochihare",
+  "name": "雨のち晴れ",
+  "name_kana": "あめのちはれ",
+  "short": "AMHR",
+  "region": "Japan",
+  "tier": "open",
+  "country": "日本",
+  "base": {
+    "text": "日本",
+    "status": "confirmed",
+    "sources": [
+      "https://www.vlr.gg/team/23648/amenochihare"
+    ]
+  },
+  "team_color": "#4FA3D9",
+  "path_2027": {
+    "text": "日本予選のオープン予選Fグループに出場し、アッパーブラケット決勝でASTREVAに2-0、11月29日のグループ決勝でも再びASTREVAに2-1で勝ってPlayoffsに進みました。Playoffs(12月2日〜6日、オンライン)は8チームのダブルエリミネーションで、上位3チームが12月11日・12日のFinals(シアターGロッソ)に進みます。 Playoffsのアッパーブラケット1回戦(12月2日)でREJECTに0-2で敗れ、ローワーブラケット(負けたら敗退)に回りました。12月4日16時のローワー1回戦でDetonatioN FocusMeと戦います(12月4日時点)。",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/valesports_jp/status/2127011626075472292",
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/team/23648/amenochihare",
+      "https://x.com/valesports_jp/status/2127366898082062378",
+      "https://vctjp-open.com/2027-kickoff-finals/",
+      "https://www.vlr.gg/795959/amenochihare-vs-reject-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://www.vlr.gg/795960/detonation-focusme-vs-murash-gaming-vct-2027-pacific-kickoff-japan-qualifier-ubqf",
+      "https://valorantnews.jp/archives/170035"
+    ]
+  },
+  "history": {
+    "text": "若手選手が集まったアマチュアのチームと紹介されています。2027年の日本予選で、プロチームが多いPlayoffsに勝ち上がりました。",
+    "status": "reported",
+    "sources": [
+      "https://valorantnews.jp/archives/169951",
+      "https://fistbump-news.jp/article/2026/11/29/3273.html"
+    ]
+  },
+  "achievements": [],
+  "roster": {
+    "as_of": "2026-11-29",
+    "status": "reported",
+    "sources": [
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/team/23648/amenochihare"
+    ],
+    "players": [
+      {
+        "ign": "Sayu",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": ""
+      },
+      {
+        "ign": "kellsea",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": ""
+      },
+      {
+        "ign": "yurimu",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": ""
+      },
+      {
+        "ign": "ayuta",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": ""
+      },
+      {
+        "ign": "yuki",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": ""
+      }
+    ],
+    "staff": []
+  },
+  "featured_players": [],
+  "playstyle": {
+    "text": "公式戦の情報が少ないため、現時点では書きません。",
+    "draft": true
+  },
+  "highlights_2027": {
+    "text": "アマチュアの若手チームが、DFMやQT DIG∞などのプロチームを相手にどこまで戦えるかが注目点です。",
+    "draft": true
+  },
+  "beginner_tip": {
+    "text": "オープン予選から勝ち上がった若手のチーム。新しいスター候補が見つかるかも。",
+    "draft": true
+  },
+  "links": {
+    "official": null,
+    "x": null,
+    "youtube": null
+  },
+  "images": {
+    "hero": null,
+    "logo": null
+  },
+  "image_credits": [],
+  "open_questions": [
+    "ロスターはValorant News Japan(11月29日)の記事によります。VLR.ggのチームページにはSayu・yurimu・kennosuke・ayuta・Shimons・kellsea・hisuyの7人が載っていて、記事と一致しません。",
+    "選手の国籍・ロール、運営者・公式アカウントは確認できていません。",
+    "name_kana は「雨のち晴れ」の読み、short は VLR.gg の略称(AMHR)、team_color は仮の値です。運営者の確認が必要です。"
+  ],
+  "researched_at": "2026-12-04"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "2026-11-30-japan-playoffs-bracket",
+  "date": "2026-11-30",
+  "title": "日本予選Playoffsの組み合わせが決定、初戦はDFM対MURASH GAMINGなど",
+  "category": "大会・日程",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "reject",
+    "amenochihare",
+    "detonation-focusme",
+    "murash-gaming",
+    "qt-dig",
+    "lft",
+    "fennel",
+    "scarz"
+  ],
+  "summary": "11月30日の「VCT 2027 開幕特番」で、日本予選Playoffsのトーナメント表が発表されました。初戦は雨のち晴れ対REJECT、DFM対MURASH GAMING、QT DIG∞対LFT、FENNEL対SCARZです。勝ち上がった3チームが、12月11日・12日のFinals(シアターGロッソ)に進みます。",
+  "body": [
+    "Playoffsは2敗で敗退するダブルエリミネーション形式で、全試合BO3(3マップ中2本先取)です。12月2日・3日にアッパーブラケット1回戦、4日にローワーブラケット1回戦、5日にアッパーブラケット準決勝、6日にローワーブラケットの残り3試合を行います。アッパー準決勝に勝った2チームと、6日の最後の試合(Match 11)に勝った1チームがFinalsに進みます。",
+    "Finalsは12月11日13時からアッパー決勝、17時からローワー決勝、12日14時からグランドファイナル(BO5)です。優勝した1チームだけが、1月のPacific Kickoff(バンコク)に出られます。特番では、日本のVCT 2027のオープニング映像「VCT 2027 反撃開始」も公開されました。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Playoffs トーナメント組み合わせ決定(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2127366898082062378"
+    },
+    {
+      "title": "VCT 2027 JAPAN OPENING FILM(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2127370950308217304"
+    },
+    {
+      "title": "2027 VCT Pacific Kickoff Japan Qualifier Finals(大会公式サイト)",
+      "url": "https://vctjp-open.com/2027-kickoff-finals/"
+    },
+    {
+      "title": "日本予選プレイオフの組み合わせが決定(fistbump)",
+      "url": "https://fistbump-news.jp/article/2026/11/30/3288.html"
+    },
+    {
+      "title": "Playoffs初戦はAMHR vs RC / DFM vs MRG / QTD vs LFT / FL vs SZに決定(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169998"
+    }
+  ],
+  "x_posts": [
+    "https://x.com/valesports_jp/status/2127366898082062378",
+    "https://x.com/valesports_jp/status/2127370950308217304"
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HYXsqQhbEAAGugR?format=jpg&name=medium",
+    "post": "https://x.com/valesports_jp/status/2127366898082062378",
+    "account": "@valesports_jp",
+    "alt": "2027 VCT Pacific Kickoff Japan Qualifier Playoffs トーナメント組み合…"
+  }
+}

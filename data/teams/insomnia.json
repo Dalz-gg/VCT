@@ -1,0 +1,127 @@
+{
+  "slug": "insomnia",
+  "name": "INSOMNIA",
+  "name_kana": "インソムニア",
+  "short": "INS",
+  "region": "Japan",
+  "tier": "open",
+  "country": "日本",
+  "base": {
+    "text": "日本",
+    "status": "reported",
+    "sources": [
+      "https://valorantnews.jp/archives/169779"
+    ]
+  },
+  "team_color": "#5B5FC7",
+  "path_2027": {
+    "text": "日本予選のオープン予選Dグループでアッパーブラケットを勝ち抜きましたが、11月29日のグループ決勝でLFTに0-2で敗れ、Playoffsには進めませんでした。日本予選以外にKickoffへの道はありません。",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/valesports_jp/status/2127011290908672123",
+      "https://valorantnews.jp/archives/169951",
+      "https://www.vlr.gg/event/matches/3210/vct-2027-pacific-kickoff-japan-qualifier/?series_id=all"
+    ]
+  },
+  "history": {
+    "text": "INSOMNIAは日本のチームで、2026年1月に約5年ぶりにVALORANT部門を再開しました(Chatasap Gamingのメンバーを引き継いだと報じられています)。2026年のVCJ Split 1ではベスト4に入りました。",
+    "status": "reported",
+    "sources": [
+      "https://valorantnews.jp/archives/169779",
+      "https://www.vlr.gg/event/2847"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VALORANT Challengers Japan 2026 Split 1 ベスト4",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/event/2847"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-11-26",
+    "status": "confirmed",
+    "sources": [
+      "https://x.com/insomnia_esp/status/2123689049953108286",
+      "https://valorantnews.jp/archives/169779"
+    ],
+    "players": [
+      {
+        "ign": "さとぅーし",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年から在籍し、2027年も続投(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Karaage",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "2026年から在籍し、2027年も続投(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Luca",
+        "country": "日本",
+        "role": "未発表",
+        "photo": null,
+        "note": "新加入(2026年11月20日発表)。19歳。元RIDDLE ORDER(9月に契約満了)で、FENNEL Academy・REIGNITE・Delightにも所属していました。"
+      },
+      {
+        "ign": "DOZI",
+        "country": "韓国",
+        "role": "デュエリスト/センチネル(報道)",
+        "photo": null,
+        "note": "新加入(2026年11月20日発表)。"
+      },
+      {
+        "ign": "Jan",
+        "country": "韓国",
+        "role": "コントローラー/イニシエーター(報道)",
+        "photo": null,
+        "note": "新加入(2026年11月20日発表)。元AGELITE・CREST GAMING Zst・Nongshim RedForceなど。"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Ryoma",
+        "role": "コーチ(続投)"
+      },
+      {
+        "ign": "woo",
+        "role": "コーチ(続投)"
+      }
+    ]
+  },
+  "featured_players": [],
+  "playstyle": {
+    "text": "新しいロスターの試合がまだ少ないため、現時点では書きません。",
+    "draft": true
+  },
+  "highlights_2027": {
+    "text": "新加入の3人を加えたチームが、オープン予選のシードとしてPlayoffsまで勝ち進めるかが注目点です。",
+    "draft": true
+  },
+  "beginner_tip": {
+    "text": "2026年に復活し、VCJでベスト4に入ったチームです。",
+    "draft": true
+  },
+  "links": {
+    "official": null,
+    "x": "https://x.com/insomnia_esp",
+    "youtube": null
+  },
+  "images": {
+    "hero": null,
+    "logo": null
+  },
+  "image_credits": [],
+  "open_questions": [
+    "選手の国籍・ロール・前所属は、Valorant News Japanの記事によるもので、チームの発表には国籍・ロールは書かれていません。",
+    "2026年のSplit 2以降の成績と、運営会社・公式サイトは確認できていません。",
+    "team_colorは仮の値です。"
+  ],
+  "researched_at": "2026-11-30"
+}

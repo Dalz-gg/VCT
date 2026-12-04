@@ -1,0 +1,24 @@
+{
+  "name": "vct-jp-ingest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Match-data ingestion prototype (VLR.gg / Liquipedia) for the VCT Japan fan site LIVE page",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "event": "tsx src/cli.ts event",
+    "match": "tsx src/cli.ts match",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

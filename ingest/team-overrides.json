@@ -1,0 +1,31 @@
+{
+  "_comment": "Resolve source team names/IDs to our data/teams/*.json slugs. vlr_team_ids are checked first, then aliases (case/punctuation-insensitive), then automatic name/short/slug matching against data/teams. Add entries here when the CLI reports an unmatched team that we DO list. Teams we do not list stay unmatched (slug null) on purpose.",
+  "vlr_team_ids": {
+    "23648": "amenochihare",
+    "277": "crazy-raccoon",
+    "278": "detonation-focusme",
+    "2934": "fennel",
+    "4050": "full-sense",
+    "17": "gen-g",
+    "25539": "lft",
+    "11490": "murash-gaming",
+    "2988": "northeption",
+    "624": "paper-rex",
+    "18299": "qt-dig",
+    "104": "reject",
+    "878": "rrq",
+    "282": "scarz",
+    "14": "t1",
+    "5448": "zeta-division"
+  },
+  "aliases": {
+    "Ame Nochi Hare": "amenochihare",
+    "雨のち晴れ": "amenochihare",
+    "DetonatioN Gaming": "detonation-focusme",
+    "DFM": "detonation-focusme",
+    "Murash": "murash-gaming",
+    "QT DIG": "qt-dig",
+    "Rex Regum Qeon": "rrq",
+    "ZETA": "zeta-division"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "2026-11-22-reject-pkm",
+  "date": "2026-11-22",
+  "title": "REJECTにPkm選手が加入、2027年の5人がそろう",
+  "category": "日本",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "reject",
+    "qt-dig"
+  ],
+  "summary": "REJECTが、韓国のPkm選手の加入を発表しました。Dep選手、BRIAN選手、Yoshiii選手、Jremy選手と合わせて、日本予選に向けた5人がそろいました。",
+  "body": [
+    "Pkm選手は2026年のVCJ Split 2でQT DIG∞に加わり、Season Finalsの決勝でREJECTを破って優勝したときのメンバーです。チームは発表で「ENEMY TO ALLY(敵から味方へ)」と紹介しています。",
+    "REJECTはVCJ 2026 Split 2で準優勝したチームで、日本のオープン予選にはAグループのシード(初戦免除)として出場しています。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "VALORANT Div. | ROSTER UPDATE(REJECT 公式X)",
+      "url": "https://x.com/RC_REJECT/status/2124337069808037929"
+    },
+    {
+      "title": "「REJECT」にPkmが加入、2027シーズンへ向けたロスターが完成(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169831"
+    }
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_posts": [
+    "https://x.com/RC_REJECT/status/2124337069808037929"
+  ],
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HXsnQDIaIAAlp1s?format=jpg&name=medium",
+    "post": "https://x.com/RC_REJECT/status/2124337069808037929",
+    "account": "@RC_REJECT",
+    "alt": "VALORANT Div. | ROSTER UPDATE Dep (@Dep_ow) BRIAN (@BRIANvl…"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+.next/
+ingest/.cache/
+.env
+.env.local

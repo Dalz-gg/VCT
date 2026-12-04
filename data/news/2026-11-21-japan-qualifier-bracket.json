@@ -1,0 +1,54 @@
+{
+  "id": "2026-11-21-japan-qualifier-bracket",
+  "date": "2026-11-21",
+  "title": "日本予選のトーナメント表が発表、約90チームが6グループに",
+  "category": "大会・日程",
+  "regions": [
+    "Japan"
+  ],
+  "teams": [
+    "reject",
+    "fennel",
+    "murash-gaming",
+    "insomnia"
+  ],
+  "summary": "「2027 VCT Pacific Kickoff Japan Qualifier」のOpen Qualifiers(オンライン予選)のトーナメント表が発表されました。約90チームがA〜Fの6グループに分かれ、各グループの1位、計6チームがPlayoffsに進みます。",
+  "body": [
+    "各グループには初戦が免除されるシードが1チームずつ入りました。Aグループ REJECT、Bグループ FENNEL、Cグループ MURASH GAMING、Dグループ INSOMNIA、Eグループ TEAM Z、Fグループ WECCです。シードは2026年のVCJの成績などで選ばれたと報じられています。なお、WECCはメンバー1人が急に出られなくなったため、出場を辞退しました。",
+    "試合はすべてBO3(2本先取)のダブルエリミネーション(2回負けると敗退)です。Open Qualifiersは11月22日・23日・28日・29日に行われ、公式配信はありません。12月2日〜6日のPlayoffsには、勝ち上がった6チームとシードのDetonatioN FocusMe、QT DIG∞が出場します。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Open Qualifiers トーナメント発表(VALORANT Champions Tour JAPAN 公式X)",
+      "url": "https://x.com/valesports_jp/status/2123989783928263051"
+    },
+    {
+      "title": "「VCT 2027 Pacific Kickoff」日本予選のトーナメント表が発表(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169798"
+    },
+    {
+      "title": "「WECC」がVCT Pacific Kickoff日本予選への出場を辞退(Valorant News Japan)",
+      "url": "https://valorantnews.jp/archives/169813"
+    },
+    {
+      "title": "VCT 2027: Pacific Kickoff - Japan Qualifier(VLR.gg)",
+      "url": "https://www.vlr.gg/event/3210/vct-2027-pacific-kickoff-japan-qualifier"
+    },
+    {
+      "title": "2027 VCT Pacific Kickoff Japan Qualifierのエントリー開始！(VALORANT Esports)",
+      "url": "https://valorantesports.com/ja-JP/news/2027-vct-pacific-kickoff-japan-qualifier"
+    }
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_posts": [
+    "https://x.com/valesports_jp/status/2123989783928263051"
+  ],
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HXnmWwsa4AACvr3?format=jpg&name=medium",
+    "post": "https://x.com/valesports_jp/status/2123989783928263051",
+    "account": "@valesports_jp",
+    "alt": "2027 VCT Pacific Kickoff Japan Qualifier Open Qualifiers トー…"
+  }
+}

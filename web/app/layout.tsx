@@ -1,0 +1,35 @@
+import type { Metadata, Viewport } from 'next';
+import { Anton, Noto_Sans_JP } from 'next/font/google';
+import { SITE, TAGLINE } from '@/lib/site';
+import './styles/site.css';
+import './styles/next.css';
+
+// Same families as the static site (Google Fonts: Anton + Noto Sans JP 400/700/900), self-hosted by next/font.
+// site.css reads them through --f-display / --f-jp (overridden in styles/next.css).
+const anton = Anton({ weight: '400', subsets: ['latin'], display: 'swap', variable: '--font-anton' });
+const noto = Noto_Sans_JP({ weight: ['400', '700', '900'], subsets: ['latin'], display: 'swap', variable: '--font-noto-jp', preload: false });
+
+export const metadata: Metadata = {
+  title: { default: `${SITE}｜${TAGLINE}`, template: `%s｜${SITE}` },
+  description: 'VALORANTの世界大会VCTを、はじめての人にもひと目でわかるように紹介する非公式ファンサイトです。',
+  alternates: { types: { 'application/atom+xml': [{ url: '/news/feed.xml', title: `${SITE} ニュース` }] } },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0F1923',
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // html.js is added before paint (like the static site) so .rv etc. start hidden only when JS runs.
+  // has-tabbar = mobile glass tab bar on. has-subnav is derived in CSS (styles/next.css).
+  return (
+    <html lang="ja" className={`has-tabbar ${anton.variable} ${noto.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,43 @@
+{
+  "id": "2026-10-23-pacific-partner-intro",
+  "date": "2026-10-23",
+  "title": "Riot公式がVCT Pacificのパートナー8チームを紹介",
+  "category": "公式発表",
+  "regions": [
+    "Pacific",
+    "Japan"
+  ],
+  "teams": [
+    "zeta-division",
+    "crazy-raccoon",
+    "paper-rex",
+    "gen-g",
+    "t1",
+    "rrq",
+    "gam-esports",
+    "full-sense"
+  ],
+  "summary": "Riotが、VCT Pacificの2027年以降のパートナー8チームを1チームずつ紹介する記事を公開しました。続投のチームと新しく加わるチームがあり、日本からはCrazy RaccoonとZETA DIVISIONが選ばれています。",
+  "body": [
+    "記事によると、選考では過去の成績だけでなく、ファンとのつながり、選手を大切にする姿勢、長く続けられる運営体制、地元での盛り上げ役になれるかどうかが重視されました。",
+    "新顔のGAM Esports(ベトナム)は、League of Legendsの強豪として知られる組織です。Crazy Raccoonは久しぶりの復帰で、Riotは日本を代表する存在として紹介しています。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "Introducing VCT Pacific Partnered Teams for 2027 and Beyond(VALORANT Esports)",
+      "url": "https://valorantesports.com/en-SG/news/introducing-vct-pacific-partnered-teams-for-2027-and-beyond"
+    }
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_posts": [
+    "https://x.com/vctpacific/status/2113450337147494604"
+  ],
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HVRBydObkAAC2hK?format=jpg&name=medium",
+    "post": "https://x.com/vctpacific/status/2113450337147494604",
+    "account": "@vctpacific",
+    "alt": "Pacific, meet your 2027 Partnered Teams 👋 From returning na…"
+  }
+}

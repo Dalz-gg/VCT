@@ -1,0 +1,44 @@
+{
+  "id": "2026-11-28-gam-crazyguy",
+  "date": "2026-11-28",
+  "title": "GAM Esportsがcrazyguy選手と契約、チーム初の選手に",
+  "category": "移籍・ロスター",
+  "regions": [
+    "Pacific"
+  ],
+  "teams": [
+    "gam-esports",
+    "rrq"
+  ],
+  "summary": "ベトナムのGAM Esportsが、RRQで司令塔(IGL)を務めていたcrazyguy選手と2027年の契約を結びました。VCT公式アカウントが「新しいパートナーチームの最初の選手」として伝えています。",
+  "body": [
+    "crazyguy選手はベトナム出身のベテランで、試合中に作戦を指示するIGL(インゲームリーダー)です。2025年からインドネシアのRRQでプレーしていました。11月上旬から移籍が報じられていましたが、11月28日にVCT公式のXが発表しました。",
+    "GAM EsportsはLoL(リーグ・オブ・レジェンド)で知られるチームで、2027年からVCT Pacificのパートナーとして初参戦します。ほかのメンバーはまだ発表されていません。"
+  ],
+  "status": "confirmed",
+  "sources": [
+    {
+      "title": "VALORANT Champions Tour 公式X",
+      "url": "https://x.com/ValorantEsports/status/2126761706177355881"
+    },
+    {
+      "title": "There's no place like home: crazyguy joins GAM Esports for VCT 2027(VALO2ASIA)",
+      "url": "https://valo2asia.com/news/there-s-no-place-like-home-crazyguy-joins-gam-esports-for-vct-2027"
+    },
+    {
+      "title": "GAM Signs crazyguyfps as Its VALORANT IGL for 2027(Happy Gamer)",
+      "url": "https://happygamer.com/gam-valorant-signs-crazyguyfps-igl-2027-188235/"
+    }
+  ],
+  "x_posts": [
+    "https://x.com/ValorantEsports/status/2126761706177355881"
+  ],
+  "image": null,
+  "image_credit": null,
+  "x_image": {
+    "src": "https://pbs.twimg.com/media/HYPFkjNaQAARhU7?format=jpg&name=medium",
+    "post": "https://x.com/ValorantEsports/status/2126761706177355881",
+    "account": "@ValorantEsports",
+    "alt": "The first pickup for the new partner team. @GAMValorant sig…"
+  }
+}
