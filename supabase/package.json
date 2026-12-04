@@ -1,0 +1,14 @@
+{
+  "name": "vct-supabase",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "seed": "node seed/seed.mjs",
+    "seed:dry": "node seed/seed.mjs --dry-run",
+    "test:db": "bash tests/run.sh"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0"
+  }
+}
