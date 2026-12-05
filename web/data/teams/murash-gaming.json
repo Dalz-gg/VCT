@@ -164,9 +164,18 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/murash-gaming/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/murash-gaming/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "HoneyBunny は ZETA DIVISION からのレンタル移籍（2025年12月）で加入しています。2027年もレンタルのままなのか、完全移籍なのかは公式発表で確認できませんでした。",
     "VCJ 2026 Split 2 の成績を確認できませんでした（VLR.gg の大会成績欄には Split 1 のみ表示）。",

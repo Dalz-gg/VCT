@@ -164,9 +164,18 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/detonation-focusme/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/detonation-focusme/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "選手の役割(ロール)はチーム発表で一部(gyen・Suggest・Lakia)しか示されていません。Minty・popogachiの役割は未発表です。",
     "2026年11月2日に Meiy・Akame・Caedye・yatsuka の4選手と Vorz・NorthernLights・Melofovia の3コーチとの契約終了が発表されました。11月16日時点で残る選手は SSeeS のみで、新しい選手・コーチは発表されていません。",

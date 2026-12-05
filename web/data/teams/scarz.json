@@ -166,9 +166,18 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/scarz/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/scarz/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "thiefy・SacrificE・Yamada・Kellan の加入は、Liquipedia と VLR.gg がチームの YouTube 動画（THE ART OF WAR Ep.04）を出典に記載しているもので、公式のテキスト発表は確認できませんでした。動画の中身も確認できていません。",
     "Kellan が出場を見送るため、日本予選に出られる選手は gray・thiefy・SacrificE・Yamada と、11月20日に期限付きで加入したyamahamuの5人と考えられますが、予選の出場メンバーはチームから発表されていません。",
