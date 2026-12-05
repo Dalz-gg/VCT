@@ -27,7 +27,7 @@ export function StreamPlayer({ streams, autoload = true, title = '配信' }: { s
     );
   }
   const s = streams[Math.min(i, streams.length - 1)];
-  const src = host && on ? embedSrc(s, host, { autoplay: autoload }) : null;
+  const src = host && on ? embedSrc(s, host, { autoplay: true, muted: autoload }) : null;
   return (
     <div className="sp">
       {streams.length > 1 ? (
@@ -48,7 +48,7 @@ export function StreamPlayer({ streams, autoload = true, title = '配信' }: { s
             title={`${title}：${s.label}`}
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture; keyboard-map"
             allowFullScreen
-            loading="lazy"
+            loading={autoload ? undefined : "lazy"}
           />
         ) : (
           <div className="sp-poster">

@@ -85,13 +85,15 @@ export function matchStreams(matchStreams: unknown, tournamentStreams: unknown):
 }
 
 /** Twitch requires parent=<embedding host>; YouTube does not. */
-export function embedSrc(s: StreamInfo, host: string, opts: { autoplay?: boolean } = {}): string | null {
+export function embedSrc(s: StreamInfo, host: string, opts: { autoplay?: boolean; muted?: boolean } = {}): string | null {
+  // ブラウザはミュートでないと自動再生しない。タップで再生したときは音あり(muted:false)。
+  const muted = opts.muted ?? true;
   if (!s.embed) return null;
   if (s.platform === 'twitch') {
     const h = (host || 'localhost').replace(/:\d+$/, '');
-    return `${s.embed}&parent=${encodeURIComponent(h)}&autoplay=${opts.autoplay ? 'true' : 'false'}&muted=true`;
+    return `${s.embed}&parent=${encodeURIComponent(h)}&autoplay=${opts.autoplay ? 'true' : 'false'}&muted=${muted ? 'true' : 'false'}`;
   }
-  return `${s.embed}${s.embed.includes('?') ? '&' : '?'}autoplay=${opts.autoplay ? 1 : 0}&mute=1&playsinline=1`;
+  return `${s.embed}${s.embed.includes('?') ? '&' : '?'}autoplay=${opts.autoplay ? 1 : 0}&mute=${muted ? 1 : 0}&playsinline=1`;
 }
 
 /** textarea lines ("name | url" or just "url") ⇄ jsonb list, for the admin forms. */

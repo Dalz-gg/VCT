@@ -77,8 +77,9 @@ export default async function LivePage() {
       <Section id="now" tone="dark" cls="sec--tight live-now" head={<SecHead id="now" kicker="Now Live" en="On Air" jp="配信中の試合" />}>
         {live.length ? (
           <div className="lcs">
-            {live.map((m) => (
-              <LiveCard key={m.id} m={m} />
+            {live.map((m, i) => (
+              // 先頭の試合だけ自動再生(ミュート)。複数の配信が同時に流れないように。
+              <LiveCard key={m.id} m={m} autoload={i === 0} />
             ))}
           </div>
         ) : (
