@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import 'server-only';
 // Who is viewing (server only). Admin = profiles.role='admin' OR Discord ID in ADMIN_DISCORD_IDS; a listed user
 // whose profile is not admin yet is promoted with the service-role client so RLS (is_admin()) also lets them write.
@@ -26,7 +27,10 @@ export const DEV_VIEWER: Viewer = {
 
 type ProfileRow = { id: string; discord_id: string | null; display_name: string | null; avatar_url: string | null; role: string; fav_team_slug: string | null };
 
-export async function getViewer(): Promise<Viewer | null> {
+/** Per-request memoised: header, page and admin frame share one auth + profile lookup. */
+export const getViewer = cache(loadViewer);
+
+async function loadViewer(): Promise<Viewer | null> {
   if (devAdminBypass()) return DEV_VIEWER;
   const sb = await createServerSupabase();
   if (!sb) return null;
