@@ -1,4 +1,4 @@
--- 0001〜0004 をまとめたもの。SQL Editor に全部貼って Run(1回だけ)。
+-- 0001〜0006 をまとめたもの(新規プロジェクト用)。SQL Editor に全部貼って Run。
 
 -- ===== migrations/0001_init.sql =====
 -- =====================================================================
@@ -831,3 +831,99 @@ create policy "news-images admin update" on storage.objects
 create policy "news-images admin delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'news-images' and public.is_admin());
+
+-- ===== migrations/0005_moderation.sql =====
+-- =====================================================================
+-- 0005_moderation.sql — temporary comment blocks by hashed IP (admin page).
+-- Run after 0001-0004. Same content as supabase/setup-0005.sql (for the SQL Editor).
+--
+--   comment_blocks: "this ip_hash may not comment until expires_at".
+--   Written by the Next.js admin page with the service role; RLS: admins only
+--   (anon has no access at all). Expired rows are deleted by the nightly cron
+--   (/api/cron/cleanup), which also nulls comments.ip_hash older than 30 days.
+-- =====================================================================
+
+create table if not exists public.comment_blocks (
+  id          bigint generated always as identity primary key,
+  ip_hash     text not null check (char_length(ip_hash) between 16 and 128),
+  reason      text check (reason is null or char_length(reason) <= 200),
+  expires_at  timestamptz not null,
+  created_by  uuid references public.profiles (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  constraint comment_blocks_future check (expires_at > created_at)
+);
+comment on table public.comment_blocks is 'Temporary comment bans by salted IP hash (admin moderation). Never readable by anon.';
+create index if not exists comment_blocks_lookup_idx on public.comment_blocks (ip_hash, expires_at);
+
+alter table public.comment_blocks enable row level security;
+
+drop policy if exists comment_blocks_admin_read   on public.comment_blocks;
+drop policy if exists comment_blocks_admin_insert on public.comment_blocks;
+drop policy if exists comment_blocks_admin_update on public.comment_blocks;
+drop policy if exists comment_blocks_admin_delete on public.comment_blocks;
+create policy comment_blocks_admin_read on public.comment_blocks
+  for select to authenticated using (public.is_admin());
+create policy comment_blocks_admin_insert on public.comment_blocks
+  for insert to authenticated with check (public.is_admin());
+create policy comment_blocks_admin_update on public.comment_blocks
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy comment_blocks_admin_delete on public.comment_blocks
+  for delete to authenticated using (public.is_admin());
+
+revoke all on public.comment_blocks from anon;
+revoke truncate, references, trigger on public.comment_blocks from authenticated;
+grant all on public.comment_blocks to service_role;
+
+-- ===== migrations/0006_grants.sql =====
+-- 0006_grants.sql — explicit table privileges for the API roles.
+--
+-- Newer Supabase projects no longer grant anon / authenticated access to new tables
+-- automatically ("permission denied for table news" from the Data API). 0003 assumed
+-- the old default (ALL granted, then selectively revoked). This file grants exactly
+-- what the design needs; Row Level Security (0003) still decides which ROWS each
+-- role may touch. Safe to run more than once.
+
+grant usage on schema public to anon, authenticated, service_role;
+
+-- Public read data (RLS: anyone may read; admins write).
+grant select on public.teams, public.news, public.tournaments, public.matches,
+  public.match_maps, public.players, public.player_map_stats, public.x_posts
+  to anon, authenticated;
+grant insert, update, delete on public.teams, public.news, public.tournaments, public.matches,
+  public.match_maps, public.players, public.player_map_stats, public.x_posts
+  to authenticated;                                            -- RLS: admins only
+
+-- Profiles: no anon access; signed-in users read/update (RLS: own row, admins all).
+revoke all on public.profiles from anon;
+grant select, update on public.profiles to authenticated;
+
+-- Comments: column-level read without ip_hash (re-applied here), admins moderate.
+revoke all on public.comments from anon, authenticated;
+grant select (id, news_id, parent_id, profile_id, anon_name, body, status,
+  report_count, good_count, created_at, updated_at) on public.comments to anon, authenticated;
+grant update (status, body) on public.comments to authenticated;   -- RLS: admins only
+grant delete on public.comments to authenticated;                  -- RLS: admins only
+
+-- Likes / goods: inserted only by the server (service role); users read own, admins delete.
+revoke all on public.news_likes, public.comment_votes from anon, authenticated;
+grant select on public.news_likes, public.comment_votes to anon, authenticated;
+grant delete on public.news_likes, public.comment_votes to authenticated;
+
+-- Reports: admin-only via RLS; inserted by the server.
+revoke all on public.reports from anon, authenticated;
+grant select, update, delete on public.reports to authenticated;
+
+-- IP blocks (0005): admin-only via RLS.
+revoke all on public.comment_blocks from anon, authenticated;
+grant select, insert, update, delete on public.comment_blocks to authenticated;
+
+-- Views.
+grant select on public.public_profiles, public.comments_public to anon, authenticated, service_role;
+
+-- Service role (server code, seed, ingest) bypasses RLS and needs full access.
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+
+-- Future tables created by later migrations: service role only; each migration grants the rest.
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
