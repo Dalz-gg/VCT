@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   // html.js is added before paint (like the static site) so .rv etc. start hidden only when JS runs.
   // has-tabbar = mobile glass tab bar on. has-subnav is derived in CSS (styles/next.css).
   return (
-    <html lang="ja" className={`has-tabbar ${anton.variable} ${noto.variable}`} suppressHydrationWarning>
+    <html lang="ja" data-scroll-behavior="smooth" className={`has-tabbar ${anton.variable} ${noto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
