@@ -161,7 +161,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       {streamsHere.length ? (
         <Section id="watch" tone="dark" cls="sec--tight" head={<SecHead id="watch" kicker={m.status === 'finished' ? 'VOD' : 'Watch'} en={m.status === 'finished' ? 'Replay' : 'Stream'} jp={m.status === 'finished' ? 'アーカイブ' : '配信'} />}>
           <div className="mw">
-            <StreamPlayer streams={streamsHere} autoload={false} title={`${m.t1.name} 対 ${m.t2.name}`} />
+            <StreamPlayer streams={streamsHere} autoload={m.status === 'live'} title={`${m.t1.name} 対 ${m.t2.name}`} />
           </div>
         </Section>
       ) : null}
