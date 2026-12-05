@@ -170,9 +170,18 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/reject/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/reject/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "2026年11月22日、Pkmの加入で2027年の5人(Dep・BRIAN・Yoshiii・Jremy・Pkm)がそろったとチームが発表しました。コントローラーのPersiaは10月31日に退団、hiroronnは非アクティブ扱いです。",
     "コーチ陣の2027年の契約状況は未発表です。スタッフは2026年シーズン時点の情報です。",
