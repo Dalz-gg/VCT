@@ -1,4 +1,4 @@
--- 0001〜0004 をまとめたもの。SQL Editor に全部貼って Run(1回だけ)。
+-- 0001〜0007 をまとめたもの(新規プロジェクト用)。SQL Editor に全部貼って Run。
 
 -- ===== migrations/0001_init.sql =====
 -- =====================================================================
@@ -831,3 +831,279 @@ create policy "news-images admin update" on storage.objects
 create policy "news-images admin delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'news-images' and public.is_admin());
+
+-- ===== migrations/0005_moderation.sql =====
+-- =====================================================================
+-- 0005_moderation.sql — temporary comment blocks by hashed IP (admin page).
+-- Run after 0001-0004. Same content as supabase/setup-0005.sql (for the SQL Editor).
+--
+--   comment_blocks: "this ip_hash may not comment until expires_at".
+--   Written by the Next.js admin page with the service role; RLS: admins only
+--   (anon has no access at all). Expired rows are deleted by the nightly cron
+--   (/api/cron/cleanup), which also nulls comments.ip_hash older than 30 days.
+-- =====================================================================
+
+create table if not exists public.comment_blocks (
+  id          bigint generated always as identity primary key,
+  ip_hash     text not null check (char_length(ip_hash) between 16 and 128),
+  reason      text check (reason is null or char_length(reason) <= 200),
+  expires_at  timestamptz not null,
+  created_by  uuid references public.profiles (id) on delete set null,
+  created_at  timestamptz not null default now(),
+  constraint comment_blocks_future check (expires_at > created_at)
+);
+comment on table public.comment_blocks is 'Temporary comment bans by salted IP hash (admin moderation). Never readable by anon.';
+create index if not exists comment_blocks_lookup_idx on public.comment_blocks (ip_hash, expires_at);
+
+alter table public.comment_blocks enable row level security;
+
+drop policy if exists comment_blocks_admin_read   on public.comment_blocks;
+drop policy if exists comment_blocks_admin_insert on public.comment_blocks;
+drop policy if exists comment_blocks_admin_update on public.comment_blocks;
+drop policy if exists comment_blocks_admin_delete on public.comment_blocks;
+create policy comment_blocks_admin_read on public.comment_blocks
+  for select to authenticated using (public.is_admin());
+create policy comment_blocks_admin_insert on public.comment_blocks
+  for insert to authenticated with check (public.is_admin());
+create policy comment_blocks_admin_update on public.comment_blocks
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy comment_blocks_admin_delete on public.comment_blocks
+  for delete to authenticated using (public.is_admin());
+
+revoke all on public.comment_blocks from anon;
+revoke truncate, references, trigger on public.comment_blocks from authenticated;
+grant all on public.comment_blocks to service_role;
+
+-- ===== migrations/0006_grants.sql =====
+-- 0006_grants.sql — explicit table privileges for the API roles.
+--
+-- Newer Supabase projects no longer grant anon / authenticated access to new tables
+-- automatically ("permission denied for table news" from the Data API). 0003 assumed
+-- the old default (ALL granted, then selectively revoked). This file grants exactly
+-- what the design needs; Row Level Security (0003) still decides which ROWS each
+-- role may touch. Safe to run more than once.
+
+grant usage on schema public to anon, authenticated, service_role;
+
+-- Public read data (RLS: anyone may read; admins write).
+grant select on public.teams, public.news, public.tournaments, public.matches,
+  public.match_maps, public.players, public.player_map_stats, public.x_posts
+  to anon, authenticated;
+grant insert, update, delete on public.teams, public.news, public.tournaments, public.matches,
+  public.match_maps, public.players, public.player_map_stats, public.x_posts
+  to authenticated;                                            -- RLS: admins only
+
+-- Profiles: no anon access; signed-in users read/update (RLS: own row, admins all).
+revoke all on public.profiles from anon;
+grant select, update on public.profiles to authenticated;
+
+-- Comments: column-level read without ip_hash (re-applied here), admins moderate.
+revoke all on public.comments from anon, authenticated;
+grant select (id, news_id, parent_id, profile_id, anon_name, body, status,
+  report_count, good_count, created_at, updated_at) on public.comments to anon, authenticated;
+grant update (status, body) on public.comments to authenticated;   -- RLS: admins only
+grant delete on public.comments to authenticated;                  -- RLS: admins only
+
+-- Likes / goods: inserted only by the server (service role); users read own, admins delete.
+revoke all on public.news_likes, public.comment_votes from anon, authenticated;
+grant select on public.news_likes, public.comment_votes to anon, authenticated;
+grant delete on public.news_likes, public.comment_votes to authenticated;
+
+-- Reports: admin-only via RLS; inserted by the server.
+revoke all on public.reports from anon, authenticated;
+grant select, update, delete on public.reports to authenticated;
+
+-- IP blocks (0005): admin-only via RLS.
+revoke all on public.comment_blocks from anon, authenticated;
+grant select, insert, update, delete on public.comment_blocks to authenticated;
+
+-- Views.
+grant select on public.public_profiles, public.comments_public to anon, authenticated, service_role;
+
+-- Service role (server code, seed, ingest) bypasses RLS and needs full access.
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+
+-- Future tables created by later migrations: service role only; each migration grants the rest.
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
+
+-- ===== migrations/0007_live.sql =====
+-- =====================================================================
+-- 0007_live.sql — Phase P3 LIVE: brackets, routing, streams, player profile.
+--
+-- * tournaments: Japanese name, stage list, default streams, display order, featured flag, location
+-- * matches: stage, match number, bracket position (round / slot), winner / loser routing to the next
+--   match slots, VOD URLs, "time TBD" flag, short note
+-- * players: photo path, role;  new table player_teams (team history)
+-- * explicit GRANTs (new Supabase projects do not auto-grant, see 0006) + RLS (admins write)
+-- * Realtime: matches and match_maps join the supabase_realtime publication (skipped if missing)
+--
+-- Safe to run more than once (setup-0007.sql is the same file for the SQL Editor).
+-- Requires 0001–0006.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- tournaments
+-- ---------------------------------------------------------------------
+alter table public.tournaments
+  add column if not exists name_ja        text,
+  add column if not exists short_name     text,
+  add column if not exists location       text,
+  add column if not exists summary        text,
+  add column if not exists stages         jsonb   not null default '[]'::jsonb,  -- [{key, label, format}]
+  add column if not exists stream_urls    jsonb   not null default '[]'::jsonb,  -- default streams for its matches
+  add column if not exists display_order  integer not null default 0,
+  add column if not exists is_featured    boolean not null default false;
+
+comment on column public.tournaments.stages is
+  'Stage list in display order: [{"key":"playoffs","label":"Playoffs","format":"double_elim"|"single_elim"|"group"|"swiss"|"list"}]. matches.stage refers to key.';
+comment on column public.tournaments.stream_urls is
+  'Default streams [{"name","platform","url"}] used for matches whose own stream_urls is empty.';
+
+do $$
+begin
+  alter table public.tournaments add constraint tournaments_stages_array check (jsonb_typeof(stages) = 'array');
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.tournaments add constraint tournaments_streams_array check (jsonb_typeof(stream_urls) = 'array');
+exception when duplicate_object then null;
+end $$;
+
+create index if not exists tournaments_featured_idx on public.tournaments (is_featured, display_order);
+
+-- ---------------------------------------------------------------------
+-- matches
+-- ---------------------------------------------------------------------
+alter table public.matches
+  add column if not exists stage                 text,      -- tournaments.stages[].key
+  add column if not exists match_number          smallint,  -- "Match 11" as printed by the organiser
+  add column if not exists bracket_round         smallint,  -- column inside its side (1 = first round)
+  add column if not exists bracket_slot          smallint,  -- position inside the round (1 = top)
+  add column if not exists next_match_id         bigint references public.matches (id) on delete set null,
+  add column if not exists next_match_slot       smallint,  -- 1 = team1, 2 = team2 of next_match_id
+  add column if not exists loser_next_match_id   bigint references public.matches (id) on delete set null,
+  add column if not exists loser_next_match_slot smallint,
+  add column if not exists vod_urls              jsonb   not null default '[]'::jsonb,
+  add column if not exists time_tbd              boolean not null default false,  -- only the date is known
+  add column if not exists note                  text;
+
+comment on column public.matches.next_match_id is 'Winner goes to this match (slot next_match_slot: 1 = team1, 2 = team2).';
+comment on column public.matches.loser_next_match_id is 'Loser goes to this match (double elimination).';
+comment on column public.matches.time_tbd is 'true = start_time holds the date only (show 「時間未定」).';
+
+do $$
+begin
+  alter table public.matches add constraint matches_next_slot check (
+    -- a deleted next match leaves a harmless slot behind (on delete set null only clears the id)
+    (next_match_id is null or next_match_slot is not null) and (next_match_slot is null or next_match_slot in (1, 2)));
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.matches add constraint matches_loser_next_slot check (
+    (loser_next_match_id is null or loser_next_match_slot is not null) and (loser_next_match_slot is null or loser_next_match_slot in (1, 2)));
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.matches add constraint matches_next_not_self check (
+    coalesce(next_match_id <> id, true) and coalesce(loser_next_match_id <> id, true));
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.matches add constraint matches_bracket_pos check (
+    (bracket_round is null or bracket_round between 1 and 20) and (bracket_slot is null or bracket_slot between 1 and 64)
+    and (match_number is null or match_number > 0));
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.matches add constraint matches_vods_array check (jsonb_typeof(vod_urls) = 'array');
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.matches add constraint matches_streams_array check (jsonb_typeof(stream_urls) = 'array');
+exception when duplicate_object then null;
+end $$;
+
+create index if not exists matches_next_idx       on public.matches (next_match_id);
+create index if not exists matches_loser_next_idx on public.matches (loser_next_match_id);
+
+-- ---------------------------------------------------------------------
+-- players (+ team history)
+-- ---------------------------------------------------------------------
+alter table public.players
+  add column if not exists photo_path text,   -- assets/… (public/) or a Storage object path
+  add column if not exists role       text;   -- Duelist / Initiator / Controller / Sentinel / Flex / IGL …
+
+create table if not exists public.player_teams (
+  id          bigint generated always as identity primary key,
+  player_id   bigint not null references public.players (id) on delete cascade,
+  team_slug   text,      -- no FK: teams we do not list are free text in team_name
+  team_name   text,
+  joined_on   date,
+  left_on     date,
+  role        text,
+  note        text,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint player_teams_team check (team_slug is not null or team_name is not null),
+  constraint player_teams_dates check (left_on is null or joined_on is null or left_on >= joined_on)
+);
+comment on table public.player_teams is 'Team history of a player (manual entry). Current team = players.team_slug.';
+create index if not exists player_teams_player_idx on public.player_teams (player_id, joined_on);
+
+drop trigger if exists player_teams_set_updated_at on public.player_teams;
+create trigger player_teams_set_updated_at before update on public.player_teams
+  for each row execute function public.set_updated_at();
+
+-- ---------------------------------------------------------------------
+-- RLS: anyone reads, admins write (same as the other match tables in 0003)
+-- ---------------------------------------------------------------------
+alter table public.player_teams enable row level security;
+
+drop policy if exists player_teams_public_read  on public.player_teams;
+drop policy if exists player_teams_admin_insert on public.player_teams;
+drop policy if exists player_teams_admin_update on public.player_teams;
+drop policy if exists player_teams_admin_delete on public.player_teams;
+create policy player_teams_public_read  on public.player_teams for select to anon, authenticated using (true);
+create policy player_teams_admin_insert on public.player_teams for insert to authenticated with check (public.is_admin());
+create policy player_teams_admin_update on public.player_teams for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy player_teams_admin_delete on public.player_teams for delete to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Grants (explicit: new projects grant nothing by default — see 0006)
+-- ---------------------------------------------------------------------
+grant select on public.tournaments, public.matches, public.match_maps, public.players,
+  public.player_map_stats, public.player_teams to anon, authenticated;
+grant insert, update, delete on public.tournaments, public.matches, public.match_maps, public.players,
+  public.player_map_stats, public.player_teams to authenticated;            -- RLS: admins only
+grant all on public.player_teams to service_role;
+grant usage, select on sequence public.player_teams_id_seq to authenticated, service_role;
+
+-- ---------------------------------------------------------------------
+-- Realtime: the LIVE page listens to changes on matches / match_maps (public data only).
+-- Skipped when the publication does not exist (local PostgreSQL) or already publishes all tables.
+-- ---------------------------------------------------------------------
+do $$
+declare t text;
+begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    raise notice 'publication supabase_realtime not found: Realtime not enabled (polling still works)';
+    return;
+  end if;
+  if (select puballtables from pg_publication where pubname = 'supabase_realtime') then
+    return;
+  end if;
+  foreach t in array array['matches', 'match_maps'] loop
+    if not exists (select 1 from pg_publication_tables
+                   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;

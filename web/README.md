@@ -13,7 +13,8 @@ npm run dev      # http://localhost:3000 (runs scripts/sync-static.mjs first)
 npm run build    # production build (runs scripts/sync-static.mjs first) — needs no env vars
 npm run start    # serve the build
 npm run typecheck
-npm test         # unit tests (node:test): validation, NG words, rate limits, anon key / ip hash, admin detection, editor
+npm test         # unit tests (node:test): validation, NG words, rate limits, anon key / ip hash, admin detection, editor,
+                 # LIVE: bracket layout / advancement, stats paste + aggregation, streams, JST time, forms, ingest bundle
 ```
 
 `scripts/sync-static.mjs` copies the sources of truth into `web/` before `dev` / `build`:
@@ -92,7 +93,8 @@ mounted would duplicate in-page anchor ids. Revisit when Supabase data becomes d
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | server | Cloudflare Turnstile for anonymous comments (used automatically when both are set) | stricter limits + honeypot + min. 3 s on the form |
 | `NG_WORDS` | server, optional | extra NG words, comma-separated | default list only |
 | `NEXT_PUBLIC_OPERATOR_DISCORD` | optional | operator's Discord shown on /privacy, /terms | generic 「運営者の Discord」 |
-| `DEV_ADMIN_BYPASS=1`, `DEV_ENGAGEMENT_FIXTURE=1` | `next dev` only | fake admin / sample comments for local work & screenshots; ignored when `NODE_ENV=production` | — |
+| `DEV_ADMIN_BYPASS=1`, `DEV_ENGAGEMENT_FIXTURE=1`, `DEV_LIVE_FIXTURE=1` | `next dev` only | fake admin / sample comments / sample LIVE data (lib/live/fixture.ts) for local work & screenshots; ignored when `NODE_ENV=production` | — |
+| `INGEST_ENABLED=1` | server | turns on `POST /api/ingest/upsert` (also needs `CRON_SECRET`) | the route answers 404 |
 
 ## Supabase (P0 step 2 + P1)
 
@@ -168,3 +170,67 @@ page shows a reminder.
 - `components/slots/AccountSlot.tsx` — header bar (between the header links and MENU): 「ログイン準備中」 /
   「Discordでログイン」 / avatar menu (プロフィール, 管理ページ for admins, ログアウト).
 - `components/slots/NewsEngagement.tsx` — under each article body: いいね + コメント (「準備中」 without env).
+
+## LIVE (P3)
+
+Manual entry first: VLR.gg data must not be published without written permission and Liquipedia needs an approved
+LPDB key, so everything is entered in `/admin/live` today. Nothing is scheduled; `/api/ingest/upsert` is ready (off).
+
+```
+lib/live/types.ts        row types + column lists (migrations 0001 + 0007)
+lib/live/data.ts         public reads (publishable key): getLiveOverview, getTournamentPage, getMatchPage, getPlayerPage,
+                         getTeamMatches, getLiveCount. No env → { configured: false } → pages show 「準備中」
+lib/live/bracket.ts      pure: series winner, advancePlan / retractPlan (winner + loser → next match slots),
+                         roundsOf / defaultRoundIndex (mobile), layoutBracket (desktop boxes + SVG elbow lines), standings
+lib/live/stats.ts        pure: parseStatsTable (TSV / CSV paste, header aliases EN/JP, validation), aggregate (player page)
+lib/live/streams.ts      pure: Twitch / YouTube URL → embed URL (Twitch parent = current host, added in the browser)
+lib/live/ingest.ts       pure: validates an ingest bundle (ingest/src/normalize.ts shape), drops admin-only columns
+lib/live/view.ts         server → client view models (team names, colours, logos, links)
+lib/live/fixture.ts      DEV_LIVE_FIXTURE=1 sample data (dev only)
+lib/admin/live-form.ts   tournament / match form ⇄ row (pure); lib/admin/live-data.ts admin reads (service role)
+components/live/*        MatchBox / MatchRow / LiveCard / StreamPlayer / Bracket (+ RoundSwitcher) / MatchStats / LiveRefresher / LiveDot
+components/admin/live/*  TournamentEditor, MatchEditor, Scorer (phone scoring), StatsPaste
+app/live, app/live/[tournament], app/matches/[id], app/players/[id]    public pages
+app/admin/live/**        admin (actions.ts = Server Actions)
+app/api/live/status      { live: n } for the red dot (CDN cache 20 s)
+app/api/ingest/upsert    POST, Bearer CRON_SECRET, INGEST_ENABLED=1 only
+app/styles/live.css      LIVE + admin LIVE styles (site.css tokens)
+```
+
+| route | rendering | refresh |
+| --- | --- | --- |
+| `/live` | ISR `revalidate = 30` | Realtime (matches / match_maps) → `router.refresh()` 1.5 s later; polling every 30 s while visible |
+| `/live/[tournament]` | ISR 60 s, `dynamicParams` (featured / live ones prebuilt) | same while the tournament is live (polling 30 s if a match is live, else 120 s) |
+| `/matches/[id]` | ISR 30 s, rendered on first request | same, filtered to the match, while live or < 3 h before start |
+| `/players/[id]` | ISR 300 s | — |
+| `/teams/[slug]` | ISR 300 s (new 「試合」 tab) | — |
+
+Every admin save calls `revalidatePath` for `/live`, the tournament, the match (and next matches), the teams
+(results / edits) and the players (stats), so pages are fresh on the next request; Realtime only tells open pages to
+re-fetch. Streams are click-to-play (no third-party iframe, ads or autoplay until the visitor taps 「ここで再生する」).
+Twitch embeds get `parent=<location.hostname>`; YouTube `@handle` URLs cannot be embedded (link button instead) — use a
+`watch?v=` / `live/<id>` URL or `youtube.com/channel/UC…` to embed.
+
+Nav: LIVE is in the header links, the menu (site map) and the mobile tab bar — ホーム / 大会 / LIVE / チーム / ニュース.
+日本 left the tab bar (still in the header ≥ 960px and in the menu); its pages light up 大会. A red dot shows on LIVE
+while a match is live (`LiveDot` → `/api/live/status`).
+
+**Admin `/admin/live`** (admins only): いまの試合 (live / 結果待ち / next) with スコア入力, tournaments (create / edit /
+delete, stages, default streams, featured, display order), matches (teams from our list or free text, JST start,
+「時間未定」, BO, status, streams / VODs, bracket position, winner / loser routing), stats paste per map.
+
+Scoring (`/admin/live/matches/<id>/score`, made for a phone): map tabs → map name + pick → big **+1** / −1 per team
+(saved on every tap; the first point turns the map and the match LIVE) → 「MAP n を終了する」 (series score is
+recomputed from finished maps) → 「試合終了 → 勝者を次の試合へ」: status finished, winner into `next_match_id` /
+`next_match_slot`, loser into `loser_next_match_id` / `loser_next_match_slot` (only into matches not finished yet).
+「試合を再開する」 undoes it (takes the teams back out of next matches that have not started). Results without map
+details: 「マップなしでシリーズのスコアだけ入れる」.
+
+Stats: on the match editor, pick a map, paste a table (TSV from a spreadsheet or CSV; header optional — default order
+IGN, エージェント, Rating, ACS, K, D, A, KAST, ADR, HS%, FK, FD; an optional Team column), check the preview (errors per
+row, team per row, 登録済み / 新規), save. Unknown IGNs are created as players of that team.
+
+Ingest: `cd ingest && CRON_SECRET=… npx tsx src/cli.ts event <id> --push https://<site>` once a source permits it and
+`INGEST_ENABLED=1` is set on Vercel. Rows are upserted on (source, source_id) — separate from manual rows.
+
+Screenshots / local work: `DEV_LIVE_FIXTURE=1 DEV_ADMIN_BYPASS=1 npm run dev`.

@@ -20,9 +20,12 @@ $$;
 
 grant usage on schema public to anon, authenticated, service_role;
 -- Supabase grants ALL on new public tables/functions/sequences to the API roles.
-alter default privileges in schema public grant all on tables    to anon, authenticated, service_role;
+-- (newer Supabase projects do NOT auto-grant anon/authenticated; 0006 grants explicitly)
+alter default privileges in schema public grant all on tables    to service_role;
+-- (newer Supabase projects do NOT auto-grant anon/authenticated; 0006 grants explicitly)
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- (newer Supabase projects do NOT auto-grant anon/authenticated; 0006 grants explicitly)
+alter default privileges in schema public grant all on sequences to service_role;
 
 -- ---------------- auth ----------------
 create schema if not exists auth;

@@ -5,6 +5,8 @@
  *   npx tsx src/cli.ts match <vlr-match-url-or-id> [--out out.json] [--offline] [--supabase]
  *   npx tsx src/cli.ts bracket <liquipedia-pagename, e.g. VCT/2027/Pacific/Kickoff/Japan>  (needs LIQUIPEDIA_API_KEY)
  *
+ *   add --push https://<site> to POST the bundle to the site's /api/ingest/upsert (CRON_SECRET; INGEST_ENABLED=1 on the site)
+ *
  * Behind an HTTPS proxy, run with NODE_USE_ENV_PROXY=1.
  */
 import { writeFile } from "node:fs/promises";
@@ -25,6 +27,7 @@ const { positionals, values } = parseArgs({
     limit: { type: "string", default: "6" },
     offline: { type: "boolean", default: false },
     supabase: { type: "boolean", default: false },
+    push: { type: "string" },
   },
 });
 
@@ -41,7 +44,24 @@ async function emit(bundle: NormalizedBundle | unknown) {
   }
 }
 
+/** --push https://<site>: POST the bundle to the site's /api/ingest/upsert (needs INGEST_ENABLED=1 there + CRON_SECRET). */
+async function maybePush(bundle: NormalizedBundle) {
+  if (!values.push) return;
+  const secret = process.env.CRON_SECRET;
+  if (!secret) {
+    log("--push given but CRON_SECRET missing: skipped");
+    return;
+  }
+  const res = await fetch(`${values.push.replace(/\/+$/, "")}/api/ingest/upsert`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${secret}` },
+    body: JSON.stringify(bundle),
+  });
+  log(`push ${res.status}: ${await res.text()}`);
+}
+
 async function maybeUpsert(bundle: NormalizedBundle) {
+  await maybePush(bundle);
   if (!values.supabase) return;
   if (!supabaseEnv()) {
     log("--supabase given but SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing: skipped upsert");

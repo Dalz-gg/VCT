@@ -1,0 +1,135 @@
+// Dev-only SAMPLE data for the LIVE pages (screenshots / UI work without Supabase).
+// Enabled only when NODE_ENV !== 'production' AND DEV_LIVE_FIXTURE=1 — never in a build / on Vercel.
+// The bracket follows supabase/seed/seed-live.sql; everything after 12/3 (results, the live match, all player
+// stats) is made up for the UI and must never be published.
+import type { Match, MatchMap, Player, PlayerTeam, StatRow, Tournament } from './types.ts';
+
+export const liveFixtureOn = () => process.env.NODE_ENV !== 'production' && process.env.DEV_LIVE_FIXTURE === '1';
+
+export interface LiveStore {
+  tournaments: Tournament[];
+  matches: Match[];
+  maps: MatchMap[];
+  players: Player[];
+  stats: StatRow[];
+  playerTeams: PlayerTeam[];
+}
+
+const STREAMS = [
+  { name: 'VALORANT JAPAN (Twitch)', platform: 'twitch', url: 'https://www.twitch.tv/valorant_jpn' },
+  { name: 'VALORANT JAPAN (YouTube)', platform: 'youtube', url: 'https://www.youtube.com/@VALORANTjp' },
+];
+
+const T = (p: Partial<Tournament> & Pick<Tournament, 'id' | 'slug' | 'name'>): Tournament => ({
+  name_ja: null, short_name: null, region: 'Japan', tier: null, start_date: null, end_date: null, status: 'upcoming', location: null,
+  summary: null, stages: [], stream_urls: [], display_order: 0, is_featured: false, source: 'manual', source_id: p.slug, ...p,
+});
+
+type Row = [id: number, label: string, side: Match['bracket_side'], round: number, slot: number, bo: number,
+  t1: string | null, n1: string | null, t2: string | null, n2: string | null, s1: number | null, s2: number | null,
+  status: Match['status'], start: string, tbd: boolean, next: number | null, nslot: number | null, lnext: number | null, lslot: number | null, num?: number];
+
+const ROWS: Row[] = [
+  [101, 'アッパー1回戦', 'upper', 1, 1, 3, 'amenochihare', '雨のち晴れ', 'reject', 'REJECT', 0, 2, 'finished', '2026-12-02T00:00:00+09:00', true, 107, 1, 105, 1],
+  [102, 'アッパー1回戦', 'upper', 1, 2, 3, 'detonation-focusme', 'DetonatioN FocusMe', 'murash-gaming', 'MURASH GAMING', 1, 2, 'finished', '2026-12-02T00:00:00+09:00', true, 107, 2, 105, 2],
+  [103, 'アッパー1回戦', 'upper', 1, 3, 3, 'qt-dig', 'QT DIG∞', 'lft', 'LFT', 2, 1, 'finished', '2026-12-03T00:00:00+09:00', true, 108, 1, 106, 1],
+  [104, 'アッパー1回戦', 'upper', 1, 4, 3, 'fennel', 'FENNEL', 'scarz', 'SCARZ', 1, 2, 'finished', '2026-12-03T00:00:00+09:00', true, 108, 2, 106, 2],
+  [105, 'ローワー1回戦', 'lower', 1, 1, 3, 'amenochihare', '雨のち晴れ', 'detonation-focusme', 'DetonatioN FocusMe', 1, 2, 'finished', '2026-12-04T16:00:00+09:00', false, 109, 2, null, null],
+  [106, 'ローワー1回戦', 'lower', 1, 2, 3, 'lft', 'LFT', 'fennel', 'FENNEL', 2, 0, 'finished', '2026-12-04T19:00:00+09:00', false, 110, 2, null, null],
+  [107, 'アッパー準決勝', 'upper', 2, 1, 3, 'reject', 'REJECT', 'murash-gaming', 'MURASH GAMING', 2, 1, 'finished', '2026-12-05T16:00:00+09:00', false, 112, 1, 110, 1],
+  [108, 'アッパー準決勝', 'upper', 2, 2, 3, 'qt-dig', 'QT DIG∞', 'scarz', 'SCARZ', 1, 0, 'live', '2026-12-05T19:00:00+09:00', false, 112, 2, 109, 1],
+  [109, 'ローワー2回戦', 'lower', 2, 1, 3, null, null, 'detonation-focusme', 'DetonatioN FocusMe', null, null, 'upcoming', '2026-12-06T13:00:00+09:00', false, 111, 1, null, null],
+  [110, 'ローワー2回戦', 'lower', 2, 2, 3, 'murash-gaming', 'MURASH GAMING', 'lft', 'LFT', null, null, 'upcoming', '2026-12-06T16:00:00+09:00', false, 111, 2, null, null],
+  [111, 'ローワー3回戦', 'lower', 3, 1, 3, null, null, null, null, null, null, 'upcoming', '2026-12-06T19:00:00+09:00', false, 113, 1, null, null, 11],
+  [112, 'アッパー決勝', 'upper', 3, 1, 3, 'reject', 'REJECT', null, null, null, null, 'upcoming', '2026-12-11T13:00:00+09:00', false, 114, 1, 113, 2],
+  [113, 'ローワー決勝', 'lower', 4, 1, 3, null, null, null, null, null, null, 'upcoming', '2026-12-11T17:00:00+09:00', false, 114, 2, null, null],
+  [114, 'グランドファイナル', 'final', 1, 1, 5, null, null, null, null, null, null, 'upcoming', '2026-12-12T14:00:00+09:00', false, null, null, null, null],
+];
+
+const MAPS: [match: number, order: number, name: string | null, s1: number | null, s2: number | null, status: MatchMap['status'], pick?: string][] = [
+  [101, 1, 'Sunset', 7, 13, 'finished'], [101, 2, 'Lotus', 11, 13, 'finished'],
+  [102, 1, 'Sunset', 13, 15, 'finished'], [102, 2, 'Abyss', 13, 11, 'finished'], [102, 3, 'Lotus', 5, 13, 'finished'],
+  [103, 1, 'Haven', 10, 13, 'finished'], [103, 2, 'Lotus', 13, 11, 'finished'], [103, 3, 'Corrode', 13, 2, 'finished'],
+  [104, 1, 'Summit', 13, 10, 'finished'], [104, 2, 'Abyss', 9, 13, 'finished'], [104, 3, 'Sunset', 9, 13, 'finished'],
+  // sample results (not real)
+  [105, 1, 'Bind', 13, 9, 'finished'], [105, 2, 'Haven', 8, 13, 'finished'], [105, 3, 'Ascent', 10, 13, 'finished'],
+  [106, 1, 'Lotus', 13, 6, 'finished'], [106, 2, 'Sunset', 13, 11, 'finished'],
+  [107, 1, 'Ascent', 13, 9, 'finished', 'reject'], [107, 2, 'Corrode', 10, 13, 'finished', 'murash-gaming'], [107, 3, 'Haven', 13, 11, 'finished', 'decider'],
+  [108, 1, 'Lotus', 13, 8, 'finished', 'qt-dig'], [108, 2, 'Abyss', 7, 9, 'live', 'scarz'], [108, 3, null, null, null, 'upcoming'],
+];
+
+const ROSTERS: Record<string, [string, string][]> = {
+  reject: [['Dep', 'Jett'], ['Yoshiii', 'Sova'], ['Jremy', 'Omen'], ['BRIAN', 'Killjoy'], ['Pkm', 'Fade']],
+  amenochihare: [['Sayu', 'Raze'], ['kellsea', 'Skye'], ['yurimu', 'Viper'], ['ayuta', 'Cypher'], ['yuki', 'Astra']],
+  'murash-gaming': [['HoneyBunny', 'Jett'], ['MrTenzouEz', 'Gekko'], ['Caedye', 'Omen'], ['Seoldam', 'Vyse'], ['Xdll', 'Tejo']],
+};
+
+function build(): LiveStore {
+  const tournaments = [
+    T({
+      id: 1, slug: 'kickoff-2027-japan-qualifier', name: '2027 VCT Pacific Kickoff Japan Qualifier', name_ja: 'Pacific Kickoff 日本予選', short_name: '日本予選',
+      tier: 'qualifier', start_date: '2026-11-22', end_date: '2026-12-12', status: 'live', location: 'Playoffs：オンライン / Finals：シアターGロッソ(東京)',
+      summary: '優勝した1チームだけが、1月のPacific Kickoff(バンコク)に出場できます。',
+      stages: [{ key: 'playoffs', label: 'Playoffs・Finals', format: 'double_elim' }], stream_urls: STREAMS, display_order: 10, is_featured: true,
+    }),
+    T({
+      id: 2, slug: 'vct-2027-pacific-kickoff', name: 'VCT 2027: Pacific Kickoff', name_ja: 'Pacific Kickoff', short_name: 'Kickoff', region: 'Pacific', tier: 'vct',
+      start_date: '2027-01-11', end_date: '2027-01-31', location: 'バンコク(タイ)', summary: 'パートナー8チームと予選通過4チーム、計12チームが Masters Seoul の3枠を争います。',
+      stages: [], display_order: 20, is_featured: true,
+    }),
+  ];
+  const matches: Match[] = ROWS.map(([id, label, side, round, slot, bo, t1, n1, t2, n2, s1, s2, status, start, tbd, next, nslot, lnext, lslot, num]) => ({
+    id, tournament_id: 1, stage: 'playoffs', round_label: label, bracket_side: side, bracket_round: round, bracket_slot: slot, match_number: num ?? null,
+    best_of: bo, team1_slug: t1, team2_slug: t2, team1_name: n1, team2_name: n2, score1: s1, score2: s2, status, start_time: new Date(start).toISOString(),
+    time_tbd: tbd, stream_urls: [], vod_urls: status === 'finished' && id < 105 ? [{ name: 'VALORANT JAPAN (YouTube)', platform: 'youtube', url: 'https://www.youtube.com/@VALORANTjp/videos' }] : [],
+    next_match_id: next, next_match_slot: nslot, loser_next_match_id: lnext, loser_next_match_slot: lslot,
+    note: id >= 112 ? 'Finals・シアターGロッソ' : null, source: 'manual', source_id: `fixture-${id}`, updated_at: null,
+  }));
+  const maps: MatchMap[] = MAPS.map(([match_id, map_order, map_name, score1, score2, status, pick], i) => ({
+    id: 1000 + i, match_id, map_order, map_name, score1, score2, status, picked_by: pick ?? null,
+  }));
+  const players: Player[] = [];
+  const pid = new Map<string, number>();
+  for (const [team, list] of Object.entries(ROSTERS)) {
+    for (const [ign] of list) {
+      const id = players.length + 1;
+      pid.set(ign, id);
+      players.push({ id, ign, name: null, country: team === 'murash-gaming' ? null : 'JP', team_slug: team, role: null, photo_path: null, source_id: null });
+    }
+  }
+  players.find((p) => p.ign === 'Dep')!.role = 'Duelist';
+  // deterministic made-up stats for three maps
+  let seed = 7;
+  const rnd = (a: number, b: number) => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return a + (seed / 233280) * (b - a);
+  };
+  const stats: StatRow[] = [];
+  const statMaps: [mapId: number, t1: string, t2: string, r1: number, r2: number][] = [
+    [1000, 'amenochihare', 'reject', 7, 13], [1001, 'amenochihare', 'reject', 11, 13], [1016, 'reject', 'murash-gaming', 13, 9],
+  ];
+  for (const [mapId, t1, t2, r1, r2] of statMaps) {
+    for (const [team, won] of [[t1, r1 > r2], [t2, r2 > r1]] as [string, boolean][]) {
+      for (const [ign, agent] of ROSTERS[team]) {
+        const rounds = r1 + r2;
+        const k = Math.round(rnd(0.45, 1.05) * rounds * (won ? 1.05 : 0.85));
+        const d = Math.round(rnd(0.5, 0.85) * rounds * (won ? 0.85 : 1.05));
+        const fk = Math.round(rnd(0, 6));
+        stats.push({
+          id: stats.length + 1, match_map_id: mapId, player_id: pid.get(ign)!, team_slug: team, agent,
+          rating: Math.round(rnd(0.7, 1.45) * (won ? 1.08 : 0.92) * 100) / 100, acs: Math.round((k / rounds) * 150 + rnd(40, 110)),
+          kills: k, deaths: d, assists: Math.round(rnd(1, 10)), kd_diff: k - d, kast: Math.round(rnd(58, 86)), adr: Math.round(rnd(95, 185) * 10) / 10,
+          hs_pct: Math.round(rnd(18, 36)), first_kills: fk, first_deaths: Math.round(rnd(0, 5)),
+        });
+      }
+    }
+  }
+  const playerTeams: PlayerTeam[] = [
+    { id: 1, player_id: pid.get('Dep')!, team_slug: 'reject', team_name: null, joined_on: '2026-11-01', left_on: null, role: 'Duelist', note: 'サンプル' },
+    { id: 2, player_id: pid.get('Dep')!, team_slug: 'zeta-division', team_name: null, joined_on: '2021-01-01', left_on: '2024-11-30', role: 'Duelist', note: 'サンプル' },
+  ];
+  return { tournaments, matches, maps, players, stats, playerTeams };
+}
+
+let store: LiveStore | null = null;
+export const liveFixture = (): LiveStore => (store ??= build());

@@ -7,11 +7,20 @@ import type { Viewer } from '@/lib/auth';
 import { getSiteData } from '@/lib/data';
 import { PageCtx } from '@/lib/page';
 
-export async function AdminFrame({ viewer, tab, path, children }: { viewer: Viewer; tab: 'news' | 'comments'; path: string; children: ReactNode }) {
-  const [site, counts] = await Promise.all([getSiteData(), adminCounts()]);
+export type AdminTile = [label: string, n: number, href: string, alert: boolean];
+
+export async function AdminFrame({ viewer, tab, path, tiles: custom, children }: {
+  viewer: Viewer;
+  tab: 'news' | 'comments' | 'live';
+  path: string;
+  /** replaces the news counts (LIVE pages pass their own) */
+  tiles?: AdminTile[];
+  children: ReactNode;
+}) {
+  const [site, counts] = await Promise.all([getSiteData(), custom ? Promise.resolve(null) : adminCounts()]);
   const ctx = new PageCtx(path, site);
   const ro = readOnly();
-  const tiles: [string, number, string, boolean][] = [
+  const tiles: AdminTile[] = custom || !counts ? custom || [] : [
     ['下書き', counts.draft, '/admin?status=draft', counts.draft > 0],
     ['予約', counts.scheduled, '/admin?status=scheduled', false],
     ['公開中', counts.published, '/admin?status=published', false],
@@ -45,6 +54,7 @@ export async function AdminFrame({ viewer, tab, path, children }: { viewer: View
           <nav className="adm-tabs" aria-label="管理メニュー">
             <Link className="chip" href="/admin" aria-current={tab === 'news' ? 'page' : undefined}>ニュース</Link>
             <Link className="chip" href="/admin/comments" aria-current={tab === 'comments' ? 'page' : undefined}>コメント</Link>
+            <Link className="chip" href="/admin/live" aria-current={tab === 'live' ? 'page' : undefined}>LIVE・試合</Link>
           </nav>
         </div>
       </section>
@@ -52,7 +62,9 @@ export async function AdminFrame({ viewer, tab, path, children }: { viewer: View
         <div className="wrap">
           {ro ? (
             <p className="adm-banner" role="note">
-              Supabase(NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)が未設定のため、JSON の記事を読み取り専用で表示しています。保存・公開・削除はできません。
+              {tab === 'live'
+                ? 'Supabase(NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)が未設定のため読み取り専用です。保存はできません。'
+                : 'Supabase(NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)が未設定のため、JSON の記事を読み取り専用で表示しています。保存・公開・削除はできません。'}
             </p>
           ) : null}
           {viewer.dev ? <p className="adm-banner adm-banner--dev" role="note">DEV_ADMIN_BYPASS=1 の開発用表示です(本番ビルドでは無効)。</p> : null}

@@ -25,3 +25,10 @@ for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
 "${PSQL[@]}" -d "$DB" -f "$DIR/migrations/0005_moderation.sql"   # re-runnable (setup-0005.sql)
 "${PSQL[@]}" -d "$DB" -f "$DIR/tests/server_sql_test.sql"
 dropdb "$DB"
+
+# Third run: LIVE (0007) — re-runnable migration, seed-live.sql, grants / RLS, Realtime publication.
+createdb "$DB"
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/stubs.sql"
+for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/live_test.sql"
+dropdb "$DB"

@@ -4,6 +4,7 @@ import { SITE, TAGLINE } from '@/lib/site';
 import './styles/site.css';
 import './styles/next.css';
 import './styles/app.css';
+import './styles/live.css';
 
 // Same families as the static site (Google Fonts: Anton + Noto Sans JP 400/700/900), self-hosted by next/font.
 // site.css reads them through --f-display / --f-jp (overridden in styles/next.css).
