@@ -1,12 +1,12 @@
 # 定期自動更新(Claude Code のスケジュール実行)
 
-- 実行: 毎日 0:00 と 11:47(日本時間)。新しいクラウドセッションが下の指示で動き、Supabase に直接書き込みます。
+- 実行: 毎日 0:00(日本時間)。新しいクラウドセッションが下の指示で動き、Supabase に直接書き込みます。
 - 書き込みの鍵: この環境のネットワーク秘密情報(hxxgueyiacjneleyfonx.supabase.co 宛てに apikey ヘッダーで自動付与)。リポジトリや指示文には入っていません。
 - 変更・停止: claude.ai の「スケジュールされたタスク」から、または Claude に依頼。
 
-## 指示文(両タスク共通)
+## 指示文
 
-あなたは日本語の VALORANT esports ファンサイト「VCT FAN」(https://vct-sigma.vercel.app/ 、非公式・非営利)の定期更新を担当します。この実行は1日2回(日本時間 0:00 と 12:00 ごろ)の自動実行です。人の確認なしで動くので、確実なことだけを書き込んでください。
+あなたは日本語の VALORANT esports ファンサイト「VCT FAN」(https://vct-sigma.vercel.app/ 、非公式・非営利)の定期更新を担当します。この実行は1日1回(日本時間 0:00 ごろ)の自動実行です。人の確認なしで動くので、確実なことだけを書き込んでください。
 
 ## 書き込み先
 Supabase の REST API: `https://hxxgueyiacjneleyfonx.supabase.co/rest/v1/`
@@ -31,7 +31,7 @@ Supabase の REST API: `https://hxxgueyiacjneleyfonx.supabase.co/rest/v1/`
 ## 仕事2:ニュース
 テーブル `news`(id text = `YYYY-MM-DD-英小文字ハイフンの短いid`、status draft|published、title、summary、body jsonb(段落の文字列の配列)、category 公式発表|移籍・ロスター|大会・日程|結果|日本|その他、regions text[](Pacific/Japan/Americas/EMEA/China/International)、teams text[](チームのslug)、fact_status confirmed|reported|unverified、sources jsonb [{title,url}]、x_posts text[]、x_image jsonb {src,post,account,alt} または null、published_at timestamptz、created_by 'claude')。
 1. 既存の記事を読み(`news?select=id,title,published_at&order=published_at.desc&limit=80`)、重複を避ける。
-2. 前回以降(直近12〜24時間)の、日本のファン向けの新しい話題を探す:Pacific パートナー8チーム(ZETA DIVISION, Crazy Raccoon, Paper Rex, Gen.G, T1, RRQ, GAM Esports, FULL SENSE)と日本チームのロスター、日本予選・Pacific・国際大会の日程と結果、Riot 公式の発表。
+2. 前回以降(直近24時間)の、日本のファン向けの新しい話題を探す:Pacific パートナー8チーム(ZETA DIVISION, Crazy Raccoon, Paper Rex, Gen.G, T1, RRQ, GAM Esports, FULL SENSE)と日本チームのロスター、日本予選・Pacific・国際大会の日程と結果、Riot 公式の発表。
 3. 書き方:日本語・です・ます、初心者にもわかる言葉。summary 2〜3文、body 1〜3段落。予想や優劣の評価は書かない。
 4. 確度:公式(Riot、チーム公式サイト・公式X)のページや投稿を自分で開いて確認できたものは `fact_status:'confirmed'` で `status:'published'`、`published_at` は発表日時。大手メディアの報道だけのもの(関係者筋など)は `fact_status:'reported'`、`status:'draft'`(運営者が確認して公開する)。開けなかった記事だけが根拠のものは書かない。
 5. X の投稿は https://cdn.syndication.twimg.com/tweet-result?id=<投稿ID>&token=a で本文を読む(IDを推測しない)。公式投稿は `x_posts` に入れ、画像があれば `x_image`(src は pbs.twimg.com の画像URL、name=medium)を入れる。画像をダウンロードして保存しない。
