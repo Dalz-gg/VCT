@@ -3,9 +3,10 @@
 // Each page builds its body first (registering sources/credits on ctx) and then renders <SiteShell>.
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { HEAD_LINKS, MENU, navState, TABS, type NavState, type SectionKey } from '@/lib/nav';
+import { HEAD_LINKS, MENU, navState, TAB_OF, TABS, type NavState, type SectionKey } from '@/lib/nav';
 import type { CreditEntry, PageCtx } from '@/lib/page';
 import { assetPath, DISCLAIMER, pad2, safeUrl, SITE, SITE_JP, STATUS_LONG, TAGLINE, teamColors } from '@/lib/site';
+import { LiveDot } from '../live/LiveDot';
 import { AccountSlot } from '../slots/AccountSlot';
 import { Chevron } from '../ui/primitives';
 import { Enhancer } from './Enhancer';
@@ -143,6 +144,13 @@ const TAB_ICONS: Record<SectionKey, ReactNode> = {
       <path d="M12 13.5V17M8 20.5h8M9.5 17h5v3.5h-5z" />
     </>
   ),
+  live: (
+    <>
+      <rect x="3" y="6" width="18" height="12.5" rx="1.5" />
+      <path d="M10.2 9.6v5.3l4.6-2.65z" />
+      <path d="M8.5 21h7" />
+    </>
+  ),
   teams: (
     <>
       <circle cx="9" cy="8.5" r="3.2" />
@@ -167,10 +175,12 @@ const TAB_ICONS: Record<SectionKey, ReactNode> = {
 
 /** Mobile bottom tab bar (floating frosted pill, < 768px; hides while scrolling down). */
 function Tabbar({ current }: { current: SectionKey }) {
+  const on = TAB_OF[current] || current;
   return (
     <nav className="tabbar" aria-label="セクション">
       {TABS.map(([k, h, l]) => (
-        <Link key={k} className="tabbar-item" href={h} aria-current={k === current ? 'true' : undefined}>
+        <Link key={k} className="tabbar-item" href={h} aria-current={k === on ? 'true' : undefined}>
+          {k === 'live' ? <LiveDot /> : null}
           <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {TAB_ICONS[k]}
           </svg>
@@ -394,6 +404,7 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
             {HEAD_LINKS.map(([h, l, k]) => (
               <Link key={h} href={h} aria-current={current === k ? 'true' : undefined}>
                 {l}
+                {k === 'live' ? <LiveDot /> : null}
               </Link>
             ))}
           </nav>

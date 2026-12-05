@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { MatchRow } from '@/components/live/bits';
 import { newsCard, playerCard, TeamLogo } from '@/components/ui/cards';
 import { Arrow, More, Readmore, Status } from '@/components/ui/primitives';
 import { Section } from '@/components/ui/sections';
 import { getSiteData, getTeam, getTeams } from '@/lib/data';
 import { creditFor, isRegion, pacificOrder } from '@/lib/derive';
+import { getTeamMatches } from '@/lib/live/data';
+import { matchView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 import { arr, asField, assetPath, assetSrc, LINK_LABELS, ROSTER_STATUS, safeUrl, shortOf, str, sv, yearOf } from '@/lib/site';
 import type { Fact, FactStatus, ImageCredit, JapanTeamEntry, Player } from '@/lib/types';
@@ -39,7 +42,7 @@ function shortCredit(c: ImageCredit) {
 
 export default async function TeamPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [site, t] = await Promise.all([getSiteData(), getTeam(slug)]);
+  const [site, t, tm] = await Promise.all([getSiteData(), getTeam(slug), getTeamMatches(slug)]);
   if (!t) notFound();
   const ctx = new PageCtx(`/teams/${t.slug}`, site);
   const isJapan = isRegion(t, 'Japan');
@@ -265,8 +268,36 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
     <p className="muted">関連ニュースはまだありません。</p>
   );
 
+  // ---- matches (LIVE data: upcoming first, then recent results)
+  const now = Date.now();
+  const mv = tm.matches.map((m) => matchView(site, m, tm.tournaments));
+  const upcoming = mv.filter((m) => m.status !== 'finished').sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  const done = mv.filter((m) => m.status === 'finished').slice(0, 8);
+  const matchesPanel = mv.length ? (
+    <>
+      {upcoming.length ? (
+        <div className="block">
+          <div className="block-head"><h3>Next</h3><span className="jp">これからの試合</span></div>
+          <ul className="mrows">{upcoming.map((m) => <MatchRow key={m.id} m={m} now={now} showDate />)}</ul>
+        </div>
+      ) : null}
+      {done.length ? (
+        <div className="block">
+          <div className="block-head"><h3>Results</h3><span className="jp">最近の結果</span></div>
+          <ul className="mrows">{done.map((m) => <MatchRow key={m.id} m={m} now={now} showDate />)}</ul>
+        </div>
+      ) : null}
+      <p style={{ marginTop: 24 }}>
+        <Link className="link-arrow" href="/live">LIVE・試合へ <Arrow /></Link>
+      </p>
+    </>
+  ) : (
+    <p className="muted">{tm.configured ? '登録されている試合はまだありません。' : '試合データは準備中です。'}</p>
+  );
+
   const panels: [string, string, string, ReactNode][] = [
     ['overview', 'Overview', '概要', <>{overviewPlayers}{overviewTexts}{factsHtml}{linksHtml}</>],
+    ['matches', 'Matches', '試合', matchesPanel],
     ['roster', 'Roster', '選手', rosterPanel],
     ['results', 'Results', '実績', achPanel],
     ['news', 'News', 'ニュース', newsPanel],

@@ -5,7 +5,7 @@
 
 export type NavItem = [href: string, label: string, short: string, desc: string];
 export type Chapter = [id: string, label: string, desc: string, en: string];
-export type SectionKey = 'home' | 'format' | 'teams' | 'japan' | 'news';
+export type SectionKey = 'home' | 'format' | 'live' | 'teams' | 'japan' | 'news';
 export interface NavGroup {
   key: SectionKey;
   en: string;
@@ -31,6 +31,10 @@ export const MENU: NavGroup[] = [
     items: [['/format', '大会システム', '大会システム', '5つの章で、VCT 2027のしくみを1ページに']],
   },
   {
+    key: 'live', en: 'Live', jp: 'LIVE', href: '/live',
+    items: [['/live', 'LIVE・試合', 'LIVE', '配信中の試合、今日の日程、最近の結果、トーナメント表']],
+  },
+  {
     key: 'teams', en: 'Teams', jp: 'チーム', href: '/teams',
     items: [
       ['/teams', 'チームトップ', 'トップ', 'Pacific と日本、2つの入口'],
@@ -50,18 +54,22 @@ export const MENU: NavGroup[] = [
 
 export const HEAD_LINKS: [string, string, SectionKey][] = [
   ['/format', '大会', 'format'],
+  ['/live', 'LIVE', 'live'],
   ['/teams', 'チーム', 'teams'],
   ['/japan', '日本', 'japan'],
   ['/news', 'ニュース', 'news'],
 ];
 
+// Mobile tab bar: 5 items max. 日本 moved to the menu / header (P3): LIVE is what people open during events,
+// and the Japan qualifier pages are about tournaments, so they light up 大会 (TAB_OF).
 export const TABS: [SectionKey, string, string][] = [
   ['home', '/', 'ホーム'],
   ['format', '/format', '大会'],
+  ['live', '/live', 'LIVE'],
   ['teams', '/teams', 'チーム'],
-  ['japan', '/japan', '日本'],
   ['news', '/news', 'ニュース'],
 ];
+export const TAB_OF: Partial<Record<SectionKey, SectionKey>> = { japan: 'format' };
 
 export interface NavState {
   g: NavGroup | null;

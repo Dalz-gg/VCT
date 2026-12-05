@@ -1,0 +1,218 @@
+// /matches/[id] — scoreboard (teams, series score, status, JST start), streams / VODs, per-map cards,
+// per-map player stats (sortable, team colours) or 「データ準備中」, where the winner / loser goes next.
+// ISR (30 s) + revalidatePath on admin saves; refreshes itself (Realtime / polling) while live or about to start.
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { CSSProperties } from 'react';
+import { SiteShell } from '@/components/layout/SiteShell';
+import { Countdown } from '@/components/live/Countdown';
+import { Empty, StatusPill, TeamMark, isLate } from '@/components/live/bits';
+import { LiveRefresher } from '@/components/live/LiveRefresher';
+import { MatchStats, type StatMap, type StatTeam, type StatViewRow } from '@/components/live/MatchStats';
+import { StreamPlayer } from '@/components/live/StreamPlayer';
+import { SoonPanel } from '@/components/ui/primitives';
+import { SecHead, Section } from '@/components/ui/sections';
+import { getSiteData } from '@/lib/data';
+import { mapWinner } from '@/lib/live/bracket';
+import { getMatchPage } from '@/lib/live/data';
+import { aggregate } from '@/lib/live/stats';
+import { dayLabel, hm } from '@/lib/live/time';
+import type { Player, StatRow } from '@/lib/live/types';
+import { matchView, tournamentName, type TeamView } from '@/lib/live/view';
+import { PageCtx } from '@/lib/page';
+
+export const revalidate = 30;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return [];
+}
+
+const idOf = (s: string) => (/^\d{1,15}$/.test(s) ? Number(s) : NaN);
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { match: m } = await getMatchPage(idOf((await params).id));
+  if (!m) return { title: '試合' };
+  const n = (s: string | null, x: string | null) => x || s || 'TBD';
+  return { title: `${n(m.team1_slug, m.team1_name)} 対 ${n(m.team2_slug, m.team2_name)}${m.round_label ? `(${m.round_label})` : ''}` };
+}
+
+function statRow(r: StatRow, p: Player | undefined): StatViewRow {
+  return {
+    player_id: r.player_id, ign: p?.ign || `#${r.player_id}`, agent: r.agent, rating: r.rating, acs: r.acs, kills: r.kills, deaths: r.deaths,
+    assists: r.assists, kast: r.kast, adr: r.adr, hs_pct: r.hs_pct, first_kills: r.first_kills, first_deaths: r.first_deaths,
+  };
+}
+
+function TeamSide({ t, win, side }: { t: TeamView; win: boolean; side: 1 | 2 }) {
+  const style = { ['--tc' as string]: t.tc, ['--tca' as string]: t.tca } as CSSProperties;
+  const inner = (
+    <>
+      <TeamMark t={t} size="lg" />
+      <span className="mh-name">{t.name}</span>
+      {t.href ? <span className="mh-go">チームページ <span className="arrow" aria-hidden="true">→</span></span> : null}
+    </>
+  );
+  const cls = `mh-team mh-team--${side}${win ? ' is-win' : ''}`;
+  return t.href ? <Link className={cls} href={t.href} style={style}>{inner}</Link> : <span className={cls} style={style}>{inner}</span>;
+}
+
+export default async function MatchPage({ params }: { params: Promise<{ id: string }> }) {
+  const raw = (await params).id;
+  const [site, data] = await Promise.all([getSiteData(), getMatchPage(idOf(raw))]);
+  const ctx = new PageCtx(`/matches/${raw}`, site);
+  if (!data.configured) {
+    return (
+      <SiteShell ctx={ctx} current="live" parent="/live" leaf="試合">
+        <section className="hero hero--plain"><div className="wrap hero-inner"><span className="kicker">Match</span><h1 className="th-title">試合</h1></div></section>
+        <Section id="soon" tone="dark"><SoonPanel text="試合ページは準備中です。" links={[['/live', 'LIVE へ']]} /></Section>
+      </SiteShell>
+    );
+  }
+  const m0 = data.match;
+  if (!m0) notFound();
+  const t = data.tournament;
+  const m = matchView(site, m0, t ? [t] : []);
+  const now = Date.now();
+  const late = isLate(m, now);
+  const soon = m.status === 'upcoming' && !!m.start && Date.parse(m.start) - now < 3 * 3600e3;
+  const pBy = new Map(data.players.map((p) => [p.id, p]));
+
+  // ---- stats per map (+ all maps)
+  const mapsWithStats = m.maps.filter((mp) => data.stats.some((s) => s.match_map_id === mp.id));
+  const split = (rows: StatViewRow[], teamOfRow: (r: StatViewRow) => string | null): StatTeam[] => {
+    const out: StatTeam[] = [
+      { team: m.t1, rows: [] },
+      { team: m.t2, rows: [] },
+    ];
+    const other: StatViewRow[] = [];
+    for (const r of rows) {
+      const ts = teamOfRow(r);
+      if (ts && ts === m.t1.slug) out[0].rows.push(r);
+      else if (ts && ts === m.t2.slug) out[1].rows.push(r);
+      else other.push(r);
+    }
+    if (other.length) out.push({ team: { ...m.t1, key: 'other', slug: null, name: 'その他', href: null, logo: null, short: '—', tc: '#8B978F', tca: '#A3ADA6' }, rows: other });
+    return out.filter((x) => x.rows.length);
+  };
+  const rowTeam = new Map<string, string | null>();
+  for (const s of data.stats) rowTeam.set(`${s.match_map_id}:${s.player_id}`, s.team_slug || pBy.get(s.player_id)?.team_slug || null);
+  const statMaps: StatMap[] = [];
+  if (mapsWithStats.length > 1) {
+    const ag = aggregate(data.stats, (r) => [String(r.player_id), pBy.get(r.player_id)?.ign || `#${r.player_id}`]);
+    const teamOfP = new Map(data.stats.map((s) => [s.player_id, s.team_slug || pBy.get(s.player_id)?.team_slug || null]));
+    const rows: StatViewRow[] = ag.map((a) => ({
+      player_id: Number(a.key), ign: a.label, agent: null,
+      agents: [...new Set(data.stats.filter((s) => String(s.player_id) === a.key).map((s) => s.agent).filter((x): x is string => !!x))],
+      rating: a.rating, acs: a.acs, kills: a.kills, deaths: a.deaths, assists: a.assists, kast: a.kast, adr: a.adr, hs_pct: a.hs_pct,
+      first_kills: a.first_kills, first_deaths: a.first_deaths,
+    }));
+    statMaps.push({ key: 'all', label: '全マップ', teams: split(rows, (r) => teamOfP.get(r.player_id) ?? null) });
+  }
+  for (const mp of mapsWithStats) {
+    const rows = data.stats.filter((s) => s.match_map_id === mp.id).map((s) => statRow(s, pBy.get(s.player_id)));
+    statMaps.push({ key: `m${mp.map_order}`, label: `${mp.map_order}. ${mp.map_name || 'Map'}`, teams: split(rows, (r) => rowTeam.get(`${mp.id}:${r.player_id}`) ?? null) });
+  }
+
+  const streamsHere = m.status === 'finished' ? m.vods : m.streams;
+  const next = data.next.map((x) => ({ x, as: x.id === m0.next_match_id ? '勝者' : '敗者' })).sort((a, b) => (a.as === '勝者' ? -1 : 1) - (b.as === '勝者' ? -1 : 1));
+  const pickLabel = (p: string | null) => {
+    if (!p) return '';
+    if (p === 'decider') return 'ディサイダー';
+    const who = p === m.t1.slug || p === m.t1.name ? m.t1.name : p === m.t2.slug || p === m.t2.name ? m.t2.name : p;
+    return `${who} のピック`;
+  };
+
+  return (
+    <SiteShell ctx={ctx} current="live" parent="/live" leaf={`${m.t1.short} 対 ${m.t2.short}`}>
+      <section className={`hero hero--plain mh mh--${m.status}`}>
+        <div className="wrap hero-inner">
+          <p className="mh-crumb ld">
+            {t ? <Link href={`/live/${t.slug}`}>{tournamentName(t)} <span className="arrow" aria-hidden="true">→</span></Link> : null}
+            {m.round ? <span>{m.round}{m.number ? `(Match ${m.number})` : ''}</span> : null}
+          </p>
+          <h1 className="sr-only">{m.t1.name} 対 {m.t2.name}</h1>
+          <div className="mh-board ld" style={{ ['--i' as string]: 1 }}>
+            <TeamSide t={m.t1} win={m.winner === 1} side={1} />
+            <div className="mh-mid">
+              {m.status === 'upcoming' ? (
+                <p className="mh-vs">VS</p>
+              ) : (
+                <p className="mh-series" aria-label={`${m.s1 ?? 0} 対 ${m.s2 ?? 0}`}>
+                  <b className={m.winner === 1 ? 'w' : undefined}>{m.s1 ?? 0}</b>
+                  <span aria-hidden="true">:</span>
+                  <b className={m.winner === 2 ? 'w' : undefined}>{m.s2 ?? 0}</b>
+                </p>
+              )}
+              <p className="mh-st"><StatusPill status={m.status} late={late} />{m.bo ? <span className="mh-bo">BO{m.bo}</span> : null}</p>
+            </div>
+            <TeamSide t={m.t2} win={m.winner === 2} side={2} />
+          </div>
+          <p className="mh-when ld" style={{ ['--i' as string]: 2 }}>
+            {dayLabel(m.start, true)} {m.tbd ? '時間未定' : `${hm(m.start)}〜(日本時間)`}
+            {m.status === 'upcoming' && !late && !m.tbd && m.start ? <Countdown iso={m.start} prefix=" · " /> : null}
+          </p>
+          {m.note ? <p className="mh-note ld" style={{ ['--i' as string]: 2 }}>{m.note}</p> : null}
+          {m.status === 'live' || soon ? <LiveRefresher matchId={m.id} /> : null}
+        </div>
+      </section>
+
+      {streamsHere.length ? (
+        <Section id="watch" tone="dark" cls="sec--tight" head={<SecHead id="watch" kicker={m.status === 'finished' ? 'VOD' : 'Watch'} en={m.status === 'finished' ? 'Replay' : 'Stream'} jp={m.status === 'finished' ? 'アーカイブ' : '配信'} />}>
+          <div className="mw">
+            <StreamPlayer streams={streamsHere} autoload={false} title={`${m.t1.name} 対 ${m.t2.name}`} />
+          </div>
+        </Section>
+      ) : null}
+
+      <Section id="maps" tone="cream" cls="sec--tight" head={<SecHead id="maps" kicker="Maps" en="Maps" jp="マップ" />}>
+        {m.maps.length ? (
+          <ol className="mcards">
+            {m.maps.map((mp) => {
+              const w = mapWinner(mp);
+              return (
+                <li key={mp.id} className={`mcard mcard--${mp.status}`}>
+                  <p className="mcard-top">
+                    <span className="mcard-n">MAP {mp.map_order}</span>
+                    {mp.status === 'live' ? <StatusPill status="live" /> : null}
+                  </p>
+                  <p className="mcard-name">{mp.map_name || 'マップ未定'}</p>
+                  <p className="mcard-score">
+                    <span className={w === 1 ? 'w' : undefined}><small>{m.t1.short}</small>{mp.score1 ?? '–'}</span>
+                    <span className={w === 2 ? 'w' : undefined}>{mp.score2 ?? '–'}<small>{m.t2.short}</small></span>
+                  </p>
+                  {mp.picked_by ? <p className="mcard-pick">{pickLabel(mp.picked_by)}</p> : null}
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <Empty>{m.status === 'upcoming' ? 'マップは試合当日に決まります。' : 'マップ情報は準備中です。'}</Empty>
+        )}
+      </Section>
+
+      <Section id="stats" tone="dark" cls="sec--tight" head={<SecHead id="stats" kicker="Stats" en="Scoreboard" jp="選手の成績" />}>
+        {statMaps.length ? <MatchStats maps={statMaps} initial={statMaps[0].key} /> : <Empty>データ準備中</Empty>}
+      </Section>
+
+      <Section id="more" tone="surface" cls="sec--tight">
+        {next.length ? (
+          <ul className="mnext">
+            {next.map(({ x, as }) => (
+              <li key={x.id}>
+                <Link className="link-arrow" href={`/matches/${x.id}`}>
+                  {as}は {x.round_label || '次の試合'} へ <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="btns">
+          {t ? <Link className="btn" href={`/live/${t.slug}`}>トーナメント表へ</Link> : null}
+          <Link className="btn" href="/live">LIVE トップ</Link>
+        </div>
+      </Section>
+    </SiteShell>
+  );
+}

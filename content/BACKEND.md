@@ -41,6 +41,7 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
   - `match_maps`(id, match_id, map_order, map_name, score1, score2, picked_by, status)
   - `players`(id, ign, name, country, team_slug, source_id(VLR player id), updated_at)
   - `player_map_stats`(id, match_map_id, player_id, team_slug, agent, rating, acs, kills, deaths, assists, kd_diff, kast, adr, hs_pct, first_kills, first_deaths)
+  - 0007(LIVE): tournaments に name_ja, short_name, location, summary, stages jsonb([{key,label,format}]), stream_urls(既定の配信), display_order, is_featured。matches に stage, match_number, bracket_round, bracket_slot, next_match_id/next_match_slot(勝者の行き先), loser_next_match_id/loser_next_match_slot(敗者の行き先), vod_urls, time_tbd, note。players に photo_path, role。`player_teams`(所属履歴)。matches / match_maps は Realtime の publication に追加
 - 後回し: levels, prediction_points(換金不可の予想ポイント)
 
 ## 権限(RLS)
@@ -59,3 +60,12 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 
 ## デザイン
 既存の `assets/css/site.css` / `assets/js/site.js` と content/DESIGN.md(押せる・押せないのルール含む)をそのまま使う。見た目は今の公開サイトと同じにする。
+
+## 実装メモ(P3 LIVE、2026-12-05)
+- データ元：VLR.gg は書面の許可待ち、Liquipedia は LPDB キー申請中。**当面は /admin/live の手入力だけ**。定期実行はしない。VLR 由来のデータ(ingest/samples)は公開しない
+- 公開ページ：/live(配信中・今日/これから・最近の結果・大会)、/live/[大会](トーナメント表：PC は全体図＋線、スマホはラウンド切り替え、日程と結果)、/matches/[id](スコア・マップ・選手スタッツ)、/players/[id](大会/エージェント/マップ別)、チームページに「試合」タブ
+- 更新：ISR(30〜300秒)＋管理ページ保存時の revalidatePath。開いているページは Realtime(matches / match_maps)で再読み込み、無ければ30秒ポーリング
+- スマホのタブバー：ホーム / 大会 / LIVE / チーム / ニュース(日本はメニューとPCのヘッダーへ)。試合中は LIVE に赤い点
+- 管理：/admin/live(大会・試合の CRUD、スマホ用スコア入力、試合終了で勝者/敗者を次の試合へ自動で進める、マップごとのスタッツ貼り付けと選手の自動登録)
+- 取り込み口：POST /api/ingest/upsert(INGEST_ENABLED=1 かつ CRON_SECRET。ingest CLI の --push)。許可が出るまで無効
+- SQL：supabase/setup-0007.sql → supabase/seed/seed-live.sql の順に実行
