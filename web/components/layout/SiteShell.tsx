@@ -392,8 +392,10 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
 }) {
   const nav = navState(ctx.path, current, parent, leaf);
   const tc = teamColor !== undefined ? teamColors(teamColor) : null;
+  // One root element: Next.js scrolls the new page into view by calling scrollIntoView on each
+  // top-level node of the page; with several siblings (footer, tab bar, …) it ended at the bottom.
   return (
-    <>
+    <div className="shell">
       {tc ? <style>{`body{--tc:${tc.tc};--tca:${tc.tca}}`}</style> : null}
       <a className="skip" href="#main">本文へスキップ</a>
       <header className={`site-head${solidHead ? ' site-head--solid' : ''}`}>
@@ -470,6 +472,6 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
         </div>
       </footer>
       <Enhancer />
-    </>
+    </div>
   );
 }
