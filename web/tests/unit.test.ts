@@ -8,6 +8,7 @@ import { DEFAULT_NG_WORDS, findNgWord, ngWordList, normalizeForMatch } from '../
 import { checkRate, lookbackSec, rateRules, retryMessage } from '../lib/moderation/ratelimit.ts';
 import { countLinks, LIMITS, normalizeText, validateComment, validateReport } from '../lib/moderation/validate.ts';
 import { jstDate, relTime } from '../lib/time.ts';
+import { keyDates as _keyDates, nextKeyDate as _nextKeyDate, parseJpRange as _parseJpRange, parseSlashRange as _parseSlashRange, shortRange as _shortRange } from '../lib/home.ts';
 
 describe('validateComment', () => {
   it('accepts a normal comment and trims / normalises', () => {
@@ -267,5 +268,33 @@ describe('news editor ↔ row', () => {
     assert.equal(d.created_by, 'claude');
     const back = draftToRow(d, 'save', teams, now);
     assert.ok(back.ok && back.row.status === 'scheduled' && back.row.published_at === '2026-12-01T01:00:00.000Z');
+  });
+});
+
+// ------------------------------------------------------------------ HOME key dates (lib/home.ts)
+describe('home key dates', () => {
+  it('parses Japanese and slash date ranges', () => {
+    assert.deepEqual(_parseJpRange('2026年12月11日(金)〜12日(土)'), ['2026-12-11', '2026-12-12']);
+    assert.deepEqual(_parseJpRange('2026年12月2日(水)〜6日(日)'), ['2026-12-02', '2026-12-06']);
+    assert.deepEqual(_parseSlashRange('2/20〜3/7', 2027), ['2027-02-20', '2027-03-07']);
+    assert.equal(_parseSlashRange('未発表', 2027), null);
+    assert.equal(_shortRange({ start: '2027-02-20', end: '2027-03-07' }), '2.20–3.7');
+    assert.equal(_shortRange({ start: '2026-12-11', end: '2026-12-12' }), '12.11–12');
+  });
+  it('builds the list from japan / format data and finds the next one', () => {
+    const japan = { path: [{ step: '日本予選Finals', dates: '2026年12月11日(金)〜12日(土)', text: 'シアターGロッソで。12月11日13時からアッパー決勝', status: 'confirmed' as const }] };
+    const fmt = { cycles: [{ n: 1, en: 'Cycle 1', line: '', steps: [
+      { event: 'Open Qualifiers', kind: 'online' as const, city: 'Online', dates: '2026年11〜12月' },
+      { event: 'Kickoff', kind: 'lan' as const, city: 'Bangkok', dates: '1/11〜1/31', status: 'reported' as const },
+      { event: 'Masters', kind: 'intl' as const, city: 'Seoul', dates: '2/20〜3/7', status: 'unverified' as const },
+    ] }] };
+    const list = _keyDates(japan, fmt);
+    assert.deepEqual(list.map((k) => k.id), ['jp-finals', 'kickoff', 'masters-1']);
+    assert.equal(list[0].place, 'シアターGロッソ');
+    assert.equal(list[0].startIso, '2026-12-11T04:00:00.000Z');
+    assert.equal(list[1].place, 'バンコク');
+    assert.equal(_nextKeyDate(list, Date.parse('2026-12-12T10:00:00+09:00'))?.id, 'jp-finals');
+    assert.equal(_nextKeyDate(list, Date.parse('2026-12-13T10:00:00+09:00'))?.id, 'kickoff');
+    assert.ok(_keyDates(null, null).length >= 3, 'falls back without data');
   });
 });
