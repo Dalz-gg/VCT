@@ -1,30 +1,40 @@
 'use client';
-// Keeps a LIVE page fresh: Supabase Realtime (matches / match_maps changes, public tables) → router.refresh()
-// after a short debounce (the admin save revalidates the ISR page first), plus polling every 30 s while the tab
-// is visible (fallback when Realtime is unavailable). Without Supabase env it only polls.
+// Keeps a LIVE page fresh: polling every 60 s while the tab is visible (router.refresh() → the ISR page is
+// re-read; the admin save revalidates it first) plus Supabase Realtime (matches / match_maps changes, public
+// tables) for instant updates on top. Without Supabase env it only polls.
+// Shows 「最終更新 HH:MM」 and a small spinner while a refresh is in flight.
+// Data itself comes from the admin scorer / the daily task — this only re-reads what is stored.
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 
-export function LiveRefresher({ matchId, poll = 30_000, label = true }: { matchId?: number; poll?: number; label?: boolean }) {
+/** Polling interval of the LIVE pages (ms). */
+export const LIVE_POLL_MS = 60_000;
+
+const stampNow = () => new Date().toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
+
+export function LiveRefresher({ matchId, poll = LIVE_POLL_MS, label = true, cls = '' }: { matchId?: number; poll?: number; label?: boolean; cls?: string }) {
   const router = useRouter();
   const [at, setAt] = useState<string>('');
   const [rt, setRt] = useState(false);
+  const [pending, startTransition] = useTransition();
   const timer = useRef<number | null>(null);
+  const last = useRef(0);
   useEffect(() => {
-    const stamp = () => setAt(new Date().toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' }));
-    stamp();
+    setAt(stampNow());
+    last.current = Date.now();
     const refresh = (delay: number) => {
       if (timer.current) window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
-        router.refresh();
-        stamp();
+        last.current = Date.now();
+        startTransition(() => router.refresh());
       }, delay);
     };
     const iv = window.setInterval(() => {
       if (document.visibilityState === 'visible') refresh(0);
     }, poll);
-    const onVis = () => document.visibilityState === 'visible' && refresh(0);
+    // back on the tab after a while: refresh at once (not on every quick tab switch)
+    const onVis = () => document.visibilityState === 'visible' && Date.now() - last.current > poll / 2 && refresh(0);
     document.addEventListener('visibilitychange', onVis);
     const sb = getBrowserSupabase();
     let cleanup = () => {};
@@ -48,12 +58,19 @@ export function LiveRefresher({ matchId, poll = 30_000, label = true }: { matchI
       cleanup();
     };
   }, [router, matchId, poll]);
+  // stamp the time when a refresh has landed
+  const was = useRef(false);
+  useEffect(() => {
+    if (was.current && !pending) setAt(stampNow());
+    was.current = pending;
+  }, [pending]);
   if (!label) return null;
+  const every = poll % 60_000 === 0 ? `${poll / 60_000}分ごと` : `${Math.round(poll / 1000)}秒ごと`;
   return (
-    <p className="refresh" aria-live="off">
+    <p className={`refresh${pending ? ' is-busy' : ''}${cls ? ` ${cls}` : ''}`} aria-live="off" data-poll={poll} title={rt ? `リアルタイム更新＋${every}に再読み込み` : `${every}に自動更新`}>
       <i className={rt ? 'is-rt' : undefined} aria-hidden="true" />
-      {rt ? '自動更新中' : `${Math.round(poll / 1000)}秒ごとに更新`}
-      {at ? ` · ${at}` : ''}
+      <span>最終更新 {at || '--:--'}</span>
+      <span className="refresh-sub">{pending ? '更新中…' : rt ? '自動更新中' : `${every}に更新`}</span>
     </p>
   );
 }

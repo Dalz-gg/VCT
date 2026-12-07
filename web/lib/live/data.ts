@@ -6,6 +6,7 @@ import 'server-only';
 // so ISR keeps serving the last good page.
 import { cache } from 'react';
 import { createPublicSupabase } from '../supabase/server';
+import { bracketStage } from './bracket';
 import { liveFixture, liveFixtureOn, type LiveStore } from './fixture';
 import {
   MAP_COLS, MATCH_COLS, PLAYER_COLS, STAT_COLS, TOURNAMENT_COLS,
@@ -161,6 +162,38 @@ export async function getTournamentSlugs(): Promise<string[]> {
     must<{ slug: string }[]>(await sb.from('tournaments').select('slug').or('is_featured.eq.true,status.eq.live').limit(50)).map((x) => x.slug),
   );
   return r ?? [];
+}
+
+/**
+ * Tournament whose bracket leads /live (and the home preview): the tournament of a live match, else a featured
+ * live one, else the featured upcoming one starting soonest, else the first featured — the first of those that has
+ * a bracket to draw.
+ */
+export async function getFeaturedBracket(ov: LiveOverview): Promise<{ tournament: Tournament; stage: { key: string; label: string; matches: Match[] } } | null> {
+  if (!ov.configured) return null;
+  const seen = new Set<number>();
+  const order: Tournament[] = [];
+  const add = (t: Tournament | undefined) => {
+    if (t && !seen.has(t.id)) (seen.add(t.id), order.push(t));
+  };
+  for (const m of ov.live) add(ov.tournaments.find((t) => t.id === m.tournament_id));
+  ov.featured.filter((t) => t.status === 'live').forEach(add);
+  [...ov.featured].filter((t) => t.status === 'upcoming').sort((a, b) => (a.start_date || '9999').localeCompare(b.start_date || '9999')).forEach(add);
+  ov.featured.forEach(add);
+  for (const t of order.slice(0, 3)) {
+    const p = await getTournamentPage(t.slug);
+    if (!p.tournament) continue;
+    const stage = bracketStage(p.tournament, p.matches);
+    if (stage) return { tournament: p.tournament, stage };
+  }
+  return null;
+}
+
+/** Slug of the Japan qualifier tournament (the home 「日本予選 Finals」 card links to its bracket). */
+export function japanQualifierSlug(ts: Tournament[]): string | null {
+  const jp = ts.filter((t) => t.region === 'Japan' && (t.tier === 'qualifier' || /qualifier/i.test(t.slug)));
+  const pick = jp.find((t) => t.status === 'live') || jp.sort((a, b) => (b.start_date || '').localeCompare(a.start_date || ''))[0];
+  return pick?.slug ?? null;
 }
 
 // ------------------------------------------------------------------ /matches/[id]

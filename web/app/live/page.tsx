@@ -1,9 +1,11 @@
-// /live — NOW LIVE (stream + score), 今日・これから (JST, countdown), 最近の結果, featured tournaments.
+// /live — compact header, the featured / live tournament's bracket first, then NOW LIVE (which match, current map +
+// round score, series, maps, stream), 今日・これから (JST, countdown), 最近の結果, featured tournaments.
 // ISR (revalidate 30 s) + revalidatePath('/live') on every admin save / ingest; the page refreshes itself
-// (Supabase Realtime on matches / match_maps, polling every 30 s as a fallback). Without env: 「準備中」.
+// (Supabase Realtime on matches / match_maps + polling every 60 s). Without env: 「準備中」.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { Bracket } from '@/components/live/Bracket';
 import { DayGroup, Empty, MatchRow } from '@/components/live/bits';
 import { LiveCard } from '@/components/live/LiveCard';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
@@ -11,9 +13,9 @@ import { TournamentCard } from '@/components/live/TournamentCard';
 import { SoonPanel } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
 import { getSiteData } from '@/lib/data';
-import { getLiveOverview } from '@/lib/live/data';
+import { getFeaturedBracket, getLiveOverview } from '@/lib/live/data';
 import { dayLabel, jstDay } from '@/lib/live/time';
-import { matchView, type MatchView } from '@/lib/live/view';
+import { matchView, tournamentName, type MatchView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 
 export const revalidate = 30;
@@ -36,6 +38,7 @@ function byDay(list: MatchView[]) {
 
 export default async function LivePage() {
   const [site, ov] = await Promise.all([getSiteData(), getLiveOverview()]);
+  const fb = await getFeaturedBracket(ov);
   const ctx = new PageCtx('/live', site);
   const now = Date.now();
   const v = (list: typeof ov.live) => list.map((m) => matchView(site, m, ov.tournaments));
@@ -47,13 +50,12 @@ export default async function LivePage() {
 
   const hero = (
     <section className="hero hero--plain live-hero">
-      <div className="wrap hero-inner">
-        <span className="kicker ld">Live</span>
-        <h1 className="hero-title ld" style={{ ['--i' as string]: 1 }}>LIVE</h1>
-        <p className="hero-lead ld" style={{ ['--i' as string]: 2 }}>
-          {ov.configured ? '配信中の試合・日程・結果。時間は日本時間です。' : 'ライブ速報は準備中です。'}
+      <div className="wrap hero-inner live-hero-row">
+        <h1 className="live-hero-title ld">LIVE</h1>
+        <p className="live-hero-lead ld" style={{ ['--i' as string]: 1 }}>
+          {ov.configured ? 'トーナメント表・配信中の試合・日程・結果(日本時間)' : 'ライブ速報は準備中です。'}
         </p>
-        {ov.configured ? <LiveRefresher /> : null}
+        {ov.configured ? <LiveRefresher cls="ld" /> : null}
       </div>
     </section>
   );
@@ -74,7 +76,23 @@ export default async function LivePage() {
       {hero}
       {ov.fixture ? <p className="fixture-note wrap">DEV_LIVE_FIXTURE=1：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
 
-      <Section id="now" tone="dark" cls="sec--tight live-now" head={<SecHead id="now" kicker="Now Live" en="On Air" jp="配信中の試合" />}>
+      {fb ? (
+        <Section id="bracket" tone="dark" cls="sec--tight live-bracket" labelledBy>
+          <div className="bk-head">
+            <h2 className="bk-title" id="bracket-h">
+              <span className="bk-title-t">{fb.tournament.short_name || tournamentName(fb.tournament)}</span>
+              {fb.stage.label ? <span className="bk-title-s">{fb.stage.label}</span> : null}
+              <span className="bk-title-k">トーナメント表</span>
+            </h2>
+            <Link className="link-arrow" href={`/live/${fb.tournament.slug}`}>
+              大会ページ <span className="arrow" aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <Bracket matches={fb.stage.matches} site={site} tournaments={[fb.tournament]} label={`${tournamentName(fb.tournament)} のトーナメント表`} />
+        </Section>
+      ) : null}
+
+      <Section id="now" tone="surface" cls="sec--tight live-now" head={<SecHead id="now" kicker="Now Live" en="On Air" jp="配信中の試合" />}>
         {live.length ? (
           <div className="lcs">
             {live.map((m, i) => (

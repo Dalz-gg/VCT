@@ -1,6 +1,6 @@
 // /matches/[id] — scoreboard (teams, series score, status, JST start), streams / VODs, per-map cards,
 // per-map player stats (sortable, team colours) or 「データ準備中」, where the winner / loser goes next.
-// ISR (30 s) + revalidatePath on admin saves; refreshes itself (Realtime / polling) while live or about to start.
+// ISR (30 s) + revalidatePath on admin saves; refreshes itself (Realtime + every 60 s) while live or about to start.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -19,7 +19,7 @@ import { getMatchPage } from '@/lib/live/data';
 import { aggregate } from '@/lib/live/stats';
 import { dayLabel, hm } from '@/lib/live/time';
 import type { Player, StatRow } from '@/lib/live/types';
-import { matchView, tournamentName, type TeamView } from '@/lib/live/view';
+import { currentMap, matchView, tournamentName, type TeamView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 
 export const revalidate = 30;
@@ -76,6 +76,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const m = matchView(site, m0, t ? [t] : []);
   const now = Date.now();
   const late = isLate(m, now);
+  const cur = m.status === 'live' ? currentMap(m.maps) : null;
   const soon = m.status === 'upcoming' && !!m.start && Date.parse(m.start) - now < 3 * 3600e3;
   const pBy = new Map(data.players.map((p) => [p.id, p]));
 
@@ -130,7 +131,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <div className="wrap hero-inner">
           <p className="mh-crumb ld">
             {t ? <Link href={`/live/${t.slug}`}>{tournamentName(t)} <span className="arrow" aria-hidden="true">→</span></Link> : null}
-            {m.round ? <span>{m.round}{m.number ? `(Match ${m.number})` : ''}</span> : null}
+            {m.stage || m.round ? <span>{[m.stage, m.round].filter(Boolean).join('・')}{m.number ? `(Match ${m.number})` : ''}</span> : null}
           </p>
           <h1 className="sr-only">{m.t1.name} 対 {m.t2.name}</h1>
           <div className="mh-board ld" style={{ ['--i' as string]: 1 }}>
@@ -146,6 +147,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                 </p>
               )}
               <p className="mh-st"><StatusPill status={m.status} late={late} />{m.bo ? <span className="mh-bo">BO{m.bo}</span> : null}</p>
+              {cur ? (
+                <p className="mh-cur" aria-label={`${cur.map_name || `マップ${cur.map_order}`} ラウンド ${cur.score1 ?? 0} 対 ${cur.score2 ?? 0}`}>
+                  <span className="mh-cur-map">MAP {cur.map_order} {cur.map_name || ''}</span>
+                  <b>{cur.score1 ?? 0}<span aria-hidden="true">–</span>{cur.score2 ?? 0}</b>
+                </p>
+              ) : null}
             </div>
             <TeamSide t={m.t2} win={m.winner === 2} side={2} />
           </div>

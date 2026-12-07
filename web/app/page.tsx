@@ -1,4 +1,4 @@
-// HOME — hero (NEXT / LIVE status), 4 entrances, matches strip, world champion, latest news,
+// HOME — hero (NEXT / LIVE status + link to the featured bracket), 4 entrances, matches strip, world champion, latest news,
 // team logo marquee, key dates, community band. Data: site JSON / Supabase news + the LIVE layer
 // (Supabase or nothing). ISR every 60 s so the LIVE / next-match bits stay fresh.
 /* eslint-disable @next/next/no-img-element */
@@ -6,22 +6,27 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Countdown } from '@/components/live/Countdown';
-import { MatchRow, StatusPill } from '@/components/live/bits';
+import { MatchRow, StatusPill, liveMapLine } from '@/components/live/bits';
+import { LiveCard } from '@/components/live/LiveCard';
+import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { newsCard } from '@/components/ui/cards';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
 import { getFormat, getSiteData } from '@/lib/data';
 import { japanTeams, pacificOrder, teamLogoFile } from '@/lib/derive';
 import { HOME_IMG, keyDates, nextKeyDate, shortRange, type HomeImage, type KeyDate } from '@/lib/home';
-import { getLiveOverview } from '@/lib/live/data';
+import { getFeaturedBracket, getLiveOverview, getTournamentPage, japanQualifierSlug } from '@/lib/live/data';
 import { dayLabel, hm, shortWhen } from '@/lib/live/time';
-import { matchView, type MatchView } from '@/lib/live/view';
+import { matchView, matchWhere, tournamentName, type MatchView } from '@/lib/live/view';
 import { FORMAT_CHAPTERS } from '@/lib/nav';
 import { PageCtx } from '@/lib/page';
 import { assetSrc, dotDate, shortOf, sv, teamVars } from '@/lib/site';
 import type { TeamLike } from '@/lib/types';
 
-export const revalidate = 60;
+export const revalidate = 30;
+
+/** seed slug of the 2027 Kickoff Japan qualifier (used when the overview does not list it) */
+const JP_QUALIFIER_SLUG = 'kickoff-2027-japan-qualifier';
 
 /** <img> for the operator-provided home images (registers the credit). */
 function homeImg(ctx: PageCtx, im: HomeImage, { cls = '', sizes = '100vw', eager = false, alt }: { cls?: string; sizes?: string; eager?: boolean; alt?: string } = {}) {
@@ -56,7 +61,14 @@ export default async function HomePage() {
   const recent = view(ov.recent);
   const nextMatch = upcoming.find((m) => m.start && !m.tbd && Date.parse(m.start) > now) || null;
 
-  const dates = keyDates(site.japan, fmt);
+  // brackets: the featured / live one (hero link) and the Japan qualifier (the 「日本予選 Finals」 key date links to it)
+  const fb = await getFeaturedBracket(ov);
+  const jpSlug =
+    japanQualifierSlug(ov.tournaments) ||
+    (fb && japanQualifierSlug([fb.tournament])) ||
+    (ov.configured && (await getTournamentPage(JP_QUALIFIER_SLUG)).tournament ? JP_QUALIFIER_SLUG : null);
+  const jpHref = jpSlug ? `/live/${jpSlug}` : null;
+  const dates = keyDates(site.japan, fmt).map((k) => (k.kind === 'japan' && jpHref ? { ...k, href: jpHref } : k));
   const nextEv = nextKeyDate(dates, now);
   for (const k of dates) ctx.fact(`${k.label}(${k.place})の日程`, { status: k.status, sources: k.sources });
 
@@ -76,7 +88,11 @@ export default async function HomePage() {
       <Link className="h-next h-next--live ld" style={sv({ '--i': 6 })} href="/live">
         <span className="h-next-k"><StatusPill status="live" /><span>{live.length > 1 ? `${live.length}試合 配信中` : '配信中'}</span></span>
         <span className="h-next-t">{m.t1.name} <i>vs</i> {m.t2.name}</span>
-        <span className="h-next-m">{[m.tournament?.name, m.round].filter(Boolean).join(' · ')}</span>
+        <span className="h-next-m">{[matchWhere(m).event, m.round].filter(Boolean).join(' · ')}</span>
+        <span className="h-next-score">
+          <b className="en">{m.s1 ?? 0}-{m.s2 ?? 0}</b>
+          {liveMapLine(m) ? <span>{liveMapLine(m)}</span> : null}
+        </span>
         <Go />
       </Link>
     );
@@ -104,6 +120,18 @@ export default async function HomePage() {
       </Link>
     );
   }
+
+  // compact link to the featured bracket (unless the card above already goes there)
+  const bkHref = fb ? `/live/${fb.tournament.slug}` : null;
+  const cardHref = live.length ? null : nextEv && (!nextMatch || Date.parse(nextMatch.start!) >= Date.parse(nextEv.startIso)) ? nextEv.href : null;
+  const bracketLink =
+    fb && bkHref && bkHref !== cardHref ? (
+      <Link className="h-bk ld" style={sv({ '--i': 7 })} href={bkHref}>
+        <span className="h-bk-k en">Bracket</span>
+        <span className="h-bk-t">{fb.tournament.short_name || tournamentName(fb.tournament)} トーナメント表</span>
+        <Arrow />
+      </Link>
+    ) : null;
 
   const hero = (
     <section className="h-hero" aria-labelledby="h-hero-t">
@@ -133,7 +161,10 @@ export default async function HomePage() {
             <Link className="btn btn--solid" href="/format">VCTのしくみ <Arrow /></Link>
           </div>
         </div>
-        {nextCard}
+        <div className="h-side">
+          {nextCard}
+          {bracketLink}
+        </div>
       </div>
       <a className="h-scroll" href="#explore" aria-label="4つの入口へ">
         <span className="en">Scroll</span>
@@ -234,7 +265,7 @@ export default async function HomePage() {
     const left = live.length
       ? (
         <div className="h-col-stack">
-          {col('Now Live', '配信中', rows(live.slice(0, 3), false))}
+          {col('Now Live', '配信中', <div className="lcs h-lcs">{live.slice(0, 2).map((m) => <LiveCard key={m.id} m={m} stream={false} />)}</div>)}
           {soon.length ? col('Up Next', '次の試合', rows(soon, true)) : null}
         </div>
       )
@@ -255,6 +286,7 @@ export default async function HomePage() {
       }
     >
       {ov.fixture ? <p className="fixture-note">DEV_LIVE_FIXTURE=1：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
+      {ov.configured && (live.length || (nextMatch && Date.parse(nextMatch.start!) - now < 3 * 3600e3)) ? <LiveRefresher cls="h-refresh" /> : null}
       {matchBody}
     </Section>
   );
