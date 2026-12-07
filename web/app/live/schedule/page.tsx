@@ -29,7 +29,7 @@ export default async function SchedulePage() {
   const list = data.matches.map((m) => matchView(site, m, data.tournaments));
   return (
     <SiteShell ctx={ctx} current="live">
-      <LiveHead en="Schedule" jp="日程" lead={data.configured ? 'これからの試合。時間はすべて日本時間です。' : '日程は準備中です。'} refresh={data.configured} />
+      <LiveHead en="Schedule" back jp="日程" lead={data.configured ? 'これからの試合。時間はすべて日本時間です。' : '日程は準備中です。'} refresh={data.configured} />
       <FixtureNote on={data.fixture} />
       <Section id="schedule" tone="dark" cls="sec--tight lv-board">
         {!data.configured ? (

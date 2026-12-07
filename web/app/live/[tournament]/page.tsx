@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Bracket } from '@/components/live/Bracket';
 import { DayGroups } from '@/components/live/Boards';
+import { BackToLive } from '@/components/live/BackToLive';
 import { FixtureNote } from '@/components/live/LiveHead';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { LiveTabs } from '@/components/live/LiveTabs';
@@ -59,6 +60,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
     return (
       <SiteShell ctx={ctx} current="live" parent="/live/tournaments" leaf="大会">
         <section className="lh">
+          <div className="wrap lh-back"><BackToLive /></div>
           <div className="wrap lh-row">
             <div className="lh-titles">
               <p className="lh-en en" aria-hidden="true">Tournament</p>
@@ -202,6 +204,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
     <SiteShell ctx={ctx} current="live" parent="/live/tournaments" leaf={t.short_name || name}>
       <section className="lh tp-head">
         <div className="wrap">
+          <div className="lh-back ld"><BackToLive /></div>
           <p className="tp-k ld">
             <span className="en">Tournament</span>
             <StatusPill status={t.status === 'live' ? (live ? 'live' : 'upcoming') : t.status} />

@@ -1,13 +1,14 @@
 // Teams entrance (teamsIndexPage)
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Go } from '@/components/ui/primitives';
 import { Hero, SecHead, Section } from '@/components/ui/sections';
 import { getSiteData } from '@/lib/data';
-import { japanTeams, pacificOrder } from '@/lib/derive';
+import { japanTeams, pacificOrder, teamLogoFile } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
-import { shortOf, sv, teamVars } from '@/lib/site';
+import { assetSrc, shortOf, sv, teamVars } from '@/lib/site';
 import type { TeamLike } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -25,9 +26,14 @@ export default async function TeamsPage() {
     <Link className="card entry-card rv" href={href} style={sv({ '--d': d })}>
       <div className="slot slot--16x9">
         <div className="entry-tiles" aria-hidden="true">
-          {tilesList.slice(0, 8).map((t) => (
-            <span key={t.slug} style={sv(teamVars(t.team_color))}>{shortOf(t)}</span>
-          ))}
+          {tilesList.slice(0, 8).map((t) => {
+            const f = teamLogoFile(site, t.slug);
+            return (
+              <span key={t.slug} style={sv(teamVars(t.team_color))}>
+                {f ? <img src={assetSrc(f)!} alt="" loading="lazy" decoding="async" /> : shortOf(t)}
+              </span>
+            );
+          })}
         </div>
       </div>
       <div className="entry-body">
@@ -45,7 +51,7 @@ export default async function TeamsPage() {
       <Section id="choose" tone="cream" num="01" head={<SecHead id="choose" kicker="Choose" en="Two Ways In" jp="地域からえらぶ" />}>
         <div className="grid grid--2">
           {bigCard('/teams/pacific', 'Pacific', 'Pacific パートナー', `${pac.length}チーム。2027〜2028年のパートナー。`, pac.map((x) => x.team), 0)}
-          {bigCard('/teams/japan', 'Japan', '日本チーム', `${jp.length}チーム。オープン予選からPacificへ。`, jpTiles, 1)}
+          {bigCard('/teams/japan', 'Japan', '日本チーム', `${jpTiles.length}チーム。オープン予選からPacificへ。`, jpTiles, 1)}
         </div>
       </Section>
       <Section id="others" tone="dark" cls="sec--tight" head={<SecHead id="others" kicker="Other Regions" en="Coming Soon" jp="ほかの地域は準備中" />}>

@@ -1,5 +1,5 @@
 // /live — the hub: 「今やってる試合」 (NOW LIVE stage: score, maps, stream; tabs when several) or, with nothing live,
-// the NEXT MATCH stage (JST start, flip countdown); 「この後の試合」 as a horizontal row; then the ways on: each
+// the NEXT MATCH stage (JST start, flip countdown); then the ways on: each
 // featured tournament (bracket teaser), 日程 and 結果. No full bracket / schedule / results here (they have their
 // own pages). ISR (30 s) + revalidatePath('/live') on every admin save / ingest; refreshes itself (Realtime + 60 s).
 import type { Metadata } from 'next';
@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { FixtureNote, LiveHead } from '@/components/live/LiveHead';
 import { LiveTabs } from '@/components/live/LiveTabs';
-import { MatchCard } from '@/components/live/MatchCard';
 import { LiveStage, NextStage } from '@/components/live/StageCard';
 import { TournamentTile } from '@/components/live/TournamentTile';
 import { TeamMark } from '@/components/live/bits';
@@ -83,8 +82,6 @@ export default async function LivePage() {
     );
   }
 
-  // ------------------------------------------------------------ after this
-  const after = upcoming.filter((m) => m.id !== next?.id).slice(0, 8);
 
   // ------------------------------------------------------------ ways on
   const featured = ov.featured.slice(0, 3);
@@ -112,30 +109,6 @@ export default async function LivePage() {
         <div className="wrap">{stage}</div>
       </section>
 
-      {after.length ? (
-        <Section
-          id="after"
-          tone="surface"
-          cls="sec--tight hub-after"
-          head={
-            <div className="sec-head-row">
-              <SecHead id="after" kicker="Up Next" en="Coming Up" jp="この後の試合" />
-              <Link className="link-arrow rv" href="/live/schedule">日程をすべて見る <Arrow /></Link>
-            </div>
-          }
-        >
-          <div className="hrow" role="region" aria-label="この後の試合(横にスクロールできます)" tabIndex={0}>
-            {after.map((m, i) => (
-              <MatchCard key={m.id} m={m} now={now} showDate d={i} cls="rv" />
-            ))}
-            <Link className="hrow-more rv" href="/live/schedule" style={{ ['--d' as string]: after.length }}>
-              <span className="en">Schedule</span>
-              日程をすべて見る
-              <Go />
-            </Link>
-          </div>
-        </Section>
-      ) : null}
 
       <Section id="explore" tone="dark" cls="sec--tight hub-nav-sec" head={<SecHead id="explore" kicker="Explore" en="Events & More" jp="大会・日程・結果" />}>
         <div className="hub-nav">

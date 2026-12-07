@@ -763,3 +763,21 @@ a.stg-team:hover .tm{transform:scale(1.04)}
 .sec--cream .lc{--fg:var(--cream);--sub:#A3ADA6;--rule:rgba(236,232,225,.14);--rule-strong:rgba(236,232,225,.34);--logo-shadow:none;background:#1B242E;color:var(--cream);color-scheme:dark}
 .sec--cream .lc .link-arrow{color:var(--cream)}
 @media (max-width:599px){.tp-facts-line{display:grid;gap:2px}.tp-facts-line li + li::before{content:none}}
+
+/* 「← LIVE に戻る」 pill (LIVE sub pages) */
+.lh-back{position:relative;z-index:2;margin-bottom:18px}
+.tp-head .lh-back{padding:0;margin-bottom:16px}
+.back-live{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 6px;border:1px solid rgba(236,232,225,.22);border-radius:999px;background:rgba(31,39,49,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--cream);text-decoration:none;overflow:hidden;isolation:isolate;transition:border-color .25s,transform .25s}
+.back-live::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:translateX(-101%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.bl-arrow{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;transition:transform .3s,background .3s}
+.bl-dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,70,85,.6);animation:bl-pulse 1.8s infinite}
+.bl-en{font-size:18px;letter-spacing:.08em;line-height:1}
+.bl-jp{font-size:12px;font-weight:700;letter-spacing:.06em;color:#A3ADA6;transition:color .25s}
+.back-live:hover,.back-live:focus-visible{border-color:var(--red)}
+.back-live:hover::before,.back-live:focus-visible::before{transform:none}
+.back-live:hover .bl-arrow,.back-live:focus-visible .bl-arrow{transform:translateX(-3px);background:rgba(15,25,35,.35)}
+.back-live:hover .bl-dot,.back-live:focus-visible .bl-dot{background:#fff}
+.back-live:hover .bl-jp,.back-live:focus-visible .bl-jp{color:#fff}
+.back-live:active{transform:scale(.97)}
+@keyframes bl-pulse{0%{box-shadow:0 0 0 0 rgba(255,70,85,.6)}70%{box-shadow:0 0 0 8px rgba(255,70,85,0)}100%{box-shadow:0 0 0 0 rgba(255,70,85,0)}}
+@media (prefers-reduced-motion:reduce){.bl-dot{animation:none}.back-live,.back-live::before,.bl-arrow{transition:none}}
