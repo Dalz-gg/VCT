@@ -19,18 +19,18 @@ const PF: Record<string, string> = { twitch: 'Twitch', youtube: 'YouTube', other
 export { PlatformIcon };
 
 /** Small square stream / VOD links (icon + platform). */
-/** Stream / VOD buttons: they open the match page's embedded player (#watch), never the external site. */
-export function StreamLinks({ list, href, vod = false, max = 2 }: { list: StreamInfo[]; href: string; vod?: boolean; max?: number }) {
+/** Small square stream / VOD buttons: open YouTube / Twitch directly (the app on phones). */
+export function StreamLinks({ list, vod = false, max = 2 }: { list: StreamInfo[]; vod?: boolean; max?: number }) {
   if (!list.length) return null;
   const seen = new Set<string>();
   const uniq = list.filter((s) => (seen.has(s.platform) ? false : (seen.add(s.platform), true))).slice(0, max);
   return (
     <span className="mc-streams">
       {uniq.map((s) => (
-        <Link key={s.url} className={`mc-st mc-st--${s.platform}`} href={`${href}#watch`} aria-label={`${vod ? 'アーカイブ' : '配信'}をこのサイトで見る：${s.label}`}>
+        <a key={s.url} className={`mc-st mc-st--${s.platform}`} href={s.url} target="_blank" rel="noopener" aria-label={`${vod ? 'アーカイブ' : '配信'}を${PF[s.platform] || '配信ページ'}で開く：${s.label}`}>
           <PlatformIcon p={s.platform} />
           <span>{vod ? 'VOD' : PF[s.platform] || '配信'}</span>
-        </Link>
+        </a>
       ))}
     </span>
   );
@@ -110,7 +110,7 @@ export function MatchCard({ m, now, showDate = false, showTournament = true, d =
           {where ? <span className="mc-ev">{where}</span> : null}
           {m.round ? <span className="mc-round">{m.round}</span> : null}
         </span>
-        {done ? <StreamLinks list={m.vods} href={m.href} vod max={1} /> : <StreamLinks list={m.streams} href={m.href} />}
+        {done ? <StreamLinks list={m.vods} vod max={1} /> : <StreamLinks list={m.streams} />}
         <span className="mc-go arrow" aria-hidden="true">→</span>
       </footer>
       <Link className="mc-link" href={m.href} aria-label={`${label} の試合ページ`} />

@@ -11,8 +11,9 @@ import { Empty, StatusPill, TeamMark, isLate } from '@/components/live/bits';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { MatchStats, type StatMap, type StatTeam, type StatViewRow } from '@/components/live/MatchStats';
 import { StageBg } from '@/components/live/StageCard';
+import { BackBtn } from '@/components/live/BackToLive';
 import { StreamPlayer } from '@/components/live/StreamPlayer';
-import { SoonPanel } from '@/components/ui/primitives';
+import { Go, SoonPanel } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
 import { getSiteData } from '@/lib/data';
 import { mapWinner } from '@/lib/live/bracket';
@@ -208,21 +209,31 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       </Section>
 
       <Section id="more" tone="surface" cls="sec--tight">
-        {next.length ? (
-          <ul className="mnext">
-            {next.map(({ x, as }) => (
-              <li key={x.id}>
-                <Link className="link-arrow" href={`/matches/${x.id}`}>
-                  {as}は {x.round_label || '次の試合'} へ <span className="arrow" aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <div className="btns">
-          {t ? <Link className="btn btn--sm" href={`/live/${t.slug}`}>トーナメント表 <span className="arrow" aria-hidden="true">→</span></Link> : null}
-          <Link className="btn btn--sm" href={m.status === 'finished' ? '/live/results' : '/live/schedule'}>{m.status === 'finished' ? '結果の一覧' : '日程の一覧'} <span className="arrow" aria-hidden="true">→</span></Link>
-          <Link className="btn btn--sm" href="/live">LIVE <span className="arrow" aria-hidden="true">→</span></Link>
+        <div className="mmore">
+          {next.length ? (
+            <div className="mmore-blk">
+              <p className="mmore-h"><span className="en">Next</span>この試合のあと</p>
+              <ul className="mnext">
+                {next.map(({ x, as }) => (
+                  <li key={x.id}>
+                    <Link className="mnext-card" href={`/matches/${x.id}`}>
+                      <span className="mnext-as">{as}</span>
+                      <span className="mnext-t">{x.round_label || '次の試合'}</span>
+                      <Go />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <nav className="mmore-blk" aria-label="もどる">
+            <p className="mmore-h"><span className="en">Back</span>もどる</p>
+            <div className="btns">
+              <BackBtn href={m.status === 'finished' ? '/live/results' : '/live/schedule'}>{m.status === 'finished' ? '結果' : '日程'}</BackBtn>
+              {t ? <BackBtn href={`/live/${t.slug}`}>トーナメント表</BackBtn> : null}
+              <BackBtn href="/live">LIVE</BackBtn>
+            </div>
+          </nav>
         </div>
       </Section>
     </SiteShell>

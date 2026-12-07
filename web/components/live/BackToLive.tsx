@@ -1,15 +1,23 @@
-// 「← LIVE」 pill shown at the top of the LIVE sub pages (schedule / results / events / a tournament).
+// Back buttons of the LIVE pages: the site's outline button with a left arrow (the arrow nudges left on hover).
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
-export function BackToLive({ cls = '' }: { cls?: string }) {
+export function BackBtn({ href, children, cls = '' }: { href: string; children: ReactNode; cls?: string }) {
   return (
-    <Link className={`back-live${cls ? ` ${cls}` : ''}`} href="/live" aria-label="LIVE のページに戻る">
-      <span className="bl-arrow" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" /></svg>
-      </span>
-      <span className="bl-dot" aria-hidden="true" />
+    <Link className={`btn btn--sm btn--back${cls ? ` ${cls}` : ''}`} href={href}>
+      <span className="arrow" aria-hidden="true">←</span>
+      <span>{children}</span>
+    </Link>
+  );
+}
+
+/** 「← LIVE」 at the top of the LIVE sub pages (schedule / results / events / a tournament). */
+export function BackToLive() {
+  return (
+    <Link className="btn btn--sm btn--back back-live" href="/live" aria-label="LIVE のページに戻る">
+      <span className="arrow" aria-hidden="true">←</span>
       <span className="bl-en en">LIVE</span>
-      <span className="bl-jp">に戻る</span>
+      <span className="bl-dot" aria-hidden="true" />
     </Link>
   );
 }

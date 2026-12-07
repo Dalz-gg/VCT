@@ -257,7 +257,15 @@ a.mh-team .mh-name{text-decoration:underline;text-decoration-color:var(--rule-st
 .mcard-score .w{color:var(--fg)}
 .mcard-score small{font-size:12px;letter-spacing:.06em;margin:0 6px;vertical-align:middle;font-family:var(--f-jp);font-weight:700}
 .mcard-pick{margin-top:10px;font-size:12px;color:var(--sub)}
-.mnext{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:16px}
+.mmore{display:grid;gap:36px}
+.mmore-h{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--sub)}
+.mmore-h .en{font-size:20px;letter-spacing:.1em;color:var(--red)}
+.mnext{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.mnext-card{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 14px 12px 18px;border-left:3px solid var(--red);background:var(--surface-2,#1F2731);color:var(--cream);text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);transition:transform .3s var(--ease),background-color .3s}
+.mnext-as{flex:none;padding:3px 8px;border:1px solid rgba(236,232,225,.3);font-size:12px;font-weight:700;letter-spacing:.06em}
+.mnext-t{flex:1;min-width:0;font-weight:700;font-size:15px}
+.mnext-card:hover{transform:translateY(-2px);background:#263140}
+.mnext-card:hover .go{background:var(--red);color:#fff}
 
 /* stats tables */
 .ms-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
@@ -430,7 +438,7 @@ a.mh-team .mh-name{text-decoration:underline;text-decoration-color:var(--rule-st
 .lt-tab{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--sub);text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .3s var(--ease)}
 .lt-tab:hover{color:var(--fg)}
 .lt-tab[aria-selected="true"]{color:var(--fg)}
-.lt-badge{min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(236,232,225,.12);font-size:11px;font-weight:700;letter-spacing:0;color:inherit}
+.lt-badge{min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:0;background:rgba(236,232,225,.12);font-size:11px;font-weight:700;letter-spacing:0;color:inherit}
 .lt-live{width:7px;height:7px;border-radius:50%;background:var(--red);animation:livePulse 1.8s ease-out infinite}
 .lt-ind{position:absolute;left:0;bottom:0;width:0;height:3px;background:var(--red);pointer-events:none;opacity:0;transition:transform .4s var(--ease),width .4s var(--ease),opacity .2s}
 .lt.is-ready .lt-ind{opacity:1}
@@ -764,38 +772,28 @@ a.stg-team:hover .tm{transform:scale(1.04)}
 .sec--cream .lc .link-arrow{color:var(--cream)}
 @media (max-width:599px){.tp-facts-line{display:grid;gap:2px}.tp-facts-line li + li::before{content:none}}
 
-/* 「← LIVE に戻る」 pill (LIVE sub pages) */
+/* Back buttons (← LIVE / ← 結果 …): the site's outline .btn with a left arrow */
 .lh-back{position:relative;z-index:2;margin-bottom:18px}
 .tp-head .lh-back{padding:0;margin-bottom:16px}
-.back-live{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 6px;border:1px solid rgba(236,232,225,.22);border-radius:999px;background:rgba(31,39,49,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--cream);text-decoration:none;overflow:hidden;isolation:isolate;transition:border-color .25s,transform .25s}
-.back-live::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);transform:translateX(-101%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.bl-arrow{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;transition:transform .3s,background .3s}
-.bl-dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,70,85,.6);animation:bl-pulse 1.8s infinite}
+.btn--back{gap:10px;padding:0 18px 0 14px}
+.btn--back .arrow{color:var(--red);transition:transform .3s var(--ease),color .3s}
+.btn--back:hover .arrow,.btn--back:focus-visible .arrow{color:#fff;transform:translateX(-4px)}
+.back-live{color:var(--cream)}
 .bl-en{font-size:18px;letter-spacing:.08em;line-height:1}
-.bl-jp{font-size:12px;font-weight:700;letter-spacing:.06em;color:#A3ADA6;transition:color .25s}
-.back-live:hover,.back-live:focus-visible{border-color:var(--red)}
-.back-live:hover::before,.back-live:focus-visible::before{transform:none}
-.back-live:hover .bl-arrow,.back-live:focus-visible .bl-arrow{transform:translateX(-3px);background:rgba(15,25,35,.35)}
-.back-live:hover .bl-dot,.back-live:focus-visible .bl-dot{background:#fff}
-.back-live:hover .bl-jp,.back-live:focus-visible .bl-jp{color:#fff}
-.back-live:active{transform:scale(.97)}
-@keyframes bl-pulse{0%{box-shadow:0 0 0 0 rgba(255,70,85,.6)}70%{box-shadow:0 0 0 8px rgba(255,70,85,0)}100%{box-shadow:0 0 0 0 rgba(255,70,85,0)}}
-@media (prefers-reduced-motion:reduce){.bl-dot{animation:none}.back-live,.back-live::before,.bl-arrow{transition:none}}
+.bl-dot{width:6px;height:6px;background:var(--red);animation:blink 1.2s steps(2,end) infinite}
+.back-live:hover .bl-dot{background:#fff}
+@media (prefers-reduced-motion:reduce){.bl-dot{animation:none}}
 
-/* Player: big play button on the poster + 「アプリで開く」 icon row under the player */
-.sp-play{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 22px 0 8px;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:14px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:transform .2s,box-shadow .3s;box-shadow:0 0 0 0 rgba(255,70,85,.45)}
-.sp-play-i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(15,25,35,.28)}
-.sp-play:hover,.sp-play:focus-visible{transform:scale(1.04);box-shadow:0 0 0 10px rgba(255,70,85,.12)}
-.sp-play:active{transform:scale(.97)}
-.sp-play:disabled{opacity:.6;cursor:default}
+/* Player bar: stream tabs on the left, square app buttons (open in YouTube / Twitch) on the right */
+.sp-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule)}
+.sp-bar .sp-tabs{border-bottom:0;min-width:0}
+.sp-apps{display:flex;gap:6px;margin-left:auto;padding-bottom:8px}
+.sp-app{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(236,232,225,.26);color:var(--cream);transition:border-color .25s,background-color .25s}
+.sp-app svg{width:18px;height:18px}
+.sp-app--twitch svg{color:#A970FF}
+.sp-app--youtube svg{color:#FF4E5B}
+.sp-app:hover,.sp-app:focus-visible{border-color:var(--red);background:rgba(255,70,85,.14)}
+.sp-app:active{transform:translateY(1px)}
 .sp-poster-note{max-width:22em;font-size:13px;line-height:1.7;color:#A3ADA6}
-.sp-apps{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 2px 0}
-.sp-apps-l{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--sub,#8B978F)}
-.sp-apps-i{display:flex;gap:8px}
-.sp-app{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;background:#394656;transition:transform .2s,filter .2s}
-.sp-app svg{width:20px;height:20px}
-.sp-app--youtube{background:#FF0033}
-.sp-app--twitch{background:#9146FF}
-.sp-app:hover,.sp-app:focus-visible{transform:translateY(-2px) scale(1.05);filter:brightness(1.1)}
-.sp-app:active{transform:scale(.95)}
-@media (prefers-reduced-motion:reduce){.sp-play,.sp-app{transition:none}}
+.stg-stream .sp-bar{border-bottom-color:rgba(236,232,225,.12);padding-right:8px}
+.stg-stream .sp-apps{padding-top:8px}
