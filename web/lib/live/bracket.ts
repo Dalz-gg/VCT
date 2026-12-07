@@ -1,6 +1,6 @@
-// Series / bracket logic: winners, auto-advance to the next match slots, bracket layout (desktop),
-// round list (mobile switcher), standings for group / swiss stages. Pure (unit-tested).
-import type { BracketSide, Match, MatchMap } from './types.ts';
+// Series / bracket logic: winners, auto-advance to the next match slots, bracket layout (all screen sizes),
+// rounds, the match to bring into view, standings for group / swiss stages. Pure (unit-tested).
+import type { BracketSide, Match, MatchMap, Tournament } from './types.ts';
 
 type Side = 1 | 2;
 type MatchLike = Pick<Match, 'status' | 'score1' | 'score2' | 'best_of'>;
@@ -126,7 +126,7 @@ export function roundsOf(matches: Match[]): Round[] {
   return rounds;
 }
 
-/** Round to show first on mobile: a live round, else the round of the next upcoming match, else the last round. */
+/** Round to show first (live round, else next upcoming): a live round, else the round of the next upcoming match, else the last round. */
 export function defaultRoundIndex(rounds: Round[]): number {
   const live = rounds.findIndex((r) => r.live);
   if (live >= 0) return live;
@@ -145,10 +145,38 @@ export function defaultRoundIndex(rounds: Round[]): number {
   return best >= 0 ? best : Math.max(0, rounds.length - 1);
 }
 
+/** Match to bring into view first: a live one, else the next upcoming one (earliest start), else the last one. */
+export function focusMatchId(matches: Pick<Match, 'id' | 'status' | 'start_time'>[]): number | null {
+  if (!matches.length) return null;
+  const live = matches.find((m) => m.status === 'live');
+  if (live) return live.id;
+  const up = matches
+    .filter((m) => m.status === 'upcoming')
+    .sort((a, b) => (a.start_time || '9999').localeCompare(b.start_time || '9999') || a.id - b.id)[0];
+  if (up) return up.id;
+  return [...matches].sort((a, b) => (a.start_time || '').localeCompare(b.start_time || '') || a.id - b.id).at(-1)!.id;
+}
+
+/** The elimination stage to show as "the" bracket of a tournament: the one with the live / next match, else the first.
+ *  Without elimination stages, matches that carry bracket positions; null when there is nothing to draw. */
+export function bracketStage(t: Pick<Tournament, 'stages'>, matches: Match[]): { key: string; label: string; matches: Match[] } | null {
+  const groups = (t.stages || [])
+    .filter((s) => s.format === 'double_elim' || s.format === 'single_elim')
+    .map((s) => ({ key: s.key, label: s.label, matches: matches.filter((m) => m.stage === s.key) }))
+    .filter((g) => g.matches.length);
+  if (!groups.length) {
+    if ((t.stages || []).length) return null;
+    const b = matches.filter((m) => m.bracket_side || m.bracket_round);
+    return b.length ? { key: 'other', label: '', matches: b } : null;
+  }
+  const f = focusMatchId(matches);
+  return groups.find((g) => g.matches.some((m) => m.id === f)) || groups[0];
+}
+
 /** 「アッパー準決勝」→「準決勝」 for chips grouped under their side. */
 export const shortRoundLabel = (label: string) => label.replace(/^(アッパー|ローワー|Upper|Lower)\s*/i, '') || label;
 
-// ------------------------------------------------------------------ layout (desktop bracket)
+// ------------------------------------------------------------------ layout (bracket, every screen size)
 
 export interface LayoutOpts {
   w: number;
@@ -157,13 +185,17 @@ export interface LayoutOpts {
   rowGap: number;
   sectionGap: number;
   headerH: number;
+  /** row for the side label (アッパー / ローワー) above each side's round headers */
+  sideH: number;
 }
-export const DEFAULT_LAYOUT: LayoutOpts = { w: 212, h: 84, colGap: 44, rowGap: 18, sectionGap: 44, headerH: 34 };
+export const DEFAULT_LAYOUT: LayoutOpts = { w: 204, h: 88, colGap: 36, rowGap: 16, sectionGap: 40, headerH: 34, sideH: 30 };
 
 export interface LayoutBox { id: number; x: number; y: number; side: BracketSide; round: number }
 export interface LayoutLine { from: number; to: number; d: string; state: 'done' | 'live' | 'todo' }
 export interface LayoutHeader { x: number; y: number; label: string; side: BracketSide; first: boolean }
+export interface LayoutSection { side: BracketSide; y: number; h: number }
 export interface BracketLayout {
+  sections: LayoutSection[];
   width: number;
   height: number;
   opts: LayoutOpts;
@@ -176,15 +208,20 @@ export function layoutBracket(matches: Match[], o: LayoutOpts = DEFAULT_LAYOUT):
   const rounds = roundsOf(matches);
   const pos = new Map<number, LayoutBox>();
   const headers: LayoutHeader[] = [];
+  const sections: LayoutSection[] = [];
   const step = o.h + o.rowGap;
   const colsOf = (side: BracketSide) => rounds.filter((r) => r.side === side).length;
   const sideCols = Math.max(colsOf('upper'), colsOf('lower'));
   const feedersOf = (id: number) => matches.filter((m) => m.next_match_id === id && pos.has(m.id));
+  // side labels only when there is more than one side (a single elimination bracket has none)
+  const sideH = new Set(rounds.filter((r) => r.side !== 'final').map((r) => r.side)).size > 1 ? o.sideH : 0;
   let top = 0;
   for (const side of SIDE_ORDER) {
     const rs = rounds.filter((r) => r.side === side);
     if (!rs.length) continue;
     if (side === 'final') continue; // placed after the others (its feeders come from both sides)
+    const secTop = top;
+    top += sideH;
     const y0 = top + o.headerH;
     let bottom = y0;
     rs.forEach((r, ci) => {
@@ -202,6 +239,7 @@ export function layoutBracket(matches: Match[], o: LayoutOpts = DEFAULT_LAYOUT):
         bottom = Math.max(bottom, y + o.h);
       });
     });
+    sections.push({ side, y: secTop, h: bottom - secTop });
     top = bottom + o.sectionGap;
   }
   const finals = rounds.filter((r) => r.side === 'final');
@@ -236,7 +274,7 @@ export function layoutBracket(matches: Match[], o: LayoutOpts = DEFAULT_LAYOUT):
   }
   const width = boxes.length ? Math.max(...boxes.map((b) => b.x)) + o.w : 0;
   const height = boxes.length ? Math.max(...boxes.map((b) => b.y)) + o.h : 0;
-  return { width, height, opts: o, boxes, lines, headers };
+  return { width, height, opts: o, boxes, lines, headers, sections };
 }
 
 // ------------------------------------------------------------------ standings (group / swiss / round robin)

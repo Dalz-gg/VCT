@@ -32,6 +32,8 @@ export interface MatchView {
   tbd: boolean;
   bo: number | null;
   round: string;
+  /** stage label from the tournament's stages (「Playoffs・Finals」), '' when unknown */
+  stage: string;
   number: number | null;
   note: string | null;
   tournament: { slug: string; name: string } | null;
@@ -78,6 +80,7 @@ export function matchView(site: SiteData, m: Match, tournaments: Tournament[] | 
     tbd: !!m.time_tbd,
     bo: m.best_of,
     round: m.round_label || '',
+    stage: (m.stage && t?.stages?.find((s) => s.key === m.stage)?.label) || '',
     number: m.match_number,
     note: m.note,
     tournament: t ? { slug: t.slug, name: t.short_name || tournamentName(t) } : null,
@@ -90,4 +93,9 @@ export function matchView(site: SiteData, m: Match, tournaments: Tournament[] | 
 /** The map being played (live), else the last map with a score. */
 export function currentMap(maps: MatchMap[]): MatchMap | null {
   return maps.find((x) => x.status === 'live') || [...maps].reverse().find((x) => x.score1 != null || x.score2 != null) || null;
+}
+
+/** Which match this is: 「日本予選 Playoffs・Finals」 (tournament + stage) and the round 「アッパー準決勝」. */
+export function matchWhere(m: Pick<MatchView, 'tournament' | 'stage' | 'round'>): { event: string; round: string } {
+  return { event: [m.tournament?.name, m.stage].filter(Boolean).join(' '), round: m.round };
 }

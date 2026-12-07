@@ -69,6 +69,9 @@
   --gap:18px;
   --sec-y:88px;
   --cut:18px;
+  /* small team logos sit directly on the background (no box); on light sections a faint outline keeps
+     white logos readable */
+  --logo-shadow:none;
   --ease:cubic-bezier(.2,.75,.2,1);
 
   /* section theme defaults (dark) */
@@ -112,7 +115,7 @@ button{font:inherit;color:inherit}
 .sec{position:relative;padding:var(--sec-y) 0;background:var(--bg);color:var(--fg);overflow:hidden}
 .sec--dark{--bg:var(--navy);--fg:var(--cream);--sub:#A3ADA6;--card:var(--surface);--card-2:var(--surface-2);--rule:rgba(236,232,225,.14);--rule-strong:rgba(236,232,225,.34)}
 .sec--surface{--bg:var(--navy-2);--fg:var(--cream);--sub:#A3ADA6;--card:var(--surface);--card-2:var(--surface-2);--rule:rgba(236,232,225,.14);--rule-strong:rgba(236,232,225,.34)}
-.sec--cream{--bg:var(--cream);--fg:var(--ink);--sub:#59645E;--card:var(--paper);--card-2:#fff;--rule:rgba(15,25,35,.14);--rule-strong:rgba(15,25,35,.32);color-scheme:light}
+.sec--cream{--logo-shadow:drop-shadow(0 0 .7px rgba(15,25,35,.95)) drop-shadow(0 0 .7px rgba(15,25,35,.7));--bg:var(--cream);--fg:var(--ink);--sub:#59645E;--card:var(--paper);--card-2:#fff;--rule:rgba(15,25,35,.14);--rule-strong:rgba(15,25,35,.32);color-scheme:light}
 .sec--tight{padding:calc(var(--sec-y)*.55) 0}
 .sec + .sec--same{padding-top:0}
 
@@ -289,10 +292,10 @@ a.card:active .go{background:var(--red-2);color:#fff}
 .slot--3x4{aspect-ratio:3/4}
 .slot--21x9{aspect-ratio:21/9}
 .slot-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:rgba(236,232,225,.22);font-size:clamp(40px,8vw,88px);background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(236,232,225,.03) 14px 15px),linear-gradient(135deg,var(--surface),var(--navy))}
-.slot-team-logo{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--tc,#FF4655) 34%,transparent),transparent 68%),var(--card-2)}
+.slot-team-logo{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:var(--card-2)}
 .slot-team-logo > img{position:static;width:62%;height:62%;object-fit:contain;transition:transform .5s var(--ease)}
-.slot-team-logo .slot-text{font-family:var(--f-display);font-size:clamp(34px,7vw,64px);letter-spacing:.04em;line-height:1;color:var(--tca,var(--cream))}
-.sec--cream .slot-team-logo{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--tc,#FF4655) 26%,transparent),transparent 70%),var(--navy)}
+.slot-team-logo .slot-text{font-family:var(--f-display);font-size:clamp(34px,7vw,64px);letter-spacing:.04em;line-height:1;color:var(--cream)}
+.sec--cream .slot-team-logo{background:var(--navy)}
 .slot-photo{aspect-ratio:3/4;background:linear-gradient(180deg,color-mix(in srgb,var(--tc,#FF4655) 26%,var(--surface)) 0%,var(--surface) 70%)}
 .slot-photo .sil{position:absolute;left:50%;bottom:0;width:78%;transform:translateX(-50%);color:rgba(15,25,35,.55)}
 .slot-photo .slot-tag{position:absolute;left:12px;top:12px;font-family:var(--f-display);font-size:13px;letter-spacing:.14em;color:rgba(236,232,225,.6)}
@@ -331,7 +334,8 @@ a.card:active{transform:translateY(-2px)}
 /* リンクでないチームカード(ページ準備中・情報だけ)：平らに。矢印・塗り・切り欠きなし */
 .team-card:not(a){background:transparent;clip-path:none;box-shadow:inset 0 1px 0 var(--rule)}
 .team-card:not(a)::after{display:none}
-.team-card:not(a) .slot-team-logo{margin-top:12px;width:56%;opacity:.8}
+.team-card:not(a) .slot-team-logo{margin-top:12px;width:56%;opacity:.8;background:none}
+.team-card:not(a) .slot-team-logo > img{filter:var(--logo-shadow)}
 .team-card:not(a) .team-body{padding-left:0;padding-right:0}
 @media (min-width:768px){.team-body{padding:22px 24px 26px}.team-name{font-size:18px}}
 
@@ -524,8 +528,9 @@ a.tag:active{transform:translateY(1px)}
 .team-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 85% 10%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 60%);pointer-events:none}
 .team-hero-grid{position:relative;display:grid;gap:36px;align-items:center}
 @media (min-width:960px){.team-hero-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px}}
-.team-hero .slot-team-logo{width:112px;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);--card-2:var(--surface)}
-.team-hero .slot-team-logo .slot-text{font-size:40px}
+.team-hero .slot-team-logo{width:112px;background:none;overflow:visible}
+.team-hero .slot-team-logo > img{width:100%;height:100%}
+.team-hero .slot-team-logo .slot-text{font-size:40px;color:var(--cream)}
 .team-hero h1{font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(52px,10vw,112px);line-height:.92;letter-spacing:.01em;margin-top:24px;overflow-wrap:anywhere}
 .team-hero .kana{margin-top:10px;font-size:13px;color:var(--gray);letter-spacing:.14em}
 .team-hero .tags{margin-top:20px}
@@ -1207,8 +1212,8 @@ html:has(.ynav){scroll-padding-top:calc(var(--head-total) + 64px)}
 .ev-key{display:block;margin-bottom:8px;font-size:11px;letter-spacing:.3em;color:var(--red)}
 .ev-main{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:6px}
 .ev--hl .ev-title{font-size:clamp(19px,2.3vw,24px);font-weight:900;line-height:1.4;letter-spacing:.01em}
-.ev-logo{flex:none;width:56px;height:56px;padding:6px;background:rgba(236,232,225,.06)}
-.ev-logo img{width:100%;height:100%;object-fit:contain}
+.ev-logo{flex:none;width:56px;height:56px}
+.ev-logo img{width:100%;height:100%;object-fit:contain;filter:var(--logo-shadow)}
 .ev--hl .ev-text{margin-top:10px;color:rgba(236,232,225,.8)}
 .ev--hl .ev-teams{margin-top:14px;padding-bottom:0}
 

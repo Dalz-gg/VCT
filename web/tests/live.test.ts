@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { draftToMatch, draftToTournament, emptyMatch, emptyTournament, matchToDraft } from '../lib/admin/live-form.ts';
 import {
-  advancePlan, defaultRoundIndex, isDecided, layoutBracket, mapWinner, retractPlan, roundsOf, seriesFromMaps, seriesWinner, shortRoundLabel, slotPatch, standings, winsNeeded,
+  advancePlan, bracketStage, defaultRoundIndex, focusMatchId, isDecided, layoutBracket, mapWinner, retractPlan, roundsOf, seriesFromMaps, seriesWinner, shortRoundLabel, slotPatch, standings, winsNeeded,
 } from '../lib/live/bracket.ts';
 import { validateBundle } from '../lib/live/ingest.ts';
 import { aggregate, defaultSide, normAgent, parseNum, parseStatsTable, splitRows } from '../lib/live/stats.ts';
@@ -135,6 +135,29 @@ describe('rounds and layout', () => {
     assert.equal(L.lines.find((l) => l.from === 1)!.state, 'done');
     assert.equal(L.lines.find((l) => l.from === 7)!.state, 'live');
     assert.ok(L.width === 4 * step + L.opts.w && L.height > 0);
+  });
+  it('side label rows: upper and lower sections, none for a single elimination bracket', () => {
+    const L = layoutBracket(JP);
+    assert.deepEqual(L.sections.map((x) => x.side), ['upper', 'lower']);
+    assert.equal(L.sections[0].y, 0);
+    assert.ok(L.headers.find((h) => h.side === 'upper')!.y >= L.opts.sideH, 'round headers below the side label');
+    const S = layoutBracket([M(1, null, 1, 1, route(3, 1)), M(2, null, 1, 2, route(3, 2)), M(3, null, 2, 1)]);
+    assert.equal(S.headers[0].y, 0, 'no side label row for one side');
+  });
+  it('focus match: live, else the next upcoming, else the last one', () => {
+    assert.equal(focusMatchId(JP), JP.find((m) => m.status === 'live')!.id);
+    const noLive = JP.map((m) => (m.status === 'live' ? { ...m, status: 'finished' as const } : m));
+    assert.equal(focusMatchId(noLive), 8, 'match 8 (12/5 19:00) is the next one; matches without a time come last');
+    assert.equal(focusMatchId(JP.map((m) => ({ ...m, status: 'finished' as const }))), [...JP].sort((a, b) => (a.start_time || '').localeCompare(b.start_time || '') || a.id - b.id).at(-1)!.id);
+    assert.equal(focusMatchId([]), null);
+  });
+  it('bracket stage: the elimination stage with the focus match', () => {
+    const t = { stages: [{ key: 'groups', label: 'Groups', format: 'group' as const }, { key: 'playoffs', label: 'Playoffs', format: 'double_elim' as const }] };
+    const ms = JP.map((m) => ({ ...m, stage: 'playoffs' }));
+    assert.equal(bracketStage(t, ms)!.label, 'Playoffs');
+    assert.equal(bracketStage(t, ms)!.matches.length, JP.length);
+    assert.equal(bracketStage({ stages: [{ key: 'g', label: 'G', format: 'group' }] }, ms), null);
+    assert.equal(bracketStage({ stages: [] }, JP)!.matches.length, JP.filter((m) => m.bracket_side || m.bracket_round).length);
   });
   it('single elimination without sides / rounds still lays out', () => {
     const L = layoutBracket([M(1, null, 1, 1, route(3, 1)), M(2, null, 1, 2, route(3, 2)), M(3, null, 2, 1)]);

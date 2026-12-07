@@ -1,11 +1,13 @@
-// /live/[tournament] — header, bracket per stage (double / single elimination; group / swiss = standings + list),
-// all matches by day. ISR (60 s) + revalidatePath on admin saves; refreshes itself while matches are live.
+// /live/[tournament] — compact one-line header, then the bracket per stage right away (double / single elimination;
+// group / swiss = standings + list), all matches by day, then the description / streams.
+// ISR (30 s) + revalidatePath on admin saves; refreshes itself (Realtime + every 60 s) while the event is on.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Bracket } from '@/components/live/Bracket';
 import { DayGroup, Empty, MatchRow, StatusPill, TeamMark } from '@/components/live/bits';
+import { LiveCard } from '@/components/live/LiveCard';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { SoonPanel } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
@@ -18,7 +20,7 @@ import { FORMAT_JP, type Match, type StageDef } from '@/lib/live/types';
 import { matchView, teamView, tournamentName } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 
-export const revalidate = 60;
+export const revalidate = 30;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
@@ -69,6 +71,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
   const views = ms.map((m) => matchView(site, m, [t]));
   const vBy = new Map(views.map((v) => [v.id, v]));
   const live = ms.some((m) => m.status === 'live');
+  const liveViews = views.filter((v) => v.status === 'live');
   const streams = streamList(t.stream_urls);
   const stages = stagesOf(t.stages, ms);
   const days: [string, typeof views][] = [];
@@ -82,27 +85,14 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
 
   return (
     <SiteShell ctx={ctx} current="live" parent="/live" leaf={t.short_name || name}>
-      <section className="hero hero--plain th">
-        <div className="wrap hero-inner">
-          <span className="kicker ld">Tournament</span>
-          <h1 className="th-title ld" style={{ ['--i' as string]: 1 }}>{name}</h1>
-          {t.name_ja ? <p className="th-en ld" style={{ ['--i' as string]: 1 }}>{t.name}</p> : null}
-          <ul className="th-facts ld" style={{ ['--i' as string]: 2 }}>
+      <section className="hero hero--plain th th--compact">
+        <div className="wrap hero-inner th-row">
+          <h1 className="th-title ld">{name}</h1>
+          <ul className="th-facts ld" style={{ ['--i' as string]: 1 }}>
             <li><StatusPill status={t.status === 'live' ? (live ? 'live' : 'upcoming') : t.status} /> {ST[t.status]}</li>
             <li>{dateRange(t.start_date, t.end_date)}</li>
-            {t.location ? <li>{t.location}</li> : null}
           </ul>
-          {t.summary ? <p className="hero-lead ld" style={{ ['--i' as string]: 3 }}>{t.summary}</p> : null}
-          {streams.length ? (
-            <div className="btns ld" style={{ ['--i' as string]: 4 }}>
-              {streams.map((s) => (
-                <a key={s.url} className="btn btn--sm" href={s.url} target="_blank" rel="noopener">
-                  {s.label} <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          ) : null}
-          {live || t.status === 'live' ? <LiveRefresher poll={live ? 30_000 : 120_000} /> : null}
+          {live || t.status === 'live' ? <LiveRefresher cls="ld" /> : null}
         </div>
       </section>
 
@@ -115,10 +105,22 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
               key={def.key}
               id={`stage-${def.key}`}
               tone={i % 2 ? 'cream' : 'dark'}
-              cls="sec--tight"
-              head={<SecHead id={`stage-${def.key}`} kicker={FORMAT_JP[def.format] || 'Stage'} en={elim ? 'Bracket' : 'Stage'} jp={def.label} />}
+              cls={`sec--tight${i === 0 ? ' th-first' : ''}`}
+              labelledBy={elim}
+              head={
+                elim ? (
+                  <div className="bk-head">
+                    <h2 className="bk-title" id={`stage-${def.key}-h`}>
+                      <span className="bk-title-t">{def.label}</span>
+                      <span className="bk-title-k">{FORMAT_JP[def.format]}</span>
+                    </h2>
+                  </div>
+                ) : (
+                  <SecHead id={`stage-${def.key}`} kicker={FORMAT_JP[def.format] || 'Stage'} en="Stage" jp={def.label} />
+                )
+              }
             >
-              {elim ? <Bracket matches={matches} site={site} tournaments={[t]} /> : null}
+              {elim ? <Bracket matches={matches} site={site} tournaments={[t]} label={`${def.label} のトーナメント表`} /> : null}
               {table.length ? (
                 <div className="sd-wrap">
                   <table className="sd">
@@ -163,8 +165,18 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
         </Section>
       )}
 
+      {liveViews.length ? (
+        <Section id="now" tone="surface" cls="sec--tight" head={<SecHead id="now" kicker="Now Live" en="On Air" jp="配信中の試合" />}>
+          <div className="lcs">
+            {liveViews.map((m) => (
+              <LiveCard key={m.id} m={m} stream={false} />
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
       {ms.length ? (
-        <Section id="days" tone="surface" cls="sec--tight" head={<SecHead id="days" kicker="Schedule" en="By Day" jp="日程と結果" lead="時間は日本時間です。" />}>
+        <Section id="days" tone={stages.length % 2 ? 'cream' : 'surface'} cls="sec--tight" head={<SecHead id="days" kicker="Schedule" en="By Day" jp="日程と結果" lead="時間は日本時間です。" />}>
           {days.map(([k, list]) => (
             <DayGroup key={k} label={k === 'tbd' ? '日程未定' : dayLabel(list[0].start)}>
               {list.map((m) => (
@@ -175,8 +187,23 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
         </Section>
       ) : null}
 
-      <Section id="more" tone="dark" cls="sec--tight">
-        <div className="btns">
+      <Section id="about" tone="dark" cls="sec--tight th-about" head={<SecHead id="about" kicker="About" en="Event" jp="大会について" />}>
+        {t.name_ja ? <p className="th-en">{t.name}</p> : null}
+        <ul className="th-facts">
+          <li>{dateRange(t.start_date, t.end_date)}</li>
+          {t.location ? <li>{t.location}</li> : null}
+        </ul>
+        {t.summary ? <p className="th-sum">{t.summary}</p> : null}
+        {streams.length ? (
+          <div className="btns th-streams">
+            {streams.map((s) => (
+              <a key={s.url} className="btn btn--sm" href={s.url} target="_blank" rel="noopener">
+                {s.label} <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        ) : null}
+        <div className="btns th-more">
           <Link className="btn" href="/live">← LIVE トップ</Link>
           {t.region === 'Japan' ? <Link className="btn" href="/japan">日本予選のしくみ</Link> : null}
         </div>

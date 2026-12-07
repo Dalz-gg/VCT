@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { hm, shortWhen } from '@/lib/live/time';
-import type { MatchView, TeamView } from '@/lib/live/view';
+import { currentMap, type MatchView, type TeamView } from '@/lib/live/view';
 import { Countdown } from './Countdown';
 
 const tvars = (t: TeamView): CSSProperties => ({ ['--tc' as string]: t.tc, ['--tca' as string]: t.tca });
 
-/** Team logo (or short name in a team-colour box). */
+/** Team logo as-is (transparent PNG / SVG, fixed size, no box behind it), else the short name as plain text. */
 export function TeamMark({ t, size = 'sm' }: { t: TeamView; size?: 'xs' | 'sm' | 'md' | 'lg' }) {
   return (
     <span className={`tm tm--${size}${t.tbd ? ' tm--tbd' : ''}`} style={tvars(t)} aria-hidden="true">
@@ -29,7 +29,14 @@ export const isLate = (m: Pick<MatchView, 'status' | 'start' | 'tbd'>, now: numb
   m.status === 'upcoming' && !!m.start && !m.tbd && Date.parse(m.start) < now - 3600e3;
 
 /** Bracket box: header (time / status) + 2 team rows. A link to the match page. */
-export function MatchBox({ m, style }: { m: MatchView; style?: CSSProperties }) {
+/** 「MAP 2 Abyss 7-9」 for a live match (the map being played, else the last scored one). */
+export function liveMapLine(m: Pick<MatchView, 'maps'>): string {
+  const c = currentMap(m.maps);
+  if (!c) return '';
+  return `MAP ${c.map_order}${c.map_name ? ` ${c.map_name}` : ''} ${c.score1 ?? 0}-${c.score2 ?? 0}`;
+}
+
+export function MatchBox({ m, style, focus = false }: { m: MatchView; style?: CSSProperties; focus?: boolean }) {
   const row = (t: TeamView, s: number | null, side: 1 | 2) => (
     <span className={`bx-team${m.winner === side ? ' is-win' : m.winner ? ' is-lose' : ''}`}>
       <TeamMark t={t} size="xs" />
@@ -38,9 +45,17 @@ export function MatchBox({ m, style }: { m: MatchView; style?: CSSProperties }) 
     </span>
   );
   return (
-    <Link className={`bx bx--${m.status}`} href={m.href} style={style} aria-label={`${m.round} ${m.t1.name} 対 ${m.t2.name}${m.status === 'finished' ? ` ${m.s1}-${m.s2}` : ''}`}>
+    <Link
+      className={`bx bx--${m.status}`}
+      href={m.href}
+      style={style}
+      data-focus={focus ? '' : undefined}
+      aria-label={`${m.round} ${m.t1.name} 対 ${m.t2.name}${m.status === 'finished' ? ` ${m.s1}-${m.s2}` : m.status === 'live' ? ` 配信中 ${m.s1 ?? 0}-${m.s2 ?? 0} ${liveMapLine(m)}` : ''}`}
+    >
       <span className="bx-head">
-        <span className="bx-when">{m.number ? `M${m.number} · ` : ''}{shortWhen(m.start, m.tbd)}</span>
+        <span className="bx-when">
+          {m.status === 'live' && liveMapLine(m) ? <b className="bx-map">{liveMapLine(m)}</b> : <>{m.number ? `M${m.number} · ` : ''}{shortWhen(m.start, m.tbd)}</>}
+        </span>
         {m.status === 'live' ? <StatusPill status="live" /> : <span className="arrow" aria-hidden="true">→</span>}
       </span>
       {row(m.t1, m.s1, 1)}
@@ -60,6 +75,7 @@ export function MatchRow({ m, showTournament = true, showDate = false, now }: { 
   if (showTournament && m.tournament) meta.push(m.tournament.name);
   if (m.round) meta.push(m.round);
   if (m.bo) meta.push(`BO${m.bo}`);
+  const mapNow = m.status === 'live' ? liveMapLine(m) : '';
   const scored = done || m.status === 'live';
   const line = (t: TeamView, s: number | null, side: 1 | 2) => (
     <span className={`mrow-line${m.winner === side ? ' is-win' : m.winner ? ' is-lose' : ''}`}>
@@ -85,6 +101,7 @@ export function MatchRow({ m, showTournament = true, showDate = false, now }: { 
         <span className="mrow-body">
           {line(m.t1, m.s1, 1)}
           {line(m.t2, m.s2, 2)}
+          {mapNow ? <span className="mrow-map">{mapNow}</span> : null}
           <span className="mrow-meta">
             {meta.join(' · ')}
             {m.status === 'upcoming' && !late && !m.tbd && m.start ? <Countdown iso={m.start} prefix=" · " /> : null}
