@@ -12,7 +12,7 @@ import { BackToLive } from '@/components/live/BackToLive';
 import { FixtureNote } from '@/components/live/LiveHead';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { LiveTabs } from '@/components/live/LiveTabs';
-import { PlatformIcon } from '@/components/live/MatchCard';
+import { StreamPlayer } from '@/components/live/StreamPlayer';
 import { DayGroup, Empty, MatchRow, StatusPill, TeamMark } from '@/components/live/bits';
 import { Arrow, SoonPanel } from '@/components/ui/primitives';
 import { Section } from '@/components/ui/sections';
@@ -180,13 +180,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
           <div className="tp-watch">
             <p className="tp-side-h"><span className="en">Watch</span>配信</p>
             <div className="tp-streams">
-              {streams.map((s) => (
-                <a key={s.url} className={`tp-st mc-st--${s.platform}`} href={s.url} target="_blank" rel="noopener">
-                  <PlatformIcon p={s.platform} />
-                  <span>{s.label}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ))}
+              <StreamPlayer streams={streams} autoload={false} title={name} />
             </div>
           </div>
         ) : null}

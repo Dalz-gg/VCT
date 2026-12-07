@@ -11,42 +11,26 @@ import type { StreamInfo } from '@/lib/live/streams';
 import { dayLabel, hm } from '@/lib/live/time';
 import { currentMap, type MatchView, type TeamView } from '@/lib/live/view';
 import { Countdown } from './Countdown';
+import { PlatformIcon } from './PlatformIcon';
 import { StatusPill, TeamMark, isLate } from './bits';
 
 const PF: Record<string, string> = { twitch: 'Twitch', youtube: 'YouTube', other: '配信' };
 
-export function PlatformIcon({ p }: { p: string }) {
-  if (p === 'twitch')
-    return (
-      <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true">
-        <path fill="currentColor" d="M4.3 2 3 5.4v13.8h4.7V22h2.6l2.8-2.8h3.8l5.1-5.1V2zm15.2 11.2-2.9 2.9H12l-2.8 2.8v-2.8H5.4V3.9h14.1zM16.6 7v5.2h-1.9V7zm-5.1 0v5.2H9.6V7z" />
-      </svg>
-    );
-  if (p === 'youtube')
-    return (
-      <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true">
-        <path fill="currentColor" d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.7 12 4.7 12 4.7s-6.8 0-8.5.5a2.8 2.8 0 0 0-2 2C1 8.9 1 12 1 12s0 3.1.5 4.8a2.8 2.8 0 0 0 2 2c1.7.5 8.5.5 8.5.5s6.8 0 8.5-.5a2.8 2.8 0 0 0 2-2c.5-1.7.5-4.8.5-4.8s0-3.1-.5-4.8zM9.8 15.1V8.9l5.7 3.1z" />
-      </svg>
-    );
-  return (
-    <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true">
-      <path fill="none" stroke="currentColor" strokeWidth="2" d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
-    </svg>
-  );
-}
+export { PlatformIcon };
 
 /** Small square stream / VOD links (icon + platform). */
-export function StreamLinks({ list, vod = false, max = 2 }: { list: StreamInfo[]; vod?: boolean; max?: number }) {
+/** Stream / VOD buttons: they open the match page's embedded player (#watch), never the external site. */
+export function StreamLinks({ list, href, vod = false, max = 2 }: { list: StreamInfo[]; href: string; vod?: boolean; max?: number }) {
   if (!list.length) return null;
   const seen = new Set<string>();
   const uniq = list.filter((s) => (seen.has(s.platform) ? false : (seen.add(s.platform), true))).slice(0, max);
   return (
     <span className="mc-streams">
       {uniq.map((s) => (
-        <a key={s.url} className={`mc-st mc-st--${s.platform}`} href={s.url} target="_blank" rel="noopener" aria-label={`${vod ? 'アーカイブ' : '配信'}：${s.label}(新しいタブ)`}>
+        <Link key={s.url} className={`mc-st mc-st--${s.platform}`} href={`${href}#watch`} aria-label={`${vod ? 'アーカイブ' : '配信'}をこのサイトで見る：${s.label}`}>
           <PlatformIcon p={s.platform} />
           <span>{vod ? 'VOD' : PF[s.platform] || '配信'}</span>
-        </a>
+        </Link>
       ))}
     </span>
   );
@@ -126,7 +110,7 @@ export function MatchCard({ m, now, showDate = false, showTournament = true, d =
           {where ? <span className="mc-ev">{where}</span> : null}
           {m.round ? <span className="mc-round">{m.round}</span> : null}
         </span>
-        {done ? <StreamLinks list={m.vods} vod max={1} /> : <StreamLinks list={m.streams} />}
+        {done ? <StreamLinks list={m.vods} href={m.href} vod max={1} /> : <StreamLinks list={m.streams} href={m.href} />}
         <span className="mc-go arrow" aria-hidden="true">→</span>
       </footer>
       <Link className="mc-link" href={m.href} aria-label={`${label} の試合ページ`} />
