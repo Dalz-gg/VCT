@@ -8,6 +8,7 @@ import { useFilters } from '../enhance/useFilters';
 import { useHeader } from '../enhance/useHeader';
 import { useHistoryTimeline } from '../enhance/useHistory';
 import { useMenu } from '../enhance/useMenu';
+import { useParallax } from '../enhance/useParallax';
 import { useReveal } from '../enhance/useReveal';
 import { useSubnav } from '../enhance/useSubnav';
 import { useTabs } from '../enhance/useTabs';
@@ -22,5 +23,6 @@ export function Enhancer() {
   useTabs(key);
   useFilters(key);
   useHistoryTimeline(key);
+  useParallax(key);
   return null;
 }

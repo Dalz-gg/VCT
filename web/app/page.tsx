@@ -1,98 +1,302 @@
-// HOME (homePage() in scripts/build.mjs)
+// HOME — hero (NEXT / LIVE status), 4 entrances, matches strip, world champion, latest news,
+// team logo marquee, key dates, community band. Data: site JSON / Supabase news + the LIVE layer
+// (Supabase or nothing). ISR every 60 s so the LIVE / next-match bits stay fresh.
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { Countdown } from '@/components/live/Countdown';
+import { MatchRow, StatusPill } from '@/components/live/bits';
 import { newsCard } from '@/components/ui/cards';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
-import { Hero, SecHead, Section } from '@/components/ui/sections';
+import { SecHead, Section } from '@/components/ui/sections';
 import { getFormat, getSiteData } from '@/lib/data';
-import { pacificOrder } from '@/lib/derive';
+import { japanTeams, pacificOrder, teamLogoFile } from '@/lib/derive';
+import { HOME_IMG, keyDates, nextKeyDate, shortRange, type HomeImage, type KeyDate } from '@/lib/home';
+import { getLiveOverview } from '@/lib/live/data';
+import { dayLabel, hm, shortWhen } from '@/lib/live/time';
+import { matchView, type MatchView } from '@/lib/live/view';
+import { FORMAT_CHAPTERS } from '@/lib/nav';
 import { PageCtx } from '@/lib/page';
-import { arr, shortOf, sv, teamVars } from '@/lib/site';
-import type { PacificVenue } from '@/lib/types';
+import { assetSrc, dotDate, shortOf, sv, teamVars } from '@/lib/site';
+import type { TeamLike } from '@/lib/types';
 
-// News comes from Supabase when configured: regenerate at most every 5 minutes (+ revalidatePath from /admin).
-export const revalidate = 300;
+export const revalidate = 60;
+
+/** <img> for the operator-provided home images (registers the credit). */
+function homeImg(ctx: PageCtx, im: HomeImage, { cls = '', sizes = '100vw', eager = false, alt }: { cls?: string; sizes?: string; eager?: boolean; alt?: string } = {}) {
+  ctx.credit(im.credit);
+  return (
+    <img
+      className={cls || undefined}
+      src={im.src}
+      srcSet={im.srcSet}
+      sizes={im.srcSet ? sizes : undefined}
+      width={im.w}
+      height={im.h}
+      alt={alt ?? im.alt}
+      loading={eager ? undefined : 'lazy'}
+      decoding={eager ? undefined : 'async'}
+      fetchPriority={eager ? 'high' : undefined}
+    />
+  );
+}
 
 export default async function HomePage() {
-  const [site, fmt] = await Promise.all([getSiteData(), getFormat()]);
+  const [site, fmt, ov] = await Promise.all([getSiteData(), getFormat(), getLiveOverview()]);
   const ctx = new PageCtx('/', site);
-  const heroImg = ctx.siteImg('champions-istanbul-2022');
-  const pac = pacificOrder(site);
+  const now = Date.now();
   ctx.src(site.partners?.sources);
   if (site.partners?.status) ctx.checks.push({ label: 'Pacific パートナー8チーム', status: site.partners.status });
-  ctx.asOf = site.partners?.as_of || '';
-  const nCycles = Number(fmt?.numbers?.cycles) || arr(fmt?.cycles).length || 3;
-  const nKickoff = Number(fmt?.numbers?.kickoff_teams) || 12;
-  const nPac = pac.length || 8;
+  ctx.asOf = site.japan?.as_of || site.partners?.as_of || '';
 
-  const top = (
-    <>
-      <Hero
-        variant="home"
-        img={heroImg}
-        kicker="Unofficial Fan Guide — 2027 Season"
-        title={
-          <>
-            <span className="ld-rise" style={sv({ '--i': 1 })}>VCT</span>{' '}
-            <span className="ld-rise r" style={sv({ '--i': 2 })}>FAN</span>
-          </>
-        }
-        titleLabel="VCT FAN"
-        catchText={<>VCTをもっと気軽に。<br />もっと楽しく。</>}
-        lead="VALORANTの世界大会を、はじめての人にもひと目で。"
-        btns={
-          <>
-            <Link className="btn btn--solid" href="/format">大会のしくみ <Arrow /></Link>
-            <Link className="btn" href="/teams">チームを見る</Link>
-          </>
-        }
-        extra={
-          <div className="stats ld" style={sv({ '--i': 5 })}>
-            <div className="stat"><span className="stat-num" data-count={nPac}>{nPac}</span><span className="stat-label">Pacific<br />パートナー</span></div>
-            <div className="stat"><span className="stat-num" data-count={nCycles}>{nCycles}</span><span className="stat-label">シーズンの<br />サイクル</span></div>
-            <div className="stat"><span className="stat-num" data-count={nKickoff}>{nKickoff}</span><span className="stat-label">Kickoff<br />出場チーム</span></div>
+  const view = (list: typeof ov.live) => list.map((m) => matchView(site, m, ov.tournaments));
+  const live = view(ov.live);
+  const upcoming = view(ov.upcoming).filter((m) => !m.start || Date.parse(m.start) > now - 3600e3);
+  const recent = view(ov.recent);
+  const nextMatch = upcoming.find((m) => m.start && !m.tbd && Date.parse(m.start) > now) || null;
+
+  const dates = keyDates(site.japan, fmt);
+  const nextEv = nextKeyDate(dates, now);
+  for (const k of dates) ctx.fact(`${k.label}(${k.place})の日程`, { status: k.status, sources: k.sources });
+
+  const pac = pacificOrder(site).slice(0, 8);
+  const jp = japanTeams(site);
+  const latest = site.news.slice(0, 3);
+
+  // ------------------------------------------------------------ 1. hero
+  const v = HOME_IMG.vMark;
+  ctx.credit(v.credit);
+  const vMark = (cls: string) => <img className={cls} src={v.src} width={v.w} height={v.h} alt="" aria-hidden="true" />;
+
+  let nextCard: ReactNode = null;
+  if (live.length) {
+    const m = live[0];
+    nextCard = (
+      <Link className="h-next h-next--live ld" style={sv({ '--i': 6 })} href="/live">
+        <span className="h-next-k"><StatusPill status="live" /><span>{live.length > 1 ? `${live.length}試合 配信中` : '配信中'}</span></span>
+        <span className="h-next-t">{m.t1.name} <i>vs</i> {m.t2.name}</span>
+        <span className="h-next-m">{[m.tournament?.name, m.round].filter(Boolean).join(' · ')}</span>
+        <Go />
+      </Link>
+    );
+  } else if (nextEv) {
+    const cd = nextMatch && Date.parse(nextMatch.start!) < Date.parse(nextEv.startIso) ? null : nextEv;
+    nextCard = cd ? (
+      <Link className="h-next ld" style={sv({ '--i': 6 })} href={cd.href}>
+        <span className="h-next-k"><b className="en">Next</b><Status s={cd.status} /></span>
+        <span className="h-next-t">{cd.label}</span>
+        <span className="h-next-m">
+          {shortRange(cd)} · {cd.place}
+          <Countdown iso={cd.startIso} prefix=" · " />
+        </span>
+        <Go />
+      </Link>
+    ) : (
+      <Link className="h-next ld" style={sv({ '--i': 6 })} href={nextMatch!.href}>
+        <span className="h-next-k"><b className="en">Next Match</b></span>
+        <span className="h-next-t">{nextMatch!.t1.name} <i>vs</i> {nextMatch!.t2.name}</span>
+        <span className="h-next-m">
+          {dayLabel(nextMatch!.start)} {hm(nextMatch!.start)}
+          <Countdown iso={nextMatch!.start!} prefix=" · " />
+        </span>
+        <Go />
+      </Link>
+    );
+  }
+
+  const hero = (
+    <section className="h-hero" aria-labelledby="h-hero-t">
+      <div className="h-hero-media">
+        <div className="h-hero-zoom" data-parallax="">
+          <picture>
+            <source media="(max-width: 767px)" srcSet={HOME_IMG.championsGraphic.portrait.src} width={HOME_IMG.championsGraphic.portrait.w} height={HOME_IMG.championsGraphic.portrait.h} />
+            {homeImg(ctx, HOME_IMG.championsGraphic, { eager: true, sizes: '100vw' })}
+          </picture>
+        </div>
+      </div>
+      <div className="h-hero-slash" aria-hidden="true" />
+      <div className="wrap h-hero-inner">
+        <div className="h-hero-copy">
+          <p className="h-hero-kicker ld" style={sv({ '--i': 0 })}>
+            {vMark('h-v')}
+            <span>Unofficial Fan Guide</span>
+            <span className="h-hero-season">VCT 2027</span>
+          </p>
+          <h1 className="h-hero-title" id="h-hero-t">
+            <span className="h-line"><span className="ld-rise" style={sv({ '--i': 1 })}>VCTを</span></span>
+            <span className="h-line"><span className="ld-rise" style={sv({ '--i': 2 })}>もっと気軽に。</span></span>
+            <span className="h-line"><span className="ld-rise r" style={sv({ '--i': 3 })}>もっと楽しく。</span></span>
+          </h1>
+          <p className="h-hero-lead ld" style={sv({ '--i': 4 })}><span className="nw">VALORANTの世界大会を、</span><span className="nw">はじめての人にもひと目で。</span></p>
+          <div className="btns ld" style={sv({ '--i': 5 })}>
+            <Link className="btn btn--solid" href="/format">VCTのしくみ <Arrow /></Link>
           </div>
-        }
-      />
-      <span className="scroll-cue" aria-hidden="true">Scroll</span>
-    </>
+        </div>
+        {nextCard}
+      </div>
+      <a className="h-scroll" href="#explore" aria-label="4つの入口へ">
+        <span className="en">Scroll</span>
+      </a>
+    </section>
   );
 
-  // 3 entrances
+  // ------------------------------------------------------------ 2. four entrances
+  const liveHint = live.length ? (
+    <><StatusPill status="live" /> {live.length}試合 配信中</>
+  ) : nextMatch ? (
+    <><i className="dot" />次の試合 {shortWhen(nextMatch.start)}</>
+  ) : nextEv ? (
+    <><i className="dot" />次は {nextEv.label} {shortRange(nextEv)}</>
+  ) : (
+    <><i className="dot" />日程・結果・トーナメント表</>
+  );
+  const nJp = jp.filter((x) => x.linked).length;
+  const tileLogos = pac.slice(0, 4).map(({ team: t }) => {
+    const f = teamLogoFile(site, t.slug);
+    return (
+      <span key={t.slug} className="tile-logo" style={sv(teamVars(t.team_color))}>
+        {f ? <img src={assetSrc(f)!} alt="" width={40} height={40} loading="lazy" /> : <span>{shortOf(t)}</span>}
+      </span>
+    );
+  });
   const fmtImg = ctx.siteImg('champions-la-2023');
-  const jpImg = ctx.siteImg('city-tokyo');
-  const tiles = pac.slice(0, 8).map(({ team: t }) => <span key={t.slug} style={sv(teamVars(t.team_color))}>{shortOf(t)}</span>);
-  const entry = (n: string, href: string, en: string, jp: string, line: string, media: ReactNode, d: number) => (
-    <Link className="card entry-card rv" href={href} style={sv({ '--d': d })}>
-      <div className="slot slot--16x9">{media}</div>
-      <div className="entry-body">
-        <span className="entry-num" aria-hidden="true">{n}</span>
-        <h3 className="entry-title">{en}</h3>
-        <span className="entry-jp">{jp}</span>
-        <p className="entry-line">{line}</p>
-        <Go />
-      </div>
+  const newsImg = ctx.siteImg('champions-istanbul-2022');
+  const tile = (o: { n: string; href: string; en: string; jp: string; hint: ReactNode; media: ReactNode; cls: string; d: number; extra?: ReactNode }) => (
+    <Link className={`tile ${o.cls} rv`} href={o.href} style={sv({ '--d': o.d })}>
+      <span className="tile-media">{o.media}</span>
+      <span className="tile-body">
+        <span className="tile-n en" aria-hidden="true">{o.n}</span>
+        <span className="tile-en en">{o.en}</span>
+        <span className="tile-jp">{o.jp}</span>
+        <span className="tile-hint">{o.hint}</span>
+        {o.extra}
+      </span>
+      <Go />
     </Link>
   );
-  const entries = (
-    <Section id="start" tone="cream" num="01" head={<SecHead id="start" kicker="Start Here" en="Where to Start" jp="まずは、ここから。" />}>
-      <div className="grid grid--3">
-        {entry('01', '/format', 'Format', '大会システム', '2027年、VCTはトーナメント中心に。', fmtImg ? <img src={fmtImg.src} alt="" loading="lazy" /> : null, 0)}
-        {entry('02', '/teams', 'Teams', 'チーム', 'Pacific 8チームと日本のチーム。', <div className="entry-tiles" aria-hidden="true">{tiles}</div>, 1)}
-        {entry('03', '/japan', 'Japan', '日本', 'VCJからオープン予選へ。', jpImg ? <img src={jpImg.src} alt="" loading="lazy" /> : null, 2)}
+  const explore = (
+    <Section id="explore" tone="dark" cls="h-explore" head={<SecHead id="explore" kicker="Start Here" en="Explore" jp="4つの入口から。" />}>
+      <div className="tiles">
+        {tile({
+          n: '01', href: '/live', en: 'Matches & Live', jp: '試合・LIVE', cls: 'tile--live', d: 0, hint: liveHint,
+          media: homeImg(ctx, HOME_IMG.zetaHuddle, { sizes: '(min-width:960px) 58vw, 100vw', alt: '' }),
+        })}
+        {tile({
+          n: '02', href: '/format', en: 'Format', jp: '大会システム', cls: 'tile--format', d: 1,
+          hint: <><i className="dot" />全{FORMAT_CHAPTERS.length}章で、2027年のしくみ</>,
+          media: fmtImg ? <img src={fmtImg.src} alt="" loading="lazy" decoding="async" /> : null,
+        })}
+        {tile({
+          n: '03', href: '/news', en: 'News', jp: 'ニュース', cls: 'tile--news', d: 2,
+          hint: <><i className="dot" />{latest[0] ? `最新 ${dotDate(latest[0].date)}` : '公式発表・移籍・大会'}</>,
+          media: newsImg ? <img src={newsImg.src} alt="" loading="lazy" decoding="async" /> : null,
+        })}
+        {tile({
+          n: '04', href: '/teams', en: 'Teams', jp: 'チーム', cls: 'tile--teams', d: 3,
+          hint: <><i className="dot" />Pacific {pac.length} + 日本 {nJp}チーム</>,
+          media: homeImg(ctx, HOME_IMG.zetaTeam, { sizes: '(min-width:960px) 58vw, 100vw', alt: '' }),
+          extra: <span className="tile-logos" aria-hidden="true">{tileLogos}</span>,
+        })}
       </div>
     </Section>
   );
 
-  // latest 3 news
-  const latest = site.news.slice(0, 3);
-  const newsSec = (
+  // ------------------------------------------------------------ 3. matches strip
+  const rows = (list: MatchView[], showDate: boolean) => (
+    <ul className="mrows">
+      {list.map((m) => <MatchRow key={m.id} m={m} now={now} showDate={showDate} />)}
+    </ul>
+  );
+  const col = (k: string, title: string, body: ReactNode) => (
+    <div className="h-col">
+      <h3 className="h-col-h"><span className="en">{k}</span>{title}</h3>
+      {body}
+    </div>
+  );
+  let matchBody: ReactNode;
+  if (!ov.configured) {
+    matchBody = (
+      <div className="h-empty rv">
+        <p className="h-empty-t">試合の速報は準備中です。</p>
+        {nextEv ? (
+          <p className="h-empty-l">
+            次の大会：<b>{nextEv.label}</b> <span className="nw">{shortRange(nextEv)}</span>({nextEv.place})
+          </p>
+        ) : null}
+        <div className="btns">
+          <Link className="btn btn--sm" href="/japan">日本予選の日程 <Arrow /></Link>
+        </div>
+      </div>
+    );
+  } else {
+    const soon = upcoming.slice(0, Math.max(0, 3 - live.length));
+    const left = live.length
+      ? (
+        <div className="h-col-stack">
+          {col('Now Live', '配信中', rows(live.slice(0, 3), false))}
+          {soon.length ? col('Up Next', '次の試合', rows(soon, true)) : null}
+        </div>
+      )
+      : col('Up Next', '次の試合', upcoming.length ? rows(upcoming.slice(0, 3), true) : <p className="live-empty">予定されている試合はまだありません。</p>);
+    const right = col('Results', '最近の結果', recent.length ? rows(recent.slice(0, 3), true) : <p className="live-empty">結果はまだありません。</p>);
+    matchBody = <div className="h-cols rv">{left}{right}</div>;
+  }
+  const matches = (
+    <Section
+      id="matches"
+      tone="cream"
+      cls="h-matches"
+      head={
+        <div className="sec-head-row">
+          <SecHead id="matches" kicker="Matches" en="Live & Results" jp="試合とライブ" />
+          <Link className="link-arrow rv" href="/live">LIVE・試合ページへ <Arrow /></Link>
+        </div>
+      }
+    >
+      {ov.fixture ? <p className="fixture-note">DEV_LIVE_FIXTURE=1：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
+      {matchBody}
+    </Section>
+  );
+
+  // ------------------------------------------------------------ 4. world champion
+  const champNews = site.news.find((n) => /champions/i.test(n.id) && /loud/i.test(`${n.id} ${n.title}`)) || null;
+  let champ: ReactNode = null;
+  if (champNews) {
+    const st = ctx.fact('Champions 2026 の結果', { status: champNews.status, sources: champNews.sources });
+    const first = (champNews.summary || '').split('。')[0];
+    const line = first ? `${first}。` : champNews.title;
+    champ = (
+      <section className="h-champ" id="champion" aria-labelledby="champion-h">
+        <div className="h-champ-glow" aria-hidden="true" />
+        <div className="wrap h-champ-grid">
+          <div className="h-champ-copy">
+            <div className="h-champ-logo rv">{homeImg(ctx, HOME_IMG.championsLogo, { alt: 'VALORANT Champions' })}</div>
+            <span className="kicker h-champ-k rv" style={sv({ '--d': 1 })}>World Champion</span>
+            <h2 className="h-champ-t rv" style={sv({ '--d': 2 })} id="champion-h">
+              <span className="en" aria-hidden="true">LOUD</span>
+              <span className="h-champ-jp">Champions 2026 上海、優勝は LOUD</span>
+            </h2>
+            <p className="h-champ-l rv" style={sv({ '--d': 3 })}>
+              {line} <Status s={st} />
+            </p>
+            <div className="rv" style={sv({ '--d': 4 })}>
+              <Link className="link-arrow" href={`/news/${champNews.id}`}>記事を読む <Arrow /></Link>
+            </div>
+          </div>
+          <figure className="h-champ-photo rv" style={sv({ '--d': 2 })}>
+            {homeImg(ctx, HOME_IMG.loudTrophy, { sizes: '(min-width:960px) 56vw, 100vw' })}
+          </figure>
+        </div>
+      </section>
+    );
+  }
+
+  // ------------------------------------------------------------ 5. latest news
+  const news = (
     <Section
       id="news"
-      tone="dark"
-      num="02"
+      tone="cream"
       head={
         <div className="sec-head-row">
           <SecHead id="news" kicker="Latest" en="News" jp="最新ニュース" />
@@ -104,32 +308,120 @@ export default async function HomePage() {
     </Section>
   );
 
-  // Tokyo Cup 2
-  const tokyo = ctx.siteImg('city-tokyo');
-  const cup2: Pick<PacificVenue, 'event' | 'month' | 'status'> = arr<PacificVenue>(fmt?.pacific_venues).find((v) => v.city === 'Tokyo') || {
-    event: 'Cup 2', month: '2027.08', status: 'reported',
+  // ------------------------------------------------------------ 6. team marquee
+  const chip = (t: TeamLike, linked: boolean, clone: boolean) => {
+    const f = teamLogoFile(site, t.slug);
+    const inner = (
+      <>
+        <span className="mq-logo" style={sv(teamVars(t.team_color))}>
+          {f ? <img src={assetSrc(f)!} alt="" width={48} height={48} loading="lazy" decoding="async" /> : <span className="mq-txt">{shortOf(t)}</span>}
+        </span>
+        <span className="mq-name">{t.name}</span>
+        {linked ? <span className="arrow" aria-hidden="true">→</span> : null}
+      </>
+    );
+    const key = `${t.slug}${clone ? '-c' : ''}`;
+    return linked ? (
+      <li key={key}><Link className="mq-chip" href={`/teams/${t.slug}`} tabIndex={clone ? -1 : undefined}>{inner}</Link></li>
+    ) : (
+      <li key={key}><span className="mq-chip mq-chip--flat">{inner}</span></li>
+    );
   };
-  const cup2Month = Number(String(cup2.month).split('.')[1]) || 8;
-  const cup2St = ctx.fact(`${cup2.event} 東京の日程(${cup2Month}月)`, { status: cup2.status, sources: fmt?.date_sources });
-  ctx.checks.push({ label: `${cup2.event} の会場・チケット`, status: 'unverified' });
-  const band = (
-    <section className="band" id="tokyo" aria-labelledby="tokyo-h">
-      {tokyo ? <div className="hero-media"><img src={tokyo.src} alt="" loading="lazy" /></div> : null}
-      <div className="wrap hero-inner">
-        <span className="kicker rv">Pacific {cup2.event} — {cup2.month}</span>
-        <h2 className="band-title rv" style={sv({ '--d': 1 })} id="tokyo-h" aria-label={`東京で${cup2.event}`}>Tokyo</h2>
-        <p className="band-line rv" style={sv({ '--d': 2 })}>2027年{cup2Month}月、Pacificの決戦が東京へ。 <Status s={cup2St} /></p>
-        <div className="btns rv" style={sv({ '--d': 3 })}><Link className="btn" href="/format#season">1年の流れを見る <Arrow /></Link></div>
+  const jpLogo = jp.filter(({ team }) => teamLogoFile(site, team.slug));
+  const track = (label: string, list: { team: TeamLike; linked: boolean }[], rev: boolean) =>
+    list.length ? (
+      <div className={`mq${rev ? ' mq--rev' : ''}`} style={sv({ '--n': list.length })}>
+        <p className="mq-label en">{label}</p>
+        <div className="mq-view">
+          <ul className="mq-track" aria-label={label}>
+            {list.map(({ team, linked }) => chip(team, linked, false))}
+          </ul>
+          <ul className="mq-track mq-clone" aria-hidden="true">
+            {list.map(({ team, linked }) => chip(team, linked, true))}
+          </ul>
+        </div>
+      </div>
+    ) : null;
+  const marquee = (
+    <Section
+      id="teams"
+      tone="dark"
+      cls="h-teams"
+      head={
+        <div className="sec-head-row">
+          <SecHead id="teams" kicker="Teams" en="Pacific & Japan" jp="戦うチームたち" />
+          <Link className="link-arrow rv" href="/teams">チーム一覧へ <Arrow /></Link>
+        </div>
+      }
+    >
+      <div className="mqs rv">
+        {track('Pacific Partners', pac, false)}
+        {track('Japan', jpLogo, true)}
+      </div>
+    </Section>
+  );
+
+  // ------------------------------------------------------------ 7. key dates
+  const today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
+  const kd = (k: KeyDate, i: number) => {
+    const past = k.end < today;
+    const isNext = nextEv?.id === k.id;
+    const [y] = k.start.split('-');
+    return (
+      <li key={k.id} className={`kd kd--${k.kind}${past ? ' is-past' : ''}${isNext ? ' is-next' : ''}`} style={sv({ '--d': i })}>
+        <span className="kd-dot" aria-hidden="true" />
+        <span className="kd-y en">{isNext ? <b>Next</b> : y}</span>
+        <span className="kd-date en">{shortRange(k)}</span>
+        <span className="kd-name">{k.label}</span>
+        <span className="kd-place">
+          {k.place}
+          <span className="sr-only">、{dayLabel(`${k.start}T03:00:00Z`)}{k.start !== k.end ? `から${dayLabel(`${k.end}T03:00:00Z`)}` : ''}</span>
+          <Status s={k.status} />
+        </span>
+      </li>
+    );
+  };
+  const timeline = (
+    <Section
+      id="dates"
+      tone="cream"
+      cls="h-dates"
+      head={
+        <div className="sec-head-row">
+          <SecHead id="dates" kicker="Key Dates" en="Road to 2027" jp="これからの日程" />
+          <Link className="link-arrow rv" href="/format#season">1年の流れを見る <Arrow /></Link>
+        </div>
+      }
+    >
+      <ol className="kds rv" style={sv({ '--n': dates.length })}>{dates.map(kd)}</ol>
+    </Section>
+  );
+
+  // ------------------------------------------------------------ 8. community band
+  const community = (
+    <section className="h-comm" aria-labelledby="comm-h">
+      <div className="wrap h-comm-inner rv">
+        {vMark('h-comm-v')}
+        <div className="h-comm-copy">
+          <span className="kicker">Community</span>
+          <h2 className="h-comm-t" id="comm-h">いいね・コメントで、一緒に応援。</h2>
+          <p className="h-comm-l">Discordでログインすると、推しチームの登録もできます。</p>
+        </div>
+        <Link className="btn btn--sm" href="/me">マイページ <Arrow /></Link>
       </div>
     </section>
   );
 
   return (
     <SiteShell ctx={ctx} current="home">
-      {top}
-      {entries}
-      {newsSec}
-      {band}
+      {hero}
+      {explore}
+      {matches}
+      {champ}
+      {news}
+      {marquee}
+      {timeline}
+      {community}
     </SiteShell>
   );
 }
