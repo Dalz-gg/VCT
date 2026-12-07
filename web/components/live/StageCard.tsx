@@ -144,7 +144,7 @@ export function NextStage({ m, now, bracketHref }: { m: MatchView; now: number; 
           {m.start && !m.tbd ? <FlipCountdown iso={m.start} now={now} /> : null}
           <div className="stg-actions">
             <Link className="btn btn--sm btn--solid" href={m.href}>試合ページ <span className="arrow" aria-hidden="true">→</span></Link>
-            <StreamLinks list={m.streams} />
+            <StreamLinks list={m.streams} href={m.href} />
             {bracketHref ? <Link className="link-arrow" href={bracketHref}>トーナメント表で見る <span className="arrow" aria-hidden="true">→</span></Link> : null}
           </div>
         </div>
