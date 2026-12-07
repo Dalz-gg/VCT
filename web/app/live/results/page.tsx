@@ -40,7 +40,7 @@ export default async function ResultsPage() {
   const rest = list.slice(cut);
   return (
     <SiteShell ctx={ctx} current="live">
-      <LiveHead en="Results" jp="結果" lead={data.configured ? '終わった試合を新しい順に。時間は日本時間です。' : '結果は準備中です。'} />
+      <LiveHead en="Results" back jp="結果" lead={data.configured ? '終わった試合を新しい順に。時間は日本時間です。' : '結果は準備中です。'} />
       <FixtureNote on={data.fixture} />
       <Section id="results" tone="dark" cls="sec--tight lv-board">
         {!data.configured ? (

@@ -1,10 +1,12 @@
 // Compact header of the LIVE pages: big EN word + JP title + one line, 「最終更新」 on the right.
 import type { ReactNode } from 'react';
+import { BackToLive } from './BackToLive';
 import { LiveRefresher } from './LiveRefresher';
 
-export function LiveHead({ en, jp, lead, refresh = false, extra, cls = '' }: { en: string; jp: string; lead?: ReactNode; refresh?: boolean; extra?: ReactNode; cls?: string }) {
+export function LiveHead({ en, jp, lead, refresh = false, extra, cls = '', back = false }: { en: string; jp: string; lead?: ReactNode; refresh?: boolean; extra?: ReactNode; cls?: string; back?: boolean }) {
   return (
     <section className={`lh${cls ? ` ${cls}` : ''}`}>
+      {back ? <div className="wrap lh-back ld"><BackToLive /></div> : null}
       <div className="wrap lh-row">
         <div className="lh-titles">
           <p className="lh-en en ld" aria-hidden="true">{en}</p>

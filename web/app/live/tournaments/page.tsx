@@ -38,7 +38,7 @@ export default async function TournamentsPage() {
   );
   return (
     <SiteShell ctx={ctx} current="live">
-      <LiveHead en="Events" jp="大会・トーナメント表" lead={data.configured ? '大会を選ぶと、トーナメント表・日程・結果が見られます。' : '大会の情報は準備中です。'} />
+      <LiveHead en="Events" back jp="大会・トーナメント表" lead={data.configured ? '大会を選ぶと、トーナメント表・日程・結果が見られます。' : '大会の情報は準備中です。'} />
       <FixtureNote on={liveFixtureOn()} />
       <Section id="events" tone="dark" cls="sec--tight lv-board">
         {!data.configured ? (
