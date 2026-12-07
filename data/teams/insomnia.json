@@ -115,9 +115,18 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/insomnia/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/insomnia/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "選手の国籍・ロール・前所属は、Valorant News Japanの記事によるもので、チームの発表には国籍・ロールは書かれていません。",
     "2026年のSplit 2以降の成績と、運営会社・公式サイトは確認できていません。",

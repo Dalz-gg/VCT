@@ -7,7 +7,7 @@ import { SiteShell } from '@/components/layout/SiteShell';
 import { Arrow, Chevron, SoonPanel, Status } from '@/components/ui/primitives';
 import { Hero, SecHead, Section } from '@/components/ui/sections';
 import { getJapanHistory, getSiteData } from '@/lib/data';
-import { teamLogoFile, teamName } from '@/lib/derive';
+import { hasTeamPage, teamLogoFile, teamName } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
 import { arr, assetSrc, str, sv } from '@/lib/site';
 import type { HistoryEvent } from '@/lib/types';
@@ -92,7 +92,11 @@ export default async function JapanHistoryPage() {
     return list.length ? (
       <span className="ev-teams">
         {list.map((s) => (
-          <Link key={s} className="tag" href={`/teams/${s}`}>{site.bySlug.get(s)!.name}</Link>
+          hasTeamPage(site, s) ? (
+            <Link key={s} className="tag" href={`/teams/${s}`}>{site.bySlug.get(s)!.name}</Link>
+          ) : (
+            <span key={s} className="tag">{site.bySlug.get(s)!.name}</span>
+          )
         ))}
       </span>
     ) : null;

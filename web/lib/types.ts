@@ -68,6 +68,8 @@ export interface Team {
   name_kana?: string;
   short?: string;
   region?: string;
+  /** true = activity paused / disbanded: no team page, shown as a flat (non-link) card */
+  inactive?: boolean;
   tier?: string;
   country?: string;
   team_color?: string;

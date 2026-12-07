@@ -23,12 +23,12 @@ export const dynamicParams = false;
 export const revalidate = 300;
 
 export async function generateStaticParams() {
-  return (await getTeams()).map((t) => ({ slug: t.slug }));
+  return (await getTeams()).filter((t) => !t.inactive).map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = await getTeam((await params).slug);
-  if (!t) return {};
+  if (!t || t.inactive) return {};
   return {
     title: `${t.name}${t.name_kana ? `(${t.name_kana})` : ''}`,
     description: `${t.name}のチーム紹介。選手、歩み、実績、関連ニュースをまとめています。`,
@@ -44,7 +44,7 @@ function shortCredit(c: ImageCredit) {
 export default async function TeamPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [site, t, tm] = await Promise.all([getSiteData(), getTeam(slug), getTeamMatches(slug)]);
-  if (!t) notFound();
+  if (!t || t.inactive) notFound();
   const ctx = new PageCtx(`/teams/${t.slug}`, site);
   const isJapan = isRegion(t, 'Japan');
   const base = asField(t.base);

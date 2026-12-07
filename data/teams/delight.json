@@ -123,9 +123,18 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/delight/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/delight/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "選手の国籍は、VLR.ggなどの表示から日本と判断しました。公式発表には国籍もロールも書かれていません。",
     "前所属や平均年齢18.2歳は、valorantnews.jpの記事によるもので、チームの発表文には書かれていません。",

@@ -62,7 +62,7 @@ export function teamView(site: SiteData, slug: string | null, name: string | nul
     tc: t ? tc : '#8B978F',
     tca: t ? tca : '#A3ADA6',
     logo: logo ? assetSrc(logo) : null,
-    href: t ? `/teams/${t.slug}` : null,
+    href: t && !t.inactive ? `/teams/${t.slug}` : null,
     tbd: false,
     hero: teamHero(site, slug)?.src ?? null,
   };

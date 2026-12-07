@@ -5,7 +5,7 @@ import { TeamCard } from '@/components/ui/cards';
 import { SoonPanel } from '@/components/ui/primitives';
 import { Hero, SecHead, Section } from '@/components/ui/sections';
 import { getSiteData } from '@/lib/data';
-import { japanTeams, teamOrStub } from '@/lib/derive';
+import { hasTeamPage, japanTeams, teamOrStub } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
 import { ROSTER_STATUS, str } from '@/lib/site';
 import type { RosterStatus } from '@/lib/types';
@@ -49,7 +49,7 @@ export default async function JapanTeamsPage() {
                     key={x.team.slug || x.team.name}
                     t={x.team}
                     href={x.linked ? `/teams/${x.team.slug}` : null}
-                    sub={rs ? `ロスター${rs.text}` : x.linked ? '' : '準備中'}
+                    sub={rs ? (rs.key === 'disbanded' ? rs.text : `ロスター${rs.text}`) : x.linked ? '' : '準備中'}
                     d={i % 4}
                     filterKey={x.entry?.roster_status || 'none'}
                   />
@@ -64,7 +64,7 @@ export default async function JapanTeamsPage() {
       <Section id="partners" tone="cream" head={<SecHead id="partners" kicker="Pacific Partners from Japan" en="Partners" jp="日本のパートナー" lead="予選なしでKickoffから出場します。" />}>
         <div className="grid grid--4">
           {jpPartners.map((t, i) => (
-            <TeamCard key={t.slug} t={t} href={site.bySlug.has(t.slug) ? `/teams/${t.slug}` : null} sub="Pacific パートナー" d={i} />
+            <TeamCard key={t.slug} t={t} href={hasTeamPage(site, t.slug) ? `/teams/${t.slug}` : null} sub="Pacific パートナー" d={i} />
           ))}
         </div>
       </Section>

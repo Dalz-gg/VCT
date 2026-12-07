@@ -7,7 +7,7 @@ import { TeamCard } from '@/components/ui/cards';
 import { Arrow, More, SoonPanel, Status } from '@/components/ui/primitives';
 import { Hero, SecHead, Section } from '@/components/ui/sections';
 import { getJapan, getSiteData } from '@/lib/data';
-import { teamOrStub } from '@/lib/derive';
+import { hasTeamPage, teamOrStub } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
 import { arr, pad2, shortOf, str, sv } from '@/lib/site';
 import type { JapanInvitedTeam, JapanPathStep, TeamLike } from '@/lib/types';
@@ -146,7 +146,7 @@ export default async function JapanPage() {
     >
       <div className="grid grid--4">
         {cards.map((c, i) => (
-          <TeamCard key={c.t.slug || c.t.name} t={c.t} href={site.bySlug.has(c.t.slug) ? `/teams/${c.t.slug}` : null} sub={c.sub} d={i} />
+          <TeamCard key={c.t.slug || c.t.name} t={c.t} href={hasTeamPage(site, c.t.slug) ? `/teams/${c.t.slug}` : null} sub={c.sub} d={i} />
         ))}
       </div>
       {invited.length ? (

@@ -9,7 +9,7 @@ import { SecHead, Section } from '@/components/ui/sections';
 import { XWidgets } from '@/components/ui/XWidgets';
 import { NewsEngagement } from '@/components/slots/NewsEngagement';
 import { getNews, getNewsItem, getSiteData } from '@/lib/data';
-import { teamName, xImage, xPosts } from '@/lib/derive';
+import { hasTeamPage, teamName, xImage, xPosts } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
 import { assetSrc, dotDate, safeUrl, str, sv } from '@/lib/site';
 import type { NewsItem } from '@/lib/types';
@@ -50,7 +50,7 @@ export default async function NewsPage({ params }: { params: Promise<{ id: strin
       <span />
     );
   const tags = n.teams.map((slug) =>
-    site.bySlug.has(slug) ? (
+    hasTeamPage(site, slug) ? (
       <Link key={slug} className="tag" href={`/teams/${slug}`}>{teamName(site, slug)}</Link>
     ) : (
       <span key={slug} className="tag">{teamName(site, slug)}</span>
