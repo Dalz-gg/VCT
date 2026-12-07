@@ -79,7 +79,6 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
   const views = ms.map((m) => matchView(site, m, [t]));
   const vBy = new Map(views.map((v) => [v.id, v]));
   const live = ms.some((m) => m.status === 'live');
-  const liveViews = views.filter((v) => v.status === 'live');
   const streams = streamList(t.stream_urls);
   const stages = stagesOf(t.stages, ms);
   const sum = summarize(ms, now);
