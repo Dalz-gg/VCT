@@ -19,7 +19,7 @@ export const ROSTER_STATUS: Record<RosterStatus, { text: string; key: RosterStat
   announced: { text: '発表済み', key: 'announced' },
   partial: { text: '一部発表', key: 'partial' },
   unannounced: { text: '未発表', key: 'unannounced' },
-  disbanded: { text: '活動終了', key: 'disbanded' },
+  disbanded: { text: '活動休止', key: 'disbanded' },
 };
 export const LINK_LABELS: Record<string, string> = {
   official: '公式サイト', x: 'X', twitter: 'X', youtube: 'YouTube', twitch: 'Twitch',

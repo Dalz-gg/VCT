@@ -122,14 +122,24 @@
   },
   "images": {
     "hero": null,
-    "logo": null
+    "logo": "assets/img/teams/riddle-order/logo.png"
   },
-  "image_credits": [],
+  "image_credits": [
+    {
+      "file": "assets/img/teams/riddle-order/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
   "open_questions": [
     "活動休止を伝えた公式X投稿そのものは開けず、inside-gamesの記事(2026-10-19)で内容を確認しました。休止の期間や再開の予定は書かれていません。",
     "Liquipediaは2026-10-19に解散と書いていますが、報道では「活動休止」です。どちらの表現を使うかは確認が必要です。",
     "2024年Split 3の結果はVLR.ggで「1〜2位」とだけ表示され、優勝かどうかを確かめられなかったため、実績から外しました。",
     "team_colorは仮の値です。"
   ],
-  "researched_at": "2026-11-16"
+  "researched_at": "2026-11-16",
+  "inactive": true
 }

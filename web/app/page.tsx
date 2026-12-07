@@ -360,7 +360,7 @@ export default async function HomePage() {
       <li key={key}><span className="mq-chip mq-chip--flat">{inner}</span></li>
     );
   };
-  const jpLogo = jp.filter(({ team }) => teamLogoFile(site, team.slug));
+  const jpLogo = jp.filter(({ entry, team }) => entry?.roster_status !== 'disbanded' && teamLogoFile(site, team.slug));
   const track = (label: string, list: { team: TeamLike; linked: boolean }[], rev: boolean) =>
     list.length ? (
       <div className={`mq${rev ? ' mq--rev' : ''}`} style={sv({ '--n': list.length })}>

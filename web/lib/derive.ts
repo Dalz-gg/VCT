@@ -5,6 +5,12 @@ import type { ImageCredit, JapanTeamEntry, NewsItem, Player, Team, TeamLike } fr
 
 export const isRegion = (t: Team, key: string) => String(t.region || '').toLowerCase() === key.toLowerCase();
 
+/** A team has its own page (data/teams/<slug>.json exists and the team is active). */
+export const hasTeamPage = (site: SiteData, slug: string | null | undefined) => {
+  const t = slug ? site.bySlug.get(slug) : undefined;
+  return !!t && !t.inactive;
+};
+
 export function teamName(site: SiteData, slug: string): string {
   const t = site.bySlug.get(slug);
   if (t) return t.name;
@@ -52,14 +58,16 @@ export function japanTeams(site: SiteData): { entry: JapanTeamEntry; team: TeamL
     if (!key || seen.has(key) || site.partnerSlugs.has(slug)) continue;
     seen.add(key);
     const t = slug ? site.bySlug.get(slug) : undefined;
-    out.push({ entry: e, team: t || { slug, name: e.name || slug, team_color: '#394656' }, linked: !!t });
+    out.push({ entry: e, team: t || { slug, name: e.name || slug, team_color: '#394656' }, linked: !!t && !t.inactive });
   }
   for (const t of site.teams.filter((x) => isRegion(x, 'Japan')).sort((a, b) => String(a.name).localeCompare(String(b.name)))) {
     if (seen.has(t.slug) || site.partnerSlugs.has(t.slug)) continue;
     seen.add(t.slug);
-    out.push({ entry: { roster_status: t.roster_status }, team: t, linked: true });
+    out.push({ entry: { roster_status: t.roster_status }, team: t, linked: !t.inactive });
   }
-  return out;
+  // Paused / disbanded teams (no page) go last.
+  const off = (x: (typeof out)[number]) => (x.entry?.roster_status === 'disbanded' || !x.linked ? 1 : 0);
+  return out.map((x, i) => [x, i] as const).sort((a, b) => off(a[0]) - off(b[0]) || a[1] - b[1]).map(([x]) => x);
 }
 
 export function teamLogoFile(site: SiteData, slug: string) {
