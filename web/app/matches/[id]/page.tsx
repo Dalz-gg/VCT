@@ -10,6 +10,7 @@ import { Countdown } from '@/components/live/Countdown';
 import { Empty, StatusPill, TeamMark, isLate } from '@/components/live/bits';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { MatchStats, type StatMap, type StatTeam, type StatViewRow } from '@/components/live/MatchStats';
+import { StageBg } from '@/components/live/StageCard';
 import { StreamPlayer } from '@/components/live/StreamPlayer';
 import { SoonPanel } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
@@ -19,7 +20,7 @@ import { getMatchPage } from '@/lib/live/data';
 import { aggregate } from '@/lib/live/stats';
 import { dayLabel, hm } from '@/lib/live/time';
 import type { Player, StatRow } from '@/lib/live/types';
-import { currentMap, matchView, tournamentName, type TeamView } from '@/lib/live/view';
+import { currentMap, matchView, teamHero, tournamentName, type TeamView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 
 export const revalidate = 30;
@@ -64,7 +65,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const ctx = new PageCtx(`/matches/${raw}`, site);
   if (!data.configured) {
     return (
-      <SiteShell ctx={ctx} current="live" parent="/live" leaf="試合">
+      <SiteShell ctx={ctx} current="live" parent="/live/schedule" leaf="試合">
         <section className="hero hero--plain"><div className="wrap hero-inner"><span className="kicker">Match</span><h1 className="th-title">試合</h1></div></section>
         <Section id="soon" tone="dark"><SoonPanel text="試合ページは準備中です。" links={[['/live', 'LIVE へ']]} /></Section>
       </SiteShell>
@@ -79,6 +80,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const cur = m.status === 'live' ? currentMap(m.maps) : null;
   const soon = m.status === 'upcoming' && !!m.start && Date.parse(m.start) - now < 3 * 3600e3;
   const pBy = new Map(data.players.map((p) => [p.id, p]));
+  for (const tv of [m.t1, m.t2]) ctx.credit(teamHero(site, tv.slug)?.credit);
 
   // ---- stats per map (+ all maps)
   const mapsWithStats = m.maps.filter((mp) => data.stats.some((s) => s.match_map_id === mp.id));
@@ -126,9 +128,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   };
 
   return (
-    <SiteShell ctx={ctx} current="live" parent="/live" leaf={`${m.t1.short} 対 ${m.t2.short}`}>
-      <section className={`hero hero--plain mh mh--${m.status}`}>
-        <div className="wrap hero-inner">
+    <SiteShell ctx={ctx} current="live" parent={m.status === 'finished' ? '/live/results' : '/live/schedule'} leaf={`${m.t1.short} 対 ${m.t2.short}`}>
+      <section className={`mh mh--${m.status}`}>
+        <StageBg t1={m.t1} t2={m.t2} />
+        <div className="wrap mh-inner">
           <p className="mh-crumb ld">
             {t ? <Link href={`/live/${t.slug}`}>{tournamentName(t)} <span className="arrow" aria-hidden="true">→</span></Link> : null}
             {m.stage || m.round ? <span>{[m.stage, m.round].filter(Boolean).join('・')}{m.number ? `(Match ${m.number})` : ''}</span> : null}
@@ -173,7 +176,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </Section>
       ) : null}
 
-      <Section id="maps" tone="cream" cls="sec--tight" head={<SecHead id="maps" kicker="Maps" en="Maps" jp="マップ" />}>
+      <Section id="maps" tone="surface" cls="sec--tight" head={<SecHead id="maps" kicker="Maps" en="Maps" jp="マップ" />}>
         {m.maps.length ? (
           <ol className="mcards">
             {m.maps.map((mp) => {
@@ -186,8 +189,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                   </p>
                   <p className="mcard-name">{mp.map_name || 'マップ未定'}</p>
                   <p className="mcard-score">
-                    <span className={w === 1 ? 'w' : undefined}><small>{m.t1.short}</small>{mp.score1 ?? '–'}</span>
-                    <span className={w === 2 ? 'w' : undefined}>{mp.score2 ?? '–'}<small>{m.t2.short}</small></span>
+                    <span className={w === 1 ? 'w' : undefined}><TeamMark t={m.t1} size="xs" />{mp.score1 ?? '–'}</span>
+                    <i aria-hidden="true">-</i>
+                    <span className={w === 2 ? 'w' : undefined}>{mp.score2 ?? '–'}<TeamMark t={m.t2} size="xs" /></span>
                   </p>
                   {mp.picked_by ? <p className="mcard-pick">{pickLabel(mp.picked_by)}</p> : null}
                 </li>
@@ -216,8 +220,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           </ul>
         ) : null}
         <div className="btns">
-          {t ? <Link className="btn" href={`/live/${t.slug}`}>トーナメント表へ</Link> : null}
-          <Link className="btn" href="/live">LIVE トップ</Link>
+          {t ? <Link className="btn btn--sm" href={`/live/${t.slug}`}>トーナメント表 <span className="arrow" aria-hidden="true">→</span></Link> : null}
+          <Link className="btn btn--sm" href={m.status === 'finished' ? '/live/results' : '/live/schedule'}>{m.status === 'finished' ? '結果の一覧' : '日程の一覧'} <span className="arrow" aria-hidden="true">→</span></Link>
+          <Link className="btn btn--sm" href="/live">LIVE <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
       </Section>
     </SiteShell>

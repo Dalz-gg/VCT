@@ -130,6 +130,67 @@ export async function getLiveCount(): Promise<{ configured: boolean; live: numbe
   return { configured: r !== null, live: r ?? 0 };
 }
 
+// ------------------------------------------------------------------ /live/schedule, /live/results, /live/tournaments
+
+export interface MatchList {
+  configured: boolean;
+  fixture: boolean;
+  matches: Match[];
+  tournaments: Tournament[];
+}
+const EMPTY_LIST: MatchList = { configured: false, fixture: false, matches: [], tournaments: [] };
+
+/** Live + upcoming matches (started less than 6 h ago or later, plus undated ones), soonest first. Live ones carry maps. */
+export const getSchedule = cache(async (): Promise<MatchList> => {
+  const now = Date.now();
+  if (liveFixtureOn()) {
+    const s = liveFixture();
+    const ms = withMaps(
+      s.matches.filter((m) => m.status === 'live' || (m.status === 'upcoming' && (!m.start_time || Date.parse(m.start_time) > now - UPCOMING_GRACE))),
+      s.maps,
+    ).sort(byStart);
+    return { configured: true, fixture: true, matches: ms, tournaments: s.tournaments };
+  }
+  const r = await run('日程', async (sb) => {
+    const [live, up, tbd] = await Promise.all([
+      sb.from('matches').select(MATCH_COLS).eq('status', 'live').order('start_time').limit(20),
+      sb.from('matches').select(MATCH_COLS).eq('status', 'upcoming').gte('start_time', new Date(now - UPCOMING_GRACE).toISOString()).order('start_time').limit(200),
+      sb.from('matches').select(MATCH_COLS).eq('status', 'upcoming').is('start_time', null).limit(50),
+    ]);
+    const l = must<Match[]>(live).map(normMatch);
+    const ms = [...l, ...must<Match[]>(up).map(normMatch), ...must<Match[]>(tbd).map(normMatch)];
+    const maps = await mapsFor(sb, l.map((m) => m.id));
+    return { configured: true, fixture: false, matches: withMaps(ms, maps).sort(byStart), tournaments: await tournamentsFor(sb, ms.map((m) => m.tournament_id)) };
+  });
+  return r ?? EMPTY_LIST;
+});
+
+/** Finished matches, newest first, with their maps (score pills). */
+export const getResults = cache(async (limit = 150): Promise<MatchList> => {
+  if (liveFixtureOn()) {
+    const s = liveFixture();
+    const ms = withMaps(s.matches.filter((m) => m.status === 'finished'), s.maps).sort((a, b) => byStart(b, a)).slice(0, limit);
+    return { configured: true, fixture: true, matches: ms, tournaments: s.tournaments };
+  }
+  const r = await run('結果', async (sb) => {
+    const ms = must<Match[]>(await sb.from('matches').select(MATCH_COLS).eq('status', 'finished').order('start_time', { ascending: false }).limit(limit)).map(normMatch);
+    const maps = await mapsFor(sb, ms.map((m) => m.id));
+    return { configured: true, fixture: false, matches: withMaps(ms, maps), tournaments: await tournamentsFor(sb, ms.map((m) => m.tournament_id)) };
+  });
+  return r ?? EMPTY_LIST;
+});
+
+/** Every tournament (newest first) for /live/tournaments. */
+export const getTournamentList = cache(async (): Promise<{ configured: boolean; tournaments: Tournament[] }> => {
+  const sort = (ts: Tournament[]) =>
+    [...ts].sort((a, b) => a.display_order - b.display_order || (b.start_date || '').localeCompare(a.start_date || ''));
+  if (liveFixtureOn()) return { configured: true, tournaments: sort(liveFixture().tournaments) };
+  const r = await run('大会の一覧', async (sb) =>
+    sort(must<Tournament[]>(await sb.from('tournaments').select(TOURNAMENT_COLS).order('start_date', { ascending: false }).limit(60)).map(normTournament)),
+  );
+  return { configured: r !== null, tournaments: r ?? [] };
+});
+
 // ------------------------------------------------------------------ /live/[tournament]
 
 export interface TournamentPage {

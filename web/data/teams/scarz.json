@@ -165,10 +165,20 @@
     "youtube": "https://www.youtube.com/@SCARZChannel"
   },
   "images": {
-    "hero": null,
+    "hero": "assets/img/teams/scarz/hero.jpg",
     "logo": "assets/img/teams/scarz/logo.png"
   },
   "image_credits": [
+    {
+      "file": "assets/img/teams/scarz/hero.jpg",
+      "title": "SCARZ 2027 Japan Open Qualifiers ロスター画像",
+      "source_url": null,
+      "author": "SCARZ公式",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true,
+      "kind": "graphic"
+    },
     {
       "file": "assets/img/teams/scarz/logo.png",
       "source_url": null,

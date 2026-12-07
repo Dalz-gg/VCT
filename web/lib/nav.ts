@@ -32,7 +32,12 @@ export const MENU: NavGroup[] = [
   },
   {
     key: 'live', en: 'Live', jp: 'LIVE', href: '/live',
-    items: [['/live', 'LIVE・試合', 'LIVE', '配信中の試合、今日の日程、最近の結果、トーナメント表']],
+    items: [
+      ['/live', 'LIVE・次の試合', 'LIVE', 'いま配信中の試合と、次の試合'],
+      ['/live/schedule', '日程', '日程', 'これからの試合(日本時間)。日付と大会で絞り込み'],
+      ['/live/results', '結果', '結果', '終わった試合のスコアとアーカイブ'],
+      ['/live/tournaments', '大会・トーナメント表', '大会', '大会ごとのトーナメント表・日程・結果'],
+    ],
   },
   {
     key: 'teams', en: 'Teams', jp: 'チーム', href: '/teams',

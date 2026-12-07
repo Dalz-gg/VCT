@@ -6,7 +6,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Countdown } from '@/components/live/Countdown';
-import { MatchRow, StatusPill, liveMapLine } from '@/components/live/bits';
+import { MatchCard } from '@/components/live/MatchCard';
+import { StatusPill, liveMapLine } from '@/components/live/bits';
 import { LiveCard } from '@/components/live/LiveCard';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { newsCard } from '@/components/ui/cards';
@@ -235,9 +236,9 @@ export default async function HomePage() {
 
   // ------------------------------------------------------------ 3. matches strip
   const rows = (list: MatchView[], showDate: boolean) => (
-    <ul className="mrows">
-      {list.map((m) => <MatchRow key={m.id} m={m} now={now} showDate={showDate} />)}
-    </ul>
+    <div className="mgrid h-mgrid">
+      {list.map((m) => <MatchCard key={m.id} m={m} now={now} showDate={showDate} />)}
+    </div>
   );
   const col = (k: string, title: string, body: ReactNode) => (
     <div className="h-col">

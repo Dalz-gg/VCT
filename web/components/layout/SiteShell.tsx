@@ -297,7 +297,8 @@ function creditLine(c: CreditEntry): ReactNode {
   const src = safeUrl(c.source_url);
   const t = src ? <a href={src} rel="noopener">{title}</a> : title;
   const owner = c.provided_by_owner === true || (c.license || '').trim() === '運営提供';
-  if (owner) return <>{t} — {(c.author || '').trim() ? `写真：${(c.author || '').trim()}(運営提供)` : '写真：運営提供'}</>;
+  const kind = c.kind === 'graphic' ? '画像' : '写真';
+  if (owner) return <>{t} — {(c.author || '').trim() ? `${kind}：${(c.author || '').trim()}(運営提供)` : `${kind}：運営提供`}</>;
   const lic = safeUrl(c.license_url);
   const l = lic ? <a href={lic} rel="noopener license">{c.license || 'ライセンス'}</a> : c.license || '';
   return (

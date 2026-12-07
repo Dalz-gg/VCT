@@ -4,7 +4,17 @@
 // stats) is made up for the UI and must never be published.
 import type { Match, MatchMap, Player, PlayerTeam, StatRow, Tournament } from './types.ts';
 
-export const liveFixtureOn = () => process.env.NODE_ENV !== 'production' && process.env.DEV_LIVE_FIXTURE === '1';
+// DEV_LIVE_FIXTURE=1 → one live match; =nolive → nothing live (the hub shows the next match); =multi → two live matches.
+// Dates are shifted by whole days so that the live match is always "today" (JST) — screenshots stay meaningful.
+const MODES = ['1', 'nolive', 'multi'] as const;
+type Mode = (typeof MODES)[number];
+export const liveFixtureOn = () => process.env.NODE_ENV !== 'production' && (MODES as readonly string[]).includes(process.env.DEV_LIVE_FIXTURE || '');
+const fixtureMode = (): Mode => (process.env.DEV_LIVE_FIXTURE as Mode) || '1';
+const DAY = 86400e3;
+/** whole days from the fixture's "today" (2026-12-05 JST) to today (JST) */
+const dayShift = () => Math.round((Math.floor((Date.now() + 9 * 3600e3) / DAY) * DAY - Date.parse('2026-12-05T00:00:00Z')) / DAY);
+const shiftIso = (iso: string, d: number) => new Date(Date.parse(iso) + d * DAY).toISOString();
+const shiftDate = (ymd: string | null, d: number) => (ymd ? new Date(Date.parse(`${ymd}T00:00:00Z`) + d * DAY).toISOString().slice(0, 10) : ymd);
 
 export interface LiveStore {
   tournaments: Tournament[];
@@ -46,6 +56,12 @@ const ROWS: Row[] = [
   [114, 'グランドファイナル', 'final', 1, 1, 5, null, null, null, null, null, null, 'upcoming', '2026-12-12T14:00:00+09:00', false, null, null, null, null],
 ];
 
+/** Kickoff (tournament 2): two sample group matches (not real). */
+const KICKOFF: [id: number, t1: string, t2: string, start: string][] = [
+  [201, 'zeta-division', 'paper-rex', '2027-01-11T17:00:00+09:00'],
+  [202, 'gen-g', 't1', '2027-01-11T20:00:00+09:00'],
+];
+
 const MAPS: [match: number, order: number, name: string | null, s1: number | null, s2: number | null, status: MatchMap['status'], pick?: string][] = [
   [101, 1, 'Sunset', 7, 13, 'finished'], [101, 2, 'Lotus', 11, 13, 'finished'],
   [102, 1, 'Sunset', 13, 15, 'finished'], [102, 2, 'Abyss', 13, 11, 'finished'], [102, 3, 'Lotus', 5, 13, 'finished'],
@@ -85,7 +101,31 @@ function build(): LiveStore {
     next_match_id: next, next_match_slot: nslot, loser_next_match_id: lnext, loser_next_match_slot: lslot,
     note: id >= 112 ? 'Finals・シアターGロッソ' : null, source: 'manual', source_id: `fixture-${id}`, updated_at: null,
   }));
-  const maps: MatchMap[] = MAPS.map(([match_id, map_order, map_name, score1, score2, status, pick], i) => ({
+  for (const [id, t1, t2, start] of KICKOFF) {
+    matches.push({
+      id, tournament_id: 2, stage: null, round_label: 'グループ 1回戦', bracket_side: null, bracket_round: null, bracket_slot: null, match_number: null,
+      best_of: 3, team1_slug: t1, team2_slug: t2, team1_name: null, team2_name: null, score1: null, score2: null, status: 'upcoming',
+      start_time: new Date(start).toISOString(), time_tbd: false, stream_urls: [], vod_urls: [], next_match_id: null, next_match_slot: null,
+      loser_next_match_id: null, loser_next_match_slot: null, note: 'サンプル', source: 'manual', source_id: `fixture-${id}`, updated_at: null,
+    });
+  }
+  const mapRows = MAPS.map((r) => [...r] as (typeof MAPS)[number]);
+  const mode = fixtureMode();
+  const byId = (id: number) => matches.find((m) => m.id === id)!;
+  if (mode === 'nolive') {
+    // 108 finished 2-0 and routed on: QT DIG∞ → upper final, SCARZ → lower round 2
+    Object.assign(byId(108), { status: 'finished', score1: 2, score2: 0 });
+    mapRows.splice(mapRows.findIndex((r) => r[0] === 108 && r[1] === 2), 2, [108, 2, 'Abyss', 13, 9, 'finished', 'scarz']);
+    Object.assign(byId(112), { team2_slug: 'qt-dig', team2_name: 'QT DIG∞' });
+    Object.assign(byId(109), { team1_slug: 'scarz', team1_name: 'SCARZ' });
+  } else if (mode === 'multi') {
+    Object.assign(byId(110), { status: 'live', score1: 0, score2: 0, start_time: byId(108).start_time });
+    mapRows.push([110, 1, 'Bind', 5, 4, 'live', 'murash-gaming'], [110, 2, null, null, null, 'upcoming'], [110, 3, null, null, null, 'upcoming']);
+  }
+  const shift = dayShift();
+  for (const m of matches) if (m.start_time && m.tournament_id === 1) m.start_time = shiftIso(m.start_time, shift);
+  for (const t of tournaments) Object.assign(t, { start_date: shiftDate(t.start_date, t.id === 1 ? shift : 0), end_date: shiftDate(t.end_date, t.id === 1 ? shift : 0) });
+  const maps: MatchMap[] = mapRows.map(([match_id, map_order, map_name, score1, score2, status, pick], i) => ({
     id: 1000 + i, match_id, map_order, map_name, score1, score2, status, picked_by: pick ?? null,
   }));
   const players: Player[] = [];

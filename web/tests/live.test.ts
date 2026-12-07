@@ -372,3 +372,31 @@ describe('ingest bundle validation', () => {
     assert.equal(validateBundle(null).ok, false);
   });
 });
+
+describe('group (hub / schedule / results)', async () => {
+  const { groupByDay, dayTab, summarize, countWithin } = await import('../lib/live/group.ts');
+  const mk = (id: number, start: string | null, status: Match['status'] = 'upcoming', extra: Partial<Match> = {}) =>
+    ({ id, start_time: start, status, score1: null, score2: null, best_of: 3, bracket_side: null, next_match_id: null, team1_slug: 'a', team2_slug: 'b', team1_name: 'A', team2_name: 'B', ...extra }) as Match;
+  it('groups by JST day, undated last', () => {
+    const g = groupByDay([mk(1, '2026-12-07T14:59:00Z'), mk(2, null), mk(3, '2026-12-07T15:00:00Z'), mk(4, '2026-12-07T16:00:00Z')], (m) => m.start_time);
+    assert.deepEqual(g.map((d) => [d.key, d.items.map((m) => m.id)]), [['2026-12-07', [1]], ['2026-12-08', [3, 4]], ['tbd', [2]]]);
+  });
+  it('day tab labels', () => {
+    assert.deepEqual(dayTab('2026-12-07', '2026-12-07'), { rel: '今日', date: '12/7', dow: '月' });
+    assert.equal(dayTab('2026-12-08', '2026-12-07').rel, '明日');
+    assert.equal(dayTab('2026-12-10', '2026-12-07').rel, '');
+    assert.equal(dayTab('tbd', '2026-12-07').rel, '日程未定');
+  });
+  it('summarizes a tournament', () => {
+    const now = Date.parse('2026-12-07T00:00:00Z');
+    const final = mk(9, '2026-12-06T00:00:00Z', 'finished', { bracket_side: 'final', score1: 1, score2: 3 });
+    const s = summarize([mk(1, '2026-12-05T00:00:00Z', 'finished', { score1: 2, score2: 0 }), final, mk(3, '2026-12-08T00:00:00Z'), mk(4, null, 'live')], now);
+    assert.equal(s.total, 4);
+    assert.equal(s.finished, 2);
+    assert.equal(s.live, 1);
+    assert.equal(s.next?.id, 3);
+    assert.equal(s.last?.id, 9);
+    assert.deepEqual(s.champion, { slug: 'b', name: 'B' });
+    assert.equal(countWithin([mk(1, '2026-12-08T00:00:00Z'), mk(2, '2026-12-20T00:00:00Z'), mk(3, null, 'live')], now), 2);
+  });
+});

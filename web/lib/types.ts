@@ -28,6 +28,8 @@ export interface ImageCredit {
   license_url?: string | null;
   modified?: string;
   provided_by_owner?: boolean;
+  /** 'graphic' = artwork / announcement graphic → credited as 「画像：」 instead of 「写真：」 */
+  kind?: 'photo' | 'graphic';
   pages?: string[];
 }
 
