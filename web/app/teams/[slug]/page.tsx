@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 function shortCredit(c: ImageCredit) {
-  if (c.provided_by_owner === true || str(c.license) === '運営提供') return str(c.author) ? `写真：${str(c.author)}(運営提供)` : '写真：運営提供';
+  const k = c.kind === 'graphic' ? '画像' : '写真';
+  if (c.provided_by_owner === true || str(c.license) === '運営提供') return str(c.author) ? `${k}：${str(c.author)}(運営提供)` : `${k}：運営提供`;
   return `写真：${c.author || '作者不明'} / ${c.license || ''}`;
 }
 

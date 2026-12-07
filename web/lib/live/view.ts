@@ -1,6 +1,8 @@
 // Server → client view models for the LIVE components (plain JSON: team names, colours, logos, links).
 import type { SiteData } from '../data/site';
+import { creditFor } from '../derive';
 import { assetPath, assetSrc, shortOf, teamColors } from '../site';
+import type { ImageCredit } from '../types';
 import { seriesWinner } from './bracket';
 import { matchStreams, streamList, type StreamInfo } from './streams';
 import type { Match, MatchMap, Tournament } from './types';
@@ -17,6 +19,8 @@ export interface TeamView {
   /** /teams/<slug> when we have a page for it */
   href: string | null;
   tbd: boolean;
+  /** team hero image (owner-provided / credited), used as the stage-card background */
+  hero: string | null;
 }
 
 export interface MatchView {
@@ -45,7 +49,7 @@ export interface MatchView {
 export function teamView(site: SiteData, slug: string | null, name: string | null): TeamView {
   const t = slug ? site.bySlug.get(slug) : undefined;
   if (!t && !slug && !name) {
-    return { key: 'tbd', slug: null, name: 'TBD', short: 'TBD', tc: '#8B978F', tca: '#8B978F', logo: null, href: null, tbd: true };
+    return { key: 'tbd', slug: null, name: 'TBD', short: 'TBD', tc: '#8B978F', tca: '#8B978F', logo: null, href: null, tbd: true, hero: null };
   }
   const nm = t?.name || name || slug || 'TBD';
   const { tc, tca } = teamColors(t?.team_color ?? '');
@@ -60,6 +64,7 @@ export function teamView(site: SiteData, slug: string | null, name: string | nul
     logo: logo ? assetSrc(logo) : null,
     href: t ? `/teams/${t.slug}` : null,
     tbd: false,
+    hero: teamHero(site, slug)?.src ?? null,
   };
 }
 
@@ -98,4 +103,13 @@ export function currentMap(maps: MatchMap[]): MatchMap | null {
 /** Which match this is: 「日本予選 Playoffs・Finals」 (tournament + stage) and the round 「アッパー準決勝」. */
 export function matchWhere(m: Pick<MatchView, 'tournament' | 'stage' | 'round'>): { event: string; round: string } {
   return { event: [m.tournament?.name, m.stage].filter(Boolean).join(' '), round: m.round };
+}
+
+/** Team hero image (only with a credit) and its credit, for backgrounds. */
+export function teamHero(site: SiteData, slug: string | null): { src: string; credit: ImageCredit } | null {
+  const t = slug ? site.bySlug.get(slug) : undefined;
+  const p = t ? assetPath(t.images?.hero) : null;
+  const c = t && p ? creditFor(t, p) : null;
+  const src = p ? assetSrc(p) : null;
+  return t && c && src ? { src, credit: { ...c, title: c.title || `${t.name} の画像` } } : null;
 }

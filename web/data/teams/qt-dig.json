@@ -164,10 +164,20 @@
     "youtube": "https://www.youtube.com/@QT_DIG"
   },
   "images": {
-    "hero": null,
+    "hero": "assets/img/teams/qt-dig/hero.jpg",
     "logo": "assets/img/teams/qt-dig/logo.png"
   },
   "image_credits": [
+    {
+      "file": "assets/img/teams/qt-dig/hero.jpg",
+      "title": "QT DIG∞ 新加入選手(Meteor・TenTen)の告知画像",
+      "source_url": null,
+      "author": "QT DIG∞公式",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true,
+      "kind": "graphic"
+    },
     {
       "file": "assets/img/teams/qt-dig/logo.png",
       "source_url": null,

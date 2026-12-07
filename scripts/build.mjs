@@ -255,7 +255,7 @@ function japanTeams() {
 
 // ---------------------------------------------------------------- credits
 const isOwnerPhoto = (c) => !!(c && (c.provided_by_owner === true || str(c.license) === '運営提供'));
-const ownerCreditText = (c) => (str(c.author) ? `写真：${str(c.author)}(運営提供)` : '写真：運営提供');
+const ownerCreditText = (c) => { const k = c.kind === 'graphic' ? '画像' : '写真'; return str(c.author) ? `${k}：${str(c.author)}(運営提供)` : `${k}：運営提供`; };
 
 function creditLine(c) {
   if (typeof c === 'string') return esc(c);
