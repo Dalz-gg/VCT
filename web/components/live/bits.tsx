@@ -111,10 +111,10 @@ export function MatchRow({ m, showTournament = true, showDate = false, now }: { 
         <span className="arrow mrow-go" aria-hidden="true">→</span>
       </Link>
       {stream ? (
-        <Link className="mrow-stream" href={`${m.href}#watch`} aria-label={`${done ? 'アーカイブ' : '配信'}をこのサイトで見る：${stream.label}`}>
+        <a className="mrow-stream" href={stream.url} target="_blank" rel="noopener" aria-label={`${done ? 'アーカイブ' : '配信'}を開く：${stream.label}`}>
           <span>{done ? 'VOD' : '配信'}</span>
-          <span aria-hidden="true">▶</span>
-        </Link>
+          <span aria-hidden="true">↗</span>
+        </a>
       ) : null}
     </li>
   );
