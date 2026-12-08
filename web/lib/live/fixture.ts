@@ -184,7 +184,7 @@ function build(): LiveStore {
       const how = x < 0.6 ? 'elim' : side === 'atk' ? 'boom' : x < 0.9 ? 'defuse' : 'time';
       return { w: t, side, how };
     });
-    details.push({ id: mapId, rounds, vod_url: null, detail_note: mapId === 1016 ? 'サンプルのデータです。' : null });
+    details.push({ id: mapId, rounds, vod_url: details.length === 0 ? 'https://www.youtube.com/@VALORANTjp/videos' : null, detail_note: mapId === 1016 ? 'サンプルのデータです。' : null });
   }
   const sides = stats.map((r) => {
     const h = (x: number | null) => Math.round((x ?? 0) * rnd(0.35, 0.65));

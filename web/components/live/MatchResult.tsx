@@ -10,8 +10,11 @@ import type { TeamView } from '@/lib/live/view';
 import { TeamMark } from './bits';
 
 export interface CountryView {
+  /** emoji flag (fallback when there is no image) */
   flag: string;
   name: string;
+  /** flag image URL (assets/img/flags) — Windows has no emoji flags */
+  src: string | null;
 }
 export interface ResultArt {
   /** map name → image URL */
@@ -22,7 +25,6 @@ export interface ResultArt {
   countries: Record<string, CountryView>;
 }
 
-const tv = (t: TeamView) => ({ ['--tc' as string]: t.tc, ['--tca' as string]: t.tca }) as CSSProperties;
 const SIDE_JP: Record<Side, string> = { all: '全体', atk: 'アタッカー', def: 'ディフェンダー' };
 export const HOW_JP: Record<RoundHow, string> = { elim: '殲滅', boom: 'スパイク爆破', defuse: 'スパイク解除', time: '時間切れ' };
 
@@ -85,7 +87,7 @@ export function RoundGrid({ rounds, t }: { rounds: Round[]; t: [TeamView, TeamVi
       <div className="rh-teams" aria-hidden="true">
         <span className="rh-n" />
         {t.map((x) => (
-          <span key={x.key} className="rh-team" style={tv(x)}>
+          <span key={x.key} className="rh-team">
             <TeamMark t={x} size="xs" />
             <b>{x.short}</b>
           </span>
@@ -209,7 +211,7 @@ function TeamTable({ t, score, rows, side, extra, art }: { t: TeamView; score: n
     return (sort.desc ? y - x : x - y) || a.ign.localeCompare(b.ign);
   });
   return (
-    <div className="mt" style={tv(t)}>
+    <div className="mt">
       <p className="mt-head">
         <TeamMark t={t} size="sm" />
         {t.href ? <Link className="mt-name" href={t.href}>{t.name}</Link> : <span className="mt-name">{t.name}</span>}
@@ -244,7 +246,13 @@ function TeamTable({ t, score, rows, side, extra, art }: { t: TeamView; score: n
               return (
                 <tr key={r.player_id}>
                   <th scope="row" className="mt-p">
-                    {c ? <span className="flag" role="img" aria-label={c.name} title={c.name}>{c.flag}</span> : <span className="flag" aria-hidden="true" />}
+                    {c?.src ? (
+                      <img className="flag flag--img" src={c.src} alt={c.name} title={c.name} width={20} height={15} loading="lazy" />
+                    ) : c ? (
+                      <span className="flag" role="img" aria-label={c.name} title={c.name}>{c.flag}</span>
+                    ) : (
+                      <span className="flag" aria-hidden="true" />
+                    )}
                     <Link href={`/players/${r.player_id}`}>{r.ign}</Link>
                   </th>
                   <td className="mt-ag"><Agents list={r.agents} art={art} /></td>
@@ -274,9 +282,9 @@ const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '�
 function SumTable({ sums, t }: { sums: [TeamSum, TeamSum]; t: [TeamView, TeamView] }) {
   const rows: [string, (s: TeamSum) => ReactNode][] = [
     ['ラウンド勝利', (s) => s.won],
-    ['アタッカー', (s) => <>{s.atkWon}<small>/{s.atkPlayed}・{pct(s.atkWon, s.atkPlayed)}</small></>],
-    ['ディフェンダー', (s) => <>{s.defWon}<small>/{s.defPlayed}・{pct(s.defWon, s.defPlayed)}</small></>],
-    ['ピストル', (s) => <>{s.pistolWon}<small>/{s.pistolPlayed}</small></>],
+    ['アタッカー勝率', (s) => pct(s.atkWon, s.atkPlayed)],
+    ['ディフェンダー勝率', (s) => pct(s.defWon, s.defPlayed)],
+    ['ピストル勝率', (s) => pct(s.pistolWon, s.pistolPlayed)],
   ];
   return (
     <table className="mr-sum">
@@ -285,7 +293,7 @@ function SumTable({ sums, t }: { sums: [TeamSum, TeamSum]; t: [TeamView, TeamVie
         <tr>
           <td />
           {t.map((x) => (
-            <th key={x.key} scope="col" style={tv(x)}><TeamMark t={x} size="xs" />{x.short}</th>
+            <th key={x.key} scope="col"><TeamMark t={x} size="xs" />{x.short}</th>
           ))}
         </tr>
       </thead>
@@ -304,13 +312,12 @@ function SumTable({ sums, t }: { sums: [TeamSum, TeamSum]; t: [TeamView, TeamVie
 
 function Panel({ p, t, art, side, setSide }: { p: MapPanel; t: [TeamView, TeamView]; art: ResultArt; side: Side; setSide: (s: Side) => void }) {
   const bg = p.order != null ? art.maps[p.name] : undefined;
-  const pistols = p.rounds.length ? [0, 12].filter((i) => p.rounds[i]).map((i) => ({ n: i + 1, w: t[p.rounds[i].w - 1], side: p.rounds[i].side })) : [];
   const anyRows = p.rows[0].length + p.rows[1].length > 0;
   return (
     <>
       <header className={`mr-head${bg ? ' has-art' : ''}`} style={bg ? ({ ['--art' as string]: `url("${bg}")` } as CSSProperties) : undefined}>
         <span className="mr-head-bg" aria-hidden="true">{p.order != null ? p.name : 'ALL MAPS'}</span>
-        <div className={`mr-head-t${p.winner === 1 ? ' is-w' : ''}`} style={tv(t[0])}>
+        <div className={`mr-head-t${p.winner === 1 ? ' is-w' : ''}`}>
           <TeamMark t={t[0]} size="md" />
           <span className="mr-head-name">{t[0].name}</span>
         </div>
@@ -324,40 +331,17 @@ function Panel({ p, t, art, side, setSide }: { p: MapPanel; t: [TeamView, TeamVi
           </p>
           {p.pick ? <p className="mr-head-pick">{p.pick}</p> : null}
         </div>
-        <div className={`mr-head-t mr-head-t--2${p.winner === 2 ? ' is-w' : ''}`} style={tv(t[1])}>
+        <div className={`mr-head-t mr-head-t--2${p.winner === 2 ? ' is-w' : ''}`}>
           <TeamMark t={t[1]} size="md" />
           <span className="mr-head-name">{t[1].name}</span>
         </div>
       </header>
-
-      {p.halves.length || pistols.length || p.vod ? (
-        <ul className="mr-facts">
-          {p.halves.map((h) => (
-            <li key={h.label}>
-              <span className="mr-facts-k">{h.label}</span>
-              <b className={h.s1 > h.s2 ? 'w' : undefined}>{h.s1}</b>-<b className={h.s2 > h.s1 ? 'w' : undefined}>{h.s2}</b>
-            </li>
-          ))}
-          {pistols.length ? (
-            <li>
-              <span className="mr-facts-k">ピストル</span>
-              {pistols.map((x) => (
-                <span key={x.n} className="mr-pistol" style={tv(x.w)}>
-                  <small>R{x.n}</small>
-                  {x.w.short}
-                </span>
-              ))}
-            </li>
-          ) : null}
-          {p.vod ? (
-            <li className="mr-facts-vod">
-              <a className="mr-vod" href={p.vod} target="_blank" rel="noopener noreferrer">
-                <span>このマップから見る</span>
-                <span className="go" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ) : null}
-        </ul>
+      {p.vod ? (
+        <p className="mr-vod">
+          <a href={p.vod} target="_blank" rel="noopener noreferrer">
+            YouTube でこのマップを見る <span className="arrow" aria-hidden="true">→</span>
+          </a>
+        </p>
       ) : null}
 
       {p.order == null && p.sums ? (
@@ -428,7 +412,6 @@ export function MatchResult({ panels, t1, t2, art, source }: { panels: MapPanel[
               aria-selected={x.key === p.key}
               aria-controls="mr-panel"
               className={`mr-tab${x.winner ? ` mr-tab--w${x.winner}` : ''}`}
-              style={x.winner ? tv(t[x.winner - 1]) : undefined}
               onClick={() => setCur(x.key)}
             >
               <span className="mr-tab-n">{x.order != null ? `MAP ${x.order}` : 'ALL'}</span>

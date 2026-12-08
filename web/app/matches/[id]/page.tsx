@@ -154,6 +154,16 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const streamsHere = m.status === 'finished' ? m.vods : m.streams;
   const next = data.next.map((x) => ({ x, as: x.id === m0.next_match_id ? '勝者' : '敗者' })).sort((a, b) => (a.as === '勝者' ? -1 : 1) - (b.as === '勝者' ? -1 : 1));
 
+  // Finished match with a full result: the result comes first, the replay after it.
+  const resultFirst = m.status === 'finished' && panels.length > 0;
+  const watch = streamsHere.length ? (
+        <Section id="watch" tone="dark" cls="sec--tight" head={<SecHead id="watch" kicker={m.status === 'finished' ? 'VOD' : 'Watch'} en={m.status === 'finished' ? 'Replay' : 'Stream'} jp={m.status === 'finished' ? 'アーカイブ' : '配信'} />}>
+          <div className="mw">
+            <StreamPlayer streams={streamsHere} autoload={m.status === 'live'} title={`${m.t1.name} 対 ${m.t2.name}`} />
+          </div>
+        </Section>
+      ) : null;
+
   return (
     <SiteShell ctx={ctx} current="live" parent={m.status === 'finished' ? '/live/results' : '/live/schedule'} leaf={`${m.t1.short} 対 ${m.t2.short}`}>
       <section className={`mh mh--${m.status}`}>
@@ -195,13 +205,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </div>
       </section>
 
-      {streamsHere.length ? (
-        <Section id="watch" tone="dark" cls="sec--tight" head={<SecHead id="watch" kicker={m.status === 'finished' ? 'VOD' : 'Watch'} en={m.status === 'finished' ? 'Replay' : 'Stream'} jp={m.status === 'finished' ? 'アーカイブ' : '配信'} />}>
-          <div className="mw">
-            <StreamPlayer streams={streamsHere} autoload={m.status === 'live'} title={`${m.t1.name} 対 ${m.t2.name}`} />
-          </div>
-        </Section>
-      ) : null}
+      {resultFirst ? null : watch}
 
       {panels.length ? (
         <Section id="result" tone="dark" cls="sec--tight" head={<SecHead id="result" kicker="Result" en="Result" jp="試合結果" />}>
@@ -242,6 +246,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       </>
       )}
 
+      {resultFirst ? watch : null}
+
       <Section id="more" tone="surface" cls="sec--tight">
         <div className="mmore">
           {next.length ? (
@@ -260,11 +266,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               </ul>
             </div>
           ) : null}
-          <nav className="mmore-blk" aria-label="もどる">
+          <nav className="mmore-blk mmore-back" aria-label="もどる">
             <p className="mmore-h"><span className="en">Back</span>もどる</p>
             <div className="btns">
               <BackBtn href={m.status === 'finished' ? '/live/results' : '/live/schedule'}>{m.status === 'finished' ? '結果' : '日程'}</BackBtn>
-              {t ? <BackBtn href={`/live/${t.slug}`}>トーナメント表</BackBtn> : null}
               <BackBtn href="/live">LIVE</BackBtn>
             </div>
           </nav>
