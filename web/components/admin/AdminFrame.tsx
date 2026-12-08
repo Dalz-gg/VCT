@@ -11,7 +11,7 @@ export type AdminTile = [label: string, n: number, href: string, alert: boolean]
 
 export async function AdminFrame({ viewer, tab, path, tiles: custom, children }: {
   viewer: Viewer;
-  tab: 'news' | 'comments' | 'live';
+  tab: 'news' | 'comments' | 'live' | 'teams';
   path: string;
   /** replaces the news counts (LIVE pages pass their own) */
   tiles?: AdminTile[];
@@ -55,6 +55,7 @@ export async function AdminFrame({ viewer, tab, path, tiles: custom, children }:
             <Link className="chip" href="/admin" aria-current={tab === 'news' ? 'page' : undefined}>ニュース</Link>
             <Link className="chip" href="/admin/comments" aria-current={tab === 'comments' ? 'page' : undefined}>コメント</Link>
             <Link className="chip" href="/admin/live" aria-current={tab === 'live' ? 'page' : undefined}>LIVE・試合</Link>
+            <Link className="chip" href="/admin/teams" aria-current={tab === 'teams' ? 'page' : undefined}>チーム</Link>
           </nav>
         </div>
       </section>

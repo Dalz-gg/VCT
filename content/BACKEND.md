@@ -69,3 +69,9 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 - 管理：/admin/live(大会・試合の CRUD、スマホ用スコア入力、試合終了で勝者/敗者を次の試合へ自動で進める、マップごとのスタッツ貼り付けと選手の自動登録)
 - 取り込み口：POST /api/ingest/upsert(INGEST_ENABLED=1 かつ CRON_SECRET。ingest CLI の --push)。許可が出るまで無効
 - SQL：supabase/setup-0007.sql → supabase/seed/seed-live.sql の順に実行
+
+## 実装メモ(チームの編集、2026-12-08)
+- /admin/teams(一覧)→ /admin/teams/<slug>(基本・ロゴ・チームの画像・紹介文・実績・選手と写真・スタッフ・リンク・活動休止)
+- 保存すると public.teams の data にチーム全体を `_admin: { edited_at }` 付きで入れる。サイト(lib/data/teams.ts)は `_admin` のある行だけを data/teams/*.json の代わりに使う。「元のデータに戻す」で JSON ファイルの内容に戻る
+- 画像は news-images バケットの `teams/<slug>/…` にブラウザから直接アップロード(署名付きURL)。assetPath / assetSrc はこのパスも受け付ける
+- 新しい SQL は不要(0004 のバケットと 0006 の権限をそのまま使う)。新しいチームの追加は今は JSON ファイルから
