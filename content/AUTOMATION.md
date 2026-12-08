@@ -34,12 +34,16 @@ Supabase の REST API: `https://hxxgueyiacjneleyfonx.supabase.co/rest/v1/`
 2. 前回以降(直近24時間)の、日本のファン向けの新しい話題を探す:Pacific パートナー8チーム(ZETA DIVISION, Crazy Raccoon, Paper Rex, Gen.G, T1, RRQ, GAM Esports, FULL SENSE)と日本チームのロスター、日本予選・Pacific・国際大会の日程と結果、Riot 公式の発表。
 3. 書き方:日本語・です・ます、初心者にもわかる言葉。summary 2〜3文、body 1〜3段落。予想や優劣の評価は書かない。
 4. 確度:公式(Riot、チーム公式サイト・公式X)のページや投稿を自分で開いて確認できたものは `fact_status:'confirmed'` で `status:'published'`、`published_at` は発表日時。大手メディアの報道だけのもの(関係者筋など)は `fact_status:'reported'`、`status:'draft'`(運営者が確認して公開する)。開けなかった記事だけが根拠のものは書かない。
-5. X の投稿は https://cdn.syndication.twimg.com/tweet-result?id=<投稿ID>&token=a で本文を読む(IDを推測しない)。公式投稿は `x_posts` に入れ、画像があれば `x_image`(src は pbs.twimg.com の画像URL、name=medium)を入れる。画像をダウンロードして保存しない。
-6. 結果の記事を書いたら、仕事1の試合データと矛盾しないこと。
+5. X の投稿は https://cdn.syndication.twimg.com/tweet-result?id=<投稿ID>&token=a で本文と画像を読む(IDを推測しない。投稿URLは公式サイト・ニュース記事・検索結果に載っているものを使う)。公式投稿は `x_posts` に入れる。
+6. **画像は下書き(draft)の段階でも必ず入れる。** 記事ごとに、関係する公式アカウント(Riot・VCT・大会・チーム・選手)の画像付き投稿を探し、`x_image` に `{"src":"https://pbs.twimg.com/media/…?name=medium","post":"https://x.com/<アカウント>/status/<ID>","account":"@<アカウント>","alt":"<画像の短い説明>"}` を入れる(src は上の読み取り結果の mediaDetails[].media_url_https に ?name=medium を付けたもの)。見つからないときだけ null。
+   - 本文の途中に写真を入れたいとき(画像が2枚以上ある、ロスター画像と結果画像など)は、**下書き(draft)の記事にだけ**、body の配列に次の形の1行を入れる：`::image {"src":"https://pbs.twimg.com/media/…?name=medium","credit":"画像：@<アカウント>","link":"https://x.com/<アカウント>/status/<ID>","alt":"<説明>"}`(JSON は1行で。本文の段落は別の要素のまま)
+   - 画像をダウンロードして保存しない(pbs.twimg.com の URL をそのまま使う)
+7. 前回までの記事で画像がないもの(`news?select=id,title,x_posts&image_path=is.null&x_image=is.null&published_at=gte.<14日前>`)も、同じ方法で画像が見つかれば `x_image` を PATCH で入れる。
+8. 結果の記事を書いたら、仕事1の試合データと矛盾しないこと。
 
 ## してはいけないこと
 - VLR.gg と Liquipedia のページを開いたり、自動で取得したりしない(運営者が利用許可を申請中)。結果は公式の発表と、複数のニュースサイトで一致するものを使う。1つのニュースサイトだけの結果は書き込まない。
 - 認証キーを探す・表示する・ファイルに書くこと。リポジトリへの commit / push。データの一括削除。`profiles` `comments` など試合・ニュース以外のテーブルへの書き込み。
 
 ## 最後に
-何を更新したか(試合:ID とスコア、ニュース:ID・タイトル・published/draft)、調べたが書き込まなかったもの(理由)、失敗したことを、日本語で短く報告してください。
+何を更新したか(試合:ID とスコア、ニュース:ID・タイトル・published/draft・画像を入れたか)、調べたが書き込まなかったもの(理由)、失敗したことを、日本語で短く報告してください。

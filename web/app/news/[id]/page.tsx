@@ -1,4 +1,5 @@
 // News article (newsPage)
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -13,6 +14,8 @@ import { hasTeamPage, teamName, xImage, xPosts } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
 import { assetSrc, dotDate, safeUrl, str, sv } from '@/lib/site';
 import type { NewsItem } from '@/lib/types';
+import { isXImage, parseBlock, validImageSrc } from '@/lib/news-body';
+import { storagePublicUrl } from '@/lib/supabase/env';
 
 // Articles published from /admin after the build are rendered on first request (then cached like the rest).
 export const dynamicParams = true;
@@ -106,9 +109,27 @@ export default async function NewsPage({ params }: { params: Promise<{ id: strin
           {n.summary ? <p className="lead">{n.summary}</p> : null}
           {n.body.length ? (
             <div className="prose" style={{ marginTop: 28 }}>
-              {n.body.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              {n.body.map((p, i) => {
+                const b = parseBlock(p);
+                if (b.type === 'text') return <p key={i}>{p}</p>;
+                const src = isXImage(b.src) ? b.src : storagePublicUrl(b.src);
+                if (!src || !validImageSrc(b.src)) return null;
+                return (
+                  <figure key={i} className="news-fig">
+                    <img src={src} alt={b.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                    {b.credit || b.link ? (
+                      <figcaption>
+                        {b.credit ? <span>{b.credit}</span> : null}
+                        {b.link ? (
+                          <a href={b.link} target="_blank" rel="noopener">
+                            {/^https:\/\/(x|twitter)\.com\//.test(b.link) ? 'X の投稿' : '出典'} <span aria-hidden="true">↗</span>
+                          </a>
+                        ) : null}
+                      </figcaption>
+                    ) : null}
+                  </figure>
+                );
+              })}
             </div>
           ) : null}
           <NewsEngagement newsId={n.id} />
