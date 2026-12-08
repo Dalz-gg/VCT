@@ -131,15 +131,45 @@ export interface HomeImage {
   portrait?: { src: string; w: number; h: number };
 }
 
+/** Japan images supplied by the operator: the VCT27 JAPAN key visual and 9 moments (cut out of one collage). */
+export const JAPAN_IMG = {
+  kv: {
+    src: '/assets/img/japan/vct27-japan-kv-1200.webp',
+    srcSet: '/assets/img/japan/vct27-japan-kv-800.webp 800w, /assets/img/japan/vct27-japan-kv-1200.webp 1200w',
+    w: 1200, h: 675,
+    alt: 'VCT27 JAPAN のキービジュアル「反撃開始」(yatsuka・SugarZ3ro・Dep・Meiy・Misaya・Caedye)',
+    credit: 'VCT27 JAPAN キービジュアル「反撃開始」 — Riot Games(運営提供)',
+  },
+  /** 1-9 = the collage left→right, top→bottom (5 = the Champions trophy) */
+  moments: [
+    { n: 1, alt: 'ステージで喜ぶ日本のチーム' },
+    { n: 2, alt: 'ハートを作る日本の選手たち' },
+    { n: 3, alt: '抱き合って勝利を喜ぶ ZETA DIVISION' },
+    { n: 4, alt: 'ステージ上の日本の選手たち' },
+    { n: 5, alt: 'Champions のトロフィー' },
+    { n: 6, alt: 'ガッツポーズをする ZETA DIVISION の選手' },
+    { n: 7, alt: '緑の光に包まれたアリーナ' },
+    { n: 8, alt: '大きなスクリーンと満員の観客' },
+    { n: 9, alt: '観客席から見た選手のブース' },
+  ].map((m) => ({ ...m, src: `/assets/img/japan/moment-${m.n}.webp`, w: 198, h: 159 })),
+  momentsCredit: '日本の選手・会場の写真(9枚を切り出して使用) — 写真：Riot Games ほか(運営提供)',
+};
+
 export const HOME_IMG = {
-  championsGraphic: {
-    src: '/assets/img/home/champions-loud-1280.webp',
-    srcSet: '/assets/img/home/champions-loud-960.webp 960w, /assets/img/home/champions-loud-1280.webp 1280w, /assets/img/home/champions-loud-1920.webp 1920w',
-    w: 1920, h: 1080,
-    /** portrait crop of the same graphic for phones (<picture> source, max-width 767px) */
-    portrait: { src: '/assets/img/home/champions-loud-portrait-810.webp', w: 810, h: 1080 },
-    alt: 'Champions Shanghai 2026 で優勝した LOUD の選手たち(公式グラフィック)',
-    credit: 'Champions Shanghai 2026 優勝 LOUD の公式グラフィック — Riot Games(運営提供)',
+  /** default top image (replaceable from /admin/site) */
+  trophy: {
+    src: '/assets/img/home/trophy-1280.webp',
+    srcSet: '/assets/img/home/trophy-960.webp 960w, /assets/img/home/trophy-1280.webp 1280w, /assets/img/home/trophy-1600.webp 1600w',
+    w: 1600, h: 900,
+    portrait: { src: '/assets/img/home/trophy-portrait-675.webp', w: 675, h: 900 },
+    alt: 'VALORANT Champions のトロフィー',
+    credit: 'VALORANT Champions のトロフィー — 写真：Riot Games(運営提供)',
+  },
+  mastersLift: {
+    src: '/assets/img/home/masters-trophy-lift-678.webp',
+    w: 678, h: 452,
+    alt: 'Masters のトロフィーを掲げる選手たち',
+    credit: 'Masters のトロフィーを掲げる選手たち — 写真：Riot Games(運営提供)',
   },
   loudTrophy: {
     src: '/assets/img/home/loud-trophy-968.webp',

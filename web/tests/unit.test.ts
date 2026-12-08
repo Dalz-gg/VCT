@@ -11,6 +11,7 @@ import { checkRate, lookbackSec, rateRules, retryMessage } from '../lib/moderati
 import { countLinks, LIMITS, normalizeText, validateComment, validateReport } from '../lib/moderation/validate.ts';
 import { jstDate, relTime } from '../lib/time.ts';
 import { keyDates as _keyDates, nextKeyDate as _nextKeyDate, parseJpRange as _parseJpRange, parseSlashRange as _parseSlashRange, shortRange as _shortRange } from '../lib/home.ts';
+import { checkHomeHero, readSettings } from '../lib/site-settings.ts';
 
 describe('validateComment', () => {
   it('accepts a normal comment and trims / normalises', () => {
@@ -392,5 +393,25 @@ describe('news body photos', () => {
     const r = draftToRow({ ...d, body: ['本文', img] }, 'publish', new Set());
     assert.ok(r.ok);
     if (r.ok) assert.equal(r.row.body.length, 2);
+  });
+});
+
+describe('site settings (top image)', () => {
+  const ok = { path: 'site/home-hero-abc123.jpg', alt: 'トロフィー', credit: '写真：Riot Games', focus_x: 140, focus_y: -3 };
+  it('accepts an uploaded image and clamps the focus point', () => {
+    const r = checkHomeHero(ok);
+    assert.ok(r.ok);
+    if (r.ok) assert.deepEqual([r.hero.focus_x, r.hero.focus_y], [100, 0]);
+  });
+  it('rejects other paths, and missing alt / credit', () => {
+    assert.equal(checkHomeHero({ ...ok, path: 'teams/zeta/logo.png' }).ok, false);
+    assert.equal(checkHomeHero({ ...ok, path: 'https://example.com/a.jpg' }).ok, false);
+    assert.equal(checkHomeHero({ ...ok, alt: ' ' }).ok, false);
+    assert.equal(checkHomeHero({ ...ok, credit: '' }).ok, false);
+  });
+  it('reads the stored row and drops broken values', () => {
+    assert.equal(readSettings({ _site: { home_hero: ok } }).home_hero?.path, ok.path);
+    assert.equal(readSettings({ _site: { home_hero: { path: 'x' } } }).home_hero, null);
+    assert.deepEqual(readSettings(null), {});
   });
 });

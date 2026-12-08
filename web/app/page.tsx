@@ -14,9 +14,10 @@ import { newsCard } from '@/components/ui/cards';
 import { IconDiscord, IconYouTube } from '@/components/ui/icons';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
-import { getFormat, getSiteData } from '@/lib/data';
+import { getFormat, getSiteData, getSiteSettings } from '@/lib/data';
+import { storagePublicUrl } from '@/lib/supabase/env';
 import { japanTeams, pacificOrder, teamLogoFile } from '@/lib/derive';
-import { HOME_IMG, keyDates, nextKeyDate, shortRange, type HomeImage, type KeyDate } from '@/lib/home';
+import { HOME_IMG, JAPAN_IMG, keyDates, nextKeyDate, shortRange, type HomeImage, type KeyDate } from '@/lib/home';
 import { getFeaturedBracket, getLiveOverview, getTournamentPage, japanQualifierSlug } from '@/lib/live/data';
 import { dayLabel, hm, shortWhen } from '@/lib/live/time';
 import { matchView, matchWhere, tournamentName, type MatchView } from '@/lib/live/view';
@@ -50,7 +51,7 @@ function homeImg(ctx: PageCtx, im: HomeImage, { cls = '', sizes = '100vw', eager
 }
 
 export default async function HomePage() {
-  const [site, fmt, ov] = await Promise.all([getSiteData(), getFormat(), getLiveOverview()]);
+  const [site, fmt, ov, settings] = await Promise.all([getSiteData(), getFormat(), getLiveOverview(), getSiteSettings()]);
   const ctx = new PageCtx('/', site);
   const now = Date.now();
   ctx.src(site.partners?.sources);
@@ -135,14 +136,22 @@ export default async function HomePage() {
       </Link>
     ) : null;
 
+  // top image: the one set in /admin/site, else the built-in trophy photo (portrait crop on phones)
+  const custom = settings.home_hero;
+  if (custom) ctx.credit(custom.credit);
+  const heroMedia = custom ? (
+    <img src={storagePublicUrl(custom.path) || undefined} alt={custom.alt} fetchPriority="high" style={{ objectPosition: `${custom.focus_x}% ${custom.focus_y}%` }} />
+  ) : (
+    <picture className="h-hero-trophy">
+      <source media="(max-width: 767px)" srcSet={HOME_IMG.trophy.portrait.src} width={HOME_IMG.trophy.portrait.w} height={HOME_IMG.trophy.portrait.h} />
+      {homeImg(ctx, HOME_IMG.trophy, { eager: true, sizes: '100vw' })}
+    </picture>
+  );
   const hero = (
     <section className="h-hero" aria-labelledby="h-hero-t">
       <div className="h-hero-media">
         <div className="h-hero-zoom" data-parallax="">
-          <picture>
-            <source media="(max-width: 767px)" srcSet={HOME_IMG.championsGraphic.portrait.src} width={HOME_IMG.championsGraphic.portrait.w} height={HOME_IMG.championsGraphic.portrait.h} />
-            {homeImg(ctx, HOME_IMG.championsGraphic, { eager: true, sizes: '100vw' })}
-          </picture>
+          {heroMedia}
         </div>
       </div>
       <div className="h-hero-slash" aria-hidden="true" />
@@ -197,7 +206,6 @@ export default async function HomePage() {
       </span>
     );
   });
-  const fmtImg = ctx.siteImg('champions-la-2023');
   const newsImg = ctx.siteImg('champions-istanbul-2022');
   const tile = (o: { n: string; href: string; en: string; jp: string; hint: ReactNode; media: ReactNode; cls: string; d: number; extra?: ReactNode }) => (
     <Link className={`tile ${o.cls} rv`} href={o.href} style={sv({ '--d': o.d })}>
@@ -222,7 +230,7 @@ export default async function HomePage() {
         {tile({
           n: '02', href: '/format', en: 'Format', jp: '大会システム', cls: 'tile--format', d: 1,
           hint: <><i className="dot" />全{FORMAT_CHAPTERS.length}章で、2027年のしくみ</>,
-          media: fmtImg ? <img src={fmtImg.src} alt="" loading="lazy" decoding="async" /> : null,
+          media: homeImg(ctx, HOME_IMG.mastersLift, { sizes: '(min-width:960px) 42vw, 100vw', alt: '' }),
         })}
         {tile({
           n: '03', href: '/news', en: 'News', jp: 'ニュース', cls: 'tile--news', d: 2,
@@ -436,6 +444,7 @@ export default async function HomePage() {
   );
 
   // ------------------------------------------------------------ 8. community band
+  ctx.credit(JAPAN_IMG.momentsCredit);
   const community = (
     <section className="h-comm" id="community" aria-labelledby="comm-h">
       <div className="wrap rv">
@@ -446,6 +455,12 @@ export default async function HomePage() {
             <h2 className="h-comm-t" id="comm-h">一緒に、VCTを楽しもう。</h2>
             <p className="h-comm-l">試合の感想や予想はDiscordで。動画はYouTubeで。</p>
           </div>
+          <ul className="h-comm-photos" aria-hidden="true">
+            {[7, 8, 9].map((n) => {
+              const m = JAPAN_IMG.moments[n - 1];
+              return <li key={n}><img src={m.src} alt="" width={m.w} height={m.h} loading="lazy" decoding="async" /></li>;
+            })}
+          </ul>
         </div>
         <div className="h-soc">
           <a className="h-soc-card h-soc-card--discord" href={COMMUNITY.discord} target="_blank" rel="noopener">

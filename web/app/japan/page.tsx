@@ -16,6 +16,7 @@ import { Hero, SecHead, Section } from '@/components/ui/sections';
 import { getFormat, getJapan, getSiteData } from '@/lib/data';
 import { hasTeamPage, teamLogoFile, teamOrStub } from '@/lib/derive';
 import { getLiveOverview, getTournamentPage, japanQualifierSlug } from '@/lib/live/data';
+import { JAPAN_IMG } from '@/lib/home';
 import { PageCtx } from '@/lib/page';
 import { arr, assetSrc, shortOf, str, sv, teamVars } from '@/lib/site';
 import type { FactStatus, Format, JapanPathStep } from '@/lib/types';
@@ -56,16 +57,36 @@ const XIcon = () => (
 export default async function JapanPage() {
   const [site, J, fmt, ov] = await Promise.all([getSiteData(), getJapan(), getFormat(), getLiveOverview()]);
   const ctx = new PageCtx('/japan', site);
-  const img = ctx.siteImg('city-tokyo');
+  const kv = JAPAN_IMG.kv;
+  ctx.credit(kv.credit);
   const top = (
     <Hero
-      variant="page"
-      img={img}
+      variant="plain"
       kicker="Japan — 2027"
       title={<>Japan <span className="r">Now</span></>}
       catchText="日本から、世界へ。"
       lead="日本勢の現在地、日本語での観戦、日本からの挑戦。"
+      extra={
+        <figure className="jkv ld" style={sv({ '--i': 4 })}>
+          <img src={kv.src} srcSet={kv.srcSet} sizes="(min-width:1280px) 1200px, 100vw" width={kv.w} height={kv.h} alt={kv.alt} fetchPriority="high" />
+        </figure>
+      }
     />
+  );
+  // small photos of Japanese teams and venues (the trophy one is the home page's top image)
+  ctx.credit(JAPAN_IMG.momentsCredit);
+  const moments = (
+    <section className="jm" aria-label="日本のチームと会場の写真">
+      <div className="wrap">
+      <ul className="jm-row">
+        {JAPAN_IMG.moments.filter((m) => m.n !== 5).map((m, i) => (
+          <li key={m.n} className="jm-item rv" style={sv({ '--d': i })}>
+            <img src={m.src} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+      </div>
+    </section>
   );
   if (!J) {
     return (
@@ -292,6 +313,7 @@ export default async function JapanPage() {
   return (
     <SiteShell ctx={ctx} current="japan">
       {top}
+      {moments}
       {tracker}
       {watch}
       {challenge}

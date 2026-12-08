@@ -75,3 +75,9 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 - 保存すると public.teams の data にチーム全体を `_admin: { edited_at }` 付きで入れる。サイト(lib/data/teams.ts)は `_admin` のある行だけを data/teams/*.json の代わりに使う。「元のデータに戻す」で JSON ファイルの内容に戻る
 - 画像は news-images バケットの `teams/<slug>/…` にブラウザから直接アップロード(署名付きURL)。assetPath / assetSrc はこのパスも受け付ける
 - 新しい SQL は不要(0004 のバケットと 0006 の権限をそのまま使う)。新しいチームの追加は今は JSON ファイルから
+
+## サイトの設定(トップ画像)
+
+- 管理ページの「トップ画像」(/admin/site)で、トップページのいちばん上の画像を変えられます。画像は Storage の `news-images/site/home-hero-<時刻>.<拡張子>` に入ります。
+- 設定はマイグレーションなしで `public.teams` の予約行(slug `site-settings`、`data._site.home_hero`)に保存します。チームの読み込みは `_admin` の付いた、data/teams にあるチームだけを使うので、この行はチーム一覧には出ません。
+- 何も設定していないときは、はじめの画像(トロフィーの写真、`assets/img/home/trophy-*.webp`)を表示します。
