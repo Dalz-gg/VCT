@@ -6,3 +6,4 @@ export { getNews, getNewsItem, getXPostCache } from './news';
 export { getJapan, getJapanHistory } from './japan';
 export { getFormat, getCredits } from './format';
 export { getSiteData, type SiteData } from './site';
+export { getSiteSettings } from './settings';

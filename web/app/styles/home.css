@@ -218,6 +218,24 @@ a.mq-chip:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 .h-comm-note{margin-top:24px;font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .h-comm-note .link-arrow{color:var(--cream)}
 @media (min-width:768px){.h-soc{grid-template-columns:1fr 1fr;gap:20px}.h-soc-card{min-height:120px;padding:22px 22px 22px 26px}.h-soc-t{font-size:18px}}
+/* home community: three small venue photos */
+.h-comm-photos{grid-column:1/-1;list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px}
+@media (min-width:900px){.h-comm-head{grid-template-columns:auto minmax(0,1fr) minmax(0,400px)}.h-comm-photos{grid-column:auto;margin:0;justify-self:end;width:100%}}
+.h-comm-photos li{aspect-ratio:16/9;overflow:hidden;background:var(--surface)}
+.h-comm-photos img{width:100%;height:100%;object-fit:cover;filter:saturate(.85)}
+.h-comm-photos li:last-child{clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+
+/* /admin/site: top image preview (PC 16:9 / phone 3:4), shaded like the real hero */
+.hh-prev{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:16px;align-items:end}
+.hh-frame{margin:0}
+.hh-frame figcaption{margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--sub)}
+.hh-img{position:relative;overflow:hidden;background:var(--navy);border:1px solid var(--rule-strong)}
+.hh-frame--pc .hh-img{aspect-ratio:16/9}
+.hh-frame--sp .hh-img{aspect-ratio:3/4}
+.hh-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hh-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,25,35,.8) 0%,rgba(15,25,35,.25) 55%,rgba(15,25,35,0) 75%),linear-gradient(0deg,rgba(15,25,35,.6),rgba(15,25,35,0) 40%)}
+.hh-frame--sp .hh-shade{background:linear-gradient(0deg,rgba(15,25,35,.85),rgba(15,25,35,0) 60%)}
+input[type=range]{width:100%;accent-color:var(--red)}
 .btn--discord{--fg:var(--cream);gap:10px}
 .btn--discord::before{background:#5865F2}
 .btn--discord:hover{border-color:#5865F2}
@@ -234,3 +252,4 @@ a.mq-chip:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 
 .h-hero-title,.h-champ-jp,.h-comm-t,.h-comm-l,.h-champ-l,.h-empty-l{word-break:auto-phrase}
 .h-matches .fixture-note{margin:0 0 20px}
+@media (min-width:960px){.h-hero-zoom .h-hero-trophy img{object-position:0% 35%}}
