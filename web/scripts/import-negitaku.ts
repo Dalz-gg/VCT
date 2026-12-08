@@ -4,6 +4,7 @@
 //   node scripts/import-negitaku.ts 7=https://www.negitaku.org/tournaments/vct/2027/japan/kickoff-qualifier/matches/m07/ [12=… …]
 //        --sql out.sql   write an SQL file for the Supabase SQL Editor (needs 0008 / setup-0008.sql, included at the top)
 //        --write         write through the REST API (only where a proxy adds the key, e.g. Claude's cloud session)
+//        --vlr 7=<VLR.gg の試合ページ|HTMLファイル>  (repeatable) adds Rating / ACS / KAST / ADR / HS% / FK / FD, all and per side
 //        (neither)       dry run: print what would be written
 //   SOURCE may also be a saved HTML file. Matches / maps are read from Supabase (NEXT_PUBLIC_SUPABASE_URL or SUPABASE_URL).
 //
@@ -11,12 +12,15 @@
 // missing round(s) filled in (marked est) with a note. Requests to Negitaku are 3 s apart.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildImport, parseNegitaku, type ImportPlan, type OurMap, type OurMatch } from '../lib/live/negitaku.ts';
+import { mergeVlr, parseVlr } from '../lib/live/vlr.ts';
 
 const SB = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const args = process.argv.slice(2);
 const sqlOut = args.includes('--sql') ? args[args.indexOf('--sql') + 1] : null;
 const write = args.includes('--write');
-const jobs = args.filter((a) => /^\d+=/.test(a)).map((a) => ({ id: Number(a.split('=')[0]), src: a.slice(a.indexOf('=') + 1) }));
+const pair = (a: string) => ({ id: Number(a.split('=')[0]), src: a.slice(a.indexOf('=') + 1) });
+const vlrArgs = new Map(args.filter((a, i) => args[i - 1] === '--vlr' && /^\d+=/.test(a)).map(pair).map((x) => [x.id, x.src]));
+const jobs = args.filter((a, i) => args[i - 1] !== '--vlr' && /^\d+=/.test(a)).map(pair);
 if (!jobs.length || !SB) {
   console.error('使い方: NEXT_PUBLIC_SUPABASE_URL=… node scripts/import-negitaku.ts <試合ID>=<NegitakuのURL|HTMLファイル> … [--sql out.sql | --write]');
   process.exit(1);
@@ -40,6 +44,7 @@ async function source(src: string): Promise<string> {
   return r.text();
 }
 
+const sourceOf = (p: ImportPlan) => (p.maps.some((m) => m.stats.some((s) => s.acs != null)) ? 'Negitaku.org・VLR.gg' : 'Negitaku.org');
 const q = (s: string | null | undefined) => (s == null ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
 const j = (x: unknown) => `${q(JSON.stringify(x))}::jsonb`;
 
@@ -61,20 +66,28 @@ function toSql(p: ImportPlan): string {
     );
     if (!m.stats.length) continue;
     out.push(
-      'insert into public.player_map_stats (match_map_id, player_id, team_slug, agent, kills, deaths, assists, kd_diff, sides)\n' +
-        'select mm.id, p.id, v.team_slug, v.agent, v.k, v.d, v.a, v.k - v.d, v.sides::jsonb\n' +
+      'insert into public.player_map_stats (match_map_id, player_id, team_slug, agent, kills, deaths, assists, kd_diff,\n' +
+        '  rating, acs, kast, adr, hs_pct, first_kills, first_deaths, sides)\n' +
+        'select mm.id, p.id, v.team_slug, v.agent, v.k, v.d, v.a, v.k - v.d,\n' +
+        '  v.rating::numeric, v.acs::smallint, v.kast::numeric, v.adr::numeric, v.hs::numeric, v.fk::smallint, v.fd::smallint, v.sides::jsonb\n' +
         'from (values\n' +
         m.stats
-          .map((s) => `  (${q(s.src)}, ${q(s.team_slug)}, ${q(s.agent)}, ${s.kills}, ${s.deaths}, ${s.assists}, ${q(JSON.stringify(s.sides))})`)
+          .map(
+            (s) =>
+              `  (${q(s.src)}, ${q(s.team_slug)}, ${q(s.agent)}, ${s.kills}, ${s.deaths}, ${s.assists}, ` +
+              `${[s.rating, s.acs, s.kast, s.adr, s.hs, s.fk, s.fd].map((x) => (x == null ? 'null' : String(x))).join(', ')}, ${q(JSON.stringify(s.sides))})`,
+          )
           .join(',\n') +
-        `\n) as v(src, team_slug, agent, k, d, a, sides)\n` +
+        `\n) as v(src, team_slug, agent, k, d, a, rating, acs, kast, adr, hs, fk, fd, sides)\n` +
         `join public.match_maps mm on mm.match_id = ${p.match_id} and mm.map_order = ${m.map_order} and mm.map_name = ${q(m.map_name)}\n` +
         'join public.players p on p.source_id = v.src\n' +
         'on conflict (match_map_id, player_id) do update set team_slug = excluded.team_slug, agent = excluded.agent, kills = excluded.kills,\n' +
-        '  deaths = excluded.deaths, assists = excluded.assists, kd_diff = excluded.kd_diff, sides = excluded.sides;',
+        '  deaths = excluded.deaths, assists = excluded.assists, kd_diff = excluded.kd_diff, rating = excluded.rating, acs = excluded.acs,\n' +
+        '  kast = excluded.kast, adr = excluded.adr, hs_pct = excluded.hs_pct, first_kills = excluded.first_kills, first_deaths = excluded.first_deaths,\n' +
+        '  sides = excluded.sides;',
     );
   }
-  if (p.maps.length) out.push(`update public.matches set stats_source = 'Negitaku.org' where id = ${p.match_id};`);
+  if (p.maps.length) out.push(`update public.matches set stats_source = ${q(sourceOf(p))} where id = ${p.match_id};`);
   return out.join('\n\n');
 }
 
@@ -100,7 +113,8 @@ async function writeRest(p: ImportPlan) {
     }
     const rows = m.stats.map((s) => ({
       match_map_id: mid, player_id: pid.get(s.src), team_slug: s.team_slug, agent: s.agent, kills: s.kills, deaths: s.deaths,
-      assists: s.assists, kd_diff: s.kills - s.deaths, ...(sidesOk ? { sides: s.sides } : {}),
+      assists: s.assists, kd_diff: s.kills - s.deaths, rating: s.rating ?? null, acs: s.acs ?? null, kast: s.kast ?? null, adr: s.adr ?? null,
+      hs_pct: s.hs ?? null, first_kills: s.fk ?? null, first_deaths: s.fd ?? null, ...(sidesOk ? { sides: s.sides } : {}),
     }));
     if (rows.length) {
       await rest('player_map_stats?on_conflict=match_map_id,player_id', {
@@ -108,7 +122,7 @@ async function writeRest(p: ImportPlan) {
       });
     }
   }
-  if (sidesOk && p.maps.length) await rest(`matches?id=eq.${p.match_id}`, { method: 'PATCH', body: JSON.stringify({ stats_source: 'Negitaku.org' }) });
+  if (sidesOk && p.maps.length) await rest(`matches?id=eq.${p.match_id}`, { method: 'PATCH', body: JSON.stringify({ stats_source: sourceOf(p) }) });
 }
 
 const sql: string[] = [];
@@ -121,7 +135,9 @@ for (const job of jobs) {
     continue;
   }
   const maps = await rest<OurMap[]>(`match_maps?match_id=eq.${job.id}&select=map_order,map_name,score1,score2&order=map_order`);
-  const plan = buildImport(parseNegitaku(await source(job.src)), m, maps);
+  let plan = buildImport(parseNegitaku(await source(job.src)), m, maps);
+  const vs = vlrArgs.get(job.id);
+  if (vs) plan = mergeVlr(plan, parseVlr(await source(vs)));
   console.log(`○ 試合 ${job.id} ${m.team1_name} 対 ${m.team2_name}: ${plan.maps.map((x) => `${x.map_name} ${x.rounds.length}R/${x.stats.length}人`).join('、') || 'なし'}`);
   for (const w of plan.warnings) console.log(`  ! ${w}`);
   if (!plan.maps.length) bad++;

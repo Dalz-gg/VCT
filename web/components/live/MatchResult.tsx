@@ -145,6 +145,7 @@ interface Col {
   label: string;
   title: string;
 }
+const ACS: Col = { k: 'acs', label: 'ACS', title: '平均コンバットスコア' };
 const BASE: Col[] = [
   { k: 'k', label: 'K', title: 'キル' },
   { k: 'd', label: 'D', title: 'デス' },
@@ -154,7 +155,6 @@ const BASE: Col[] = [
 ];
 const EXTRA: Record<string, Col> = {
   rating: { k: 'rating', label: 'R', title: 'Rating' },
-  acs: { k: 'acs', label: 'ACS', title: '平均コンバットスコア' },
   kast: { k: 'kast', label: 'KAST', title: 'キル・アシスト・生存・トレードのいずれかがあったラウンドの割合' },
   adr: { k: 'adr', label: 'ADR', title: '1ラウンドあたりの平均ダメージ' },
   hs: { k: 'hs', label: 'HS%', title: 'ヘッドショット率' },
@@ -163,11 +163,11 @@ const EXTRA: Record<string, Col> = {
 };
 
 function valOf(r: PRow, side: Side, k: ColK): number | null {
-  const s = side === 'all' ? { k: r.all.k, d: r.all.d, a: r.all.a } : r[side];
-  if (k === 'k' || k === 'd' || k === 'a') return s ? s[k] : null;
-  if (k === 'pm') return s && s.k != null && s.d != null ? s.k - s.d : null;
-  if (k === 'kd') return s && s.k != null && s.d != null ? (s.d ? s.k / s.d : s.k) : null;
-  return side === 'all' ? r.all[k] : null;
+  const s: Partial<StatLine> | null = side === 'all' ? r.all : r[side];
+  if (!s) return null;
+  if (k === 'pm') return s.k != null && s.d != null ? s.k - s.d : null;
+  if (k === 'kd') return s.k != null && s.d != null ? (s.d ? s.k / s.d : s.k) : null;
+  return s[k] ?? null;
 }
 function fmt(k: ColK, v: number | null): ReactNode {
   if (v == null) return '–';
@@ -194,8 +194,10 @@ function Agents({ list, art }: { list: string[]; art: ResultArt }) {
 }
 
 function TeamTable({ t, score, rows, side, extra, art }: { t: TeamView; score: number | null; rows: PRow[]; side: Side; extra: string[]; art: ResultArt }) {
-  const cols = [...BASE, ...(side === 'all' ? extra.map((k) => EXTRA[k]).filter(Boolean) : [])];
-  const [sort, setSort] = useState<{ k: ColK; desc: boolean }>({ k: 'k', desc: true });
+  // ACS first (when the source has it), then K / D / A / +/− / K/D, then the other rate stats
+  const cols = [...(extra.includes('acs') ? [ACS] : []), ...BASE, ...extra.map((k) => EXTRA[k]).filter(Boolean)];
+  const [sort, setSort] = useState<{ k: ColK; desc: boolean }>({ k: extra.includes('acs') ? 'acs' : 'k', desc: true });
+  const [scrolled, setScrolled] = useState(false);
   const sorted = [...rows].sort((a, b) => {
     const x = valOf(a, side, sort.k);
     const y = valOf(b, side, sort.k);
@@ -211,8 +213,14 @@ function TeamTable({ t, score, rows, side, extra, art }: { t: TeamView; score: n
         {t.href ? <Link className="mt-name" href={t.href}>{t.name}</Link> : <span className="mt-name">{t.name}</span>}
         {score != null ? <b className="mt-score">{score}</b> : null}
       </p>
-      <div className="mt-scroll" tabIndex={0} role="region" aria-label={`${t.name} の選手スタッツ(${SIDE_JP[side]})`}>
-        <table className={`mt-table${cols.length > BASE.length ? ' mt-table--wide' : ''}`}>
+      <div
+        className={`mt-scroll${scrolled ? ' is-scrolled' : ''}`}
+        tabIndex={0}
+        role="region"
+        aria-label={`${t.name} の選手スタッツ(${SIDE_JP[side]})`}
+        onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 2)}
+      >
+        <table className={`mt-table${cols.length > BASE.length + 1 ? ' mt-table--wide' : ''}`}>
           <caption className="sr-only">{t.name} の選手スタッツ・{SIDE_JP[side]}</caption>
           <thead>
             <tr>
@@ -251,6 +259,9 @@ function TeamTable({ t, score, rows, side, extra, art }: { t: TeamView; score: n
           </tbody>
         </table>
       </div>
+      {cols.length > 5 ? (
+        <p className="mt-hint" aria-hidden="true">横にスクロールできます(選手名は固定) <span className="arrow">→</span></p>
+      ) : null}
     </div>
   );
 }
@@ -376,7 +387,7 @@ function Panel({ p, t, art, side, setSide }: { p: MapPanel; t: [TeamView, TeamVi
               </div>
             ) : null}
           </div>
-          <div className={`mt-pair${p.extra.length && side === 'all' ? ' mt-pair--wide' : ''}`}>
+          <div className={`mt-pair${p.extra.length > 1 ? ' mt-pair--wide' : ''}`}>
             <TeamTable t={t[0]} score={p.s1} rows={p.rows[0]} side={side} extra={p.extra} art={art} />
             <TeamTable t={t[1]} score={p.s2} rows={p.rows[1]} side={side} extra={p.extra} art={art} />
           </div>

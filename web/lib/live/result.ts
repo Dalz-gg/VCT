@@ -1,6 +1,6 @@
 // Match result view model: per-map panels (round history, half scores, pistols) + player tables (all / attack / defence),
 // and a 全マップ panel with totals. Pure (unit-tested); the page passes the result to <MatchResult>.
-import type { MapDetail, MatchMap, Player, Round, SideKDA, StatRow, StatSides } from './types.ts';
+import type { MapDetail, MatchMap, Player, Round, SideLine, StatRow, StatSides } from './types.ts';
 
 export type Side = 'all' | 'atk' | 'def';
 
@@ -22,8 +22,10 @@ export interface PRow {
   country: string | null;
   agents: string[];
   all: StatLine;
-  atk: SideKDA | null;
-  def: SideKDA | null;
+  atk: SideLine | null;
+  def: SideLine | null;
+  /** rounds played (all / on attack / on defence) — weights for the 全マップ averages */
+  w: { all: number; atk: number; def: number };
 }
 export interface TeamSum {
   /** rounds won (this map / all maps) */
@@ -130,14 +132,18 @@ export function addSums(a: TeamSum, b: TeamSum): TeamSum {
   };
 }
 
-function okKda(x: unknown): SideKDA | null {
+const RATE = ['rating', 'acs', 'kast', 'adr', 'hs'] as const;
+const DP: Record<(typeof RATE)[number], number> = { rating: 2, acs: 0, kast: 0, adr: 1, hs: 0 };
+
+function okLine(x: unknown): SideLine | null {
   const o = x as Record<string, unknown> | null;
   if (!o || typeof o !== 'object') return null;
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
   const k = n(o.k);
   const d = n(o.d);
   const a = n(o.a);
-  return k == null || d == null || a == null ? null : { k, d, a };
+  if (k == null || d == null || a == null) return null;
+  return { k, d, a, rating: n(o.rating), acs: n(o.acs), kast: n(o.kast), adr: n(o.adr), hs: n(o.hs), fk: n(o.fk), fd: n(o.fd) };
 }
 
 function line(s: StatRow): StatLine {
@@ -146,34 +152,38 @@ function line(s: StatRow): StatLine {
   };
 }
 
-/** sum K/D/A (and FK/FD), average the rate stats over maps that have them */
-function sumRows(rows: PRow[]): PRow {
-  const f = rows[0];
-  const tot = (g: (r: PRow) => number | null) => {
-    const v = rows.map(g).filter((x): x is number => x != null);
+/** K/D/A/FK/FD summed; Rating/ACS/KAST/ADR/HS% averaged, weighted by rounds played */
+function combine(parts: { l: Partial<StatLine>; w: number }[]): StatLine {
+  const tot = (k: 'k' | 'd' | 'a' | 'fk' | 'fd') => {
+    const v = parts.map((p) => p.l[k]).filter((x): x is number => x != null);
     return v.length ? v.reduce((a, b) => a + b, 0) : null;
   };
-  const avg = (g: (r: PRow) => number | null, dp: number) => {
-    const v = rows.map(g).filter((x): x is number => x != null);
-    return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10 ** dp) / 10 ** dp : null;
-  };
-  const side = (g: (r: PRow) => SideKDA | null): SideKDA | null => {
-    const v = rows.map(g).filter((x): x is SideKDA => !!x);
-    if (v.length !== rows.length) return null;
-    return v.reduce((a, b) => ({ k: a.k + b.k, d: a.d + b.d, a: a.a + b.a }), { k: 0, d: 0, a: 0 });
+  const out: StatLine = { k: tot('k'), d: tot('d'), a: tot('a'), fk: tot('fk'), fd: tot('fd'), rating: null, acs: null, kast: null, adr: null, hs: null };
+  for (const k of RATE) {
+    const v = parts.filter((p) => p.l[k] != null);
+    const w = v.reduce((a, p) => a + (p.w || 1), 0);
+    if (v.length) out[k] = Math.round((v.reduce((a, p) => a + p.l[k]! * (p.w || 1), 0) / w) * 10 ** DP[k]) / 10 ** DP[k];
+  }
+  return out;
+}
+
+function sumRows(rows: PRow[]): PRow {
+  const f = rows[0];
+  const side = (s: 'atk' | 'def'): SideLine | null => {
+    if (rows.some((r) => !r[s])) return null;
+    const c = combine(rows.map((r) => ({ l: r[s]!, w: r.w[s] })));
+    return { ...c, k: c.k ?? 0, d: c.d ?? 0, a: c.a ?? 0 };
   };
   return {
     player_id: f.player_id, ign: f.ign, country: f.country,
     agents: [...new Set(rows.flatMap((r) => r.agents))],
-    all: {
-      k: tot((r) => r.all.k), d: tot((r) => r.all.d), a: tot((r) => r.all.a), rating: avg((r) => r.all.rating, 2), acs: avg((r) => r.all.acs, 0),
-      kast: avg((r) => r.all.kast, 0), adr: avg((r) => r.all.adr, 1), hs: avg((r) => r.all.hs, 0), fk: tot((r) => r.all.fk), fd: tot((r) => r.all.fd),
-    },
-    atk: side((r) => r.atk), def: side((r) => r.def),
+    all: combine(rows.map((r) => ({ l: r.all, w: r.w.all }))),
+    atk: side('atk'), def: side('def'),
+    w: rows.reduce((a, r) => ({ all: a.all + r.w.all, atk: a.atk + r.w.atk, def: a.def + r.w.def }), { all: 0, atk: 0, def: 0 }),
   };
 }
 
-const extraOf = (rows: PRow[]) => EXTRA.filter((k) => rows.some((r) => r.all[k] != null));
+const extraOf = (rows: PRow[]) => EXTRA.filter((k) => rows.some((r) => r.all[k] != null || r.atk?.[k] != null || r.def?.[k] != null));
 const byK = (a: PRow, b: PRow) => (b.all.k ?? -1) - (a.all.k ?? -1) || a.ign.localeCompare(b.ign);
 
 export interface ResultInput {
@@ -215,7 +225,7 @@ export function buildResult(x: ResultInput): MapPanel[] {
       const sd = s.id != null ? sideBy.get(s.id) : null;
       const row: PRow = {
         player_id: s.player_id, ign: p?.ign || `#${s.player_id}`, country: p?.country || null, agents: s.agent ? [s.agent] : [],
-        all: line(s), atk: okKda(sd?.atk), def: okKda(sd?.def),
+        all: line(s), atk: okLine(sd?.atk), def: okLine(sd?.def), w: { all: 0, atk: 0, def: 0 },
       };
       if (row.atk && row.def) sidesHere = true;
       rows[t].push(row);
@@ -228,6 +238,11 @@ export function buildResult(x: ResultInput): MapPanel[] {
     rows[1].sort(byK);
     anySides ||= sidesHere;
     const sums = rounds.length ? teamSums(rounds) : null;
+    const total = rounds.length || (mp.score1 ?? 0) + (mp.score2 ?? 0);
+    rows.forEach((list, t) => {
+      const sm = sums?.[t];
+      for (const r of list) r.w = { all: total, atk: sm ? sm.atkPlayed : total / 2, def: sm ? sm.defPlayed : total / 2 };
+    });
     if (sums) sumAll = sumAll ? [addSums(sumAll[0], sums[0]), addSums(sumAll[1], sums[1])] : sums;
     panels.push({
       key: `m${mp.map_order}`, order: mp.map_order, name: mp.map_name || `マップ${mp.map_order}`, s1: mp.score1, s2: mp.score2, winner: x.winnerOf(mp),

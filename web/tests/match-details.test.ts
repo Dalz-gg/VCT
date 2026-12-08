@@ -155,12 +155,48 @@ describe('buildResult', () => {
     const all = panels[0];
     assert.deepEqual([all.s1, all.s2, all.winner], [2, 0, 1]);
     assert.deepEqual(all.rows[0][0].all.k, 35);
-    assert.deepEqual(all.rows[0][0].atk, { k: 19, d: 12, a: 1 });
+    assert.deepEqual([all.rows[0][0].atk?.k, all.rows[0][0].atk?.d, all.rows[0][0].atk?.a], [19, 12, 1]);
     assert.deepEqual(all.rows[0][0].agents, ['Sage']);
     assert.equal(all.hasSides, true);
     assert.deepEqual(all.extra, []);
     assert.equal(panels[1].vod, 'https://y/1');
     assert.equal(panels[1].rounds.length, 1);
     assert.equal(panels[2].rounds.length, 0);
+  });
+});
+
+describe('VLR merge', async () => {
+  const { parseVlr, mergeVlr } = await import('../lib/live/vlr.ts');
+  const sq = (both: string, t: string, ct: string) => `<span class="stats-sq"><span class="side mod-both">${both}</span><span class="side mod-t">${t}</span><span class="side mod-ct">${ct}</span></span>`;
+  const vrow = (ign: string) => `<div class="ovw-row"><div class="ovw-cell mod-player"><div class="ovw-player"><i class="flag mod-ph" title="Philippines"></i><a href="/player/1/x"><div class="ovw-player-name text-of">${ign}</div></a></div></div>
+<div class="ovw-cell mod-agents"><img src="/img/vlr/game/agents/sage.png" alt="sage" title="Sage"></div>
+<div class="ovw-cell" data-col="rating2">${sq('1.30', '1.51', '1.18')}</div><div class="ovw-cell" data-col="acs">${sq('280', '283', '279')}</div>
+<div class="ovw-cell mod-kda"><span class="stats-sq mod-kda"><span class="ovw-kda-stat" data-col="kills"><span class="side mod-both">5</span><span class="side mod-t">2</span><span class="side mod-ct">3</span></span>/<span class="ovw-kda-stat" data-col="deaths"><span class="side mod-both">3</span><span class="side mod-t">1</span><span class="side mod-ct">2</span></span>/<span class="ovw-kda-stat" data-col="assists"><span class="side mod-both">1</span><span class="side mod-t">0</span><span class="side mod-ct">1</span></span></span></div>
+<div class="ovw-cell" data-col="kast">${sq('63%', '57%', '67%')}</div><div class="ovw-cell" data-col="adr">${sq('175', '176', '174')}</div><div class="ovw-cell" data-col="hsp">${sq('37%', '39%', '36%')}</div>
+<div class="ovw-cell" data-col="fb">${sq('0', '0', '0')}</div><div class="ovw-cell" data-col="fd">${sq('3', '0', '3')}</div></div>`;
+  const rnd = (n: number, win: 0 | 1, side: string, how: string) =>
+    `<div class="vlr-rounds-row-col" title="x"><div class="rnd-num">${n}</div>${[0, 1].map((i) => (i === win ? `<div class="rnd-sq mod-win mod-${side}"><img src="/img/vlr/game/round/${how}.webp"></div>` : '<div class="rnd-sq "></div>')).join('')}</div>`;
+  const VLR = `<div class="vm-stats-game " data-game-id="1"><div class="vm-stats-game-header"><div class="team-name">REJECT</div><div class="map"><div class="map-name"><span>Sunset <span class="picked">PICK</span></span></div></div><div class="team-name">Murash Gaming</div></div>
+${rnd(1, 0, 'ct', 'elim')}${rnd(2, 1, 't', 'boom')}${rnd(3, 1, 't', 'time')}${rnd(4, 1, 't', 'defuse')}
+<div class="ovw-table">${vrow('Jremy')}</div><div class="ovw-table">${vrow('Seoldam')}</div></div>
+<div class="vm-stats-game mod-active" data-game-id="all"></div>`;
+  it('parses map, rounds and per-side rate stats', () => {
+    const v = parseVlr(VLR);
+    assert.equal(v.length, 1);
+    assert.equal(v[0].name, 'Sunset');
+    assert.deepEqual(v[0].rounds.map((r) => [r.w, r.side, r.how]), [[1, 'def', 'elim'], [2, 'atk', 'boom'], [2, 'atk', 'time'], [2, 'atk', 'defuse']]);
+    assert.deepEqual(v[0].teams[0].players[0].all, { k: 5, d: 3, a: 1, rating: 1.3, acs: 280, kast: 63, adr: 175, hs: 37, fk: 0, fd: 3 });
+    assert.equal(v[0].teams[0].players[0].atk?.acs, 283);
+  });
+  it('adds rate stats; replaces rounds and K/D/A only where Negitaku stopped short', () => {
+    const nt = parseNegitaku(HTML);
+    const ours = { id: 7, team1_name: 'REJECT', team2_name: 'MURASH GAMING', team1_slug: 'reject', team2_slug: 'murash-gaming' };
+    const full = mergeVlr(buildImport(nt, ours, [{ map_order: 1, map_name: 'Sunset', score1: 1, score2: 2 }]), parseVlr(VLR));
+    const j = full.maps[0].stats.find((s) => s.ign === 'Jremy')!;
+    assert.deepEqual([j.acs, j.kills, j.sides.atk?.acs, j.sides.atk?.k], [280, 5, 283, 2]);
+    assert.equal(full.maps[0].rounds.length, 3);
+    const cut = mergeVlr(buildImport(nt, ours, [{ map_order: 1, map_name: 'Sunset', score1: 1, score2: 3 }]), parseVlr(VLR));
+    assert.deepEqual(cut.maps[0].rounds.map((r) => [r.how, !!r.est]), [['elim', false], ['boom', false], ['time', false], ['defuse', false]]);
+    assert.match(cut.maps[0].detail_note || '', /VLR/);
   });
 });
