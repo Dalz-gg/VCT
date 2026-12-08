@@ -424,7 +424,10 @@ export function MatchResult({ panels, t1, t2, art, source }: { panels: MapPanel[
       <div className="mr-panel" id="mr-panel" role="tabpanel" aria-labelledby={panels.length > 1 ? `mr-tab-${p.key}` : undefined}>
         <Panel key={p.key} p={p} t={t} art={art} side={p.hasSides ? side : 'all'} setSide={setSide} />
       </div>
-      {source ? <p className="mr-src">データ出典：{source}(試合後に集計)</p> : null}
+      <p className="mr-src">
+        {source ? <>データ出典：{source}(試合後に集計)<br /></> : null}
+        マップ・エージェント画像：© Riot Games
+      </p>
     </div>
   );
 }
