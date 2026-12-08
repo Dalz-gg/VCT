@@ -881,7 +881,7 @@ a.stg-team:hover .tm{transform:scale(1.04)}
 .rh-col{display:grid;grid-template-rows:20px 28px 28px;gap:4px;justify-items:center}
 .rh-col .rh-n{font-family:var(--f-display);font-size:12px;line-height:20px;color:var(--sub);font-variant-numeric:tabular-nums}
 .rh-c{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:rgba(236,232,225,.06)}
-.rh-c svg{width:16px;height:16px}
+.rh-c svg{width:18px;height:18px}
 .rh-c.is-est svg{width:18px;height:18px}
 .rh-c.is-w.rh-c--atk{background:var(--atk);color:#fff}
 .rh-c.is-w.rh-c--def{background:var(--def);color:var(--navy)}
@@ -894,7 +894,7 @@ a.stg-team:hover .tm{transform:scale(1.04)}
 .rh-sw.rh-c--def{background:var(--def)}
 .rh-sw--est{background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(0,0,0,.25) 3px 5px),var(--sub)}
 .rh-ico{display:inline-flex;color:var(--fg)}
-.rh-ico svg{width:14px;height:14px}
+.rh-ico svg{width:16px;height:16px}
 
 /* team round totals (全マップ) */
 .mr-sum{width:100%;max-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums}

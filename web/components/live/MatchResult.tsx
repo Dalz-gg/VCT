@@ -29,30 +29,32 @@ export const HOW_JP: Record<RoundHow, string> = { elim: '殲滅', boom: 'スパ�
 // ------------------------------------------------------------------ icons (24×24, currentColor)
 export function HowIcon({ how }: { how: RoundHow | null }) {
   const p = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false } as const;
+  // drawn for this site in the familiar in-game style: ring + cross / blast / wire cutters / hourglass
   if (how === 'elim')
     return (
       <svg {...p}>
-        <path d="M4 4l16 16M20 4L4 20" stroke="currentColor" strokeWidth="3" strokeLinecap="square" fill="none" />
-        <path d="M9 2H2v7M15 2h7v7M9 22H2v-7M15 22h7v-7" stroke="currentColor" strokeWidth="1.6" fill="none" />
+        <circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeWidth="2.6" />
+        <path d="M3.6 3.6l16.8 16.8M20.4 3.6L3.6 20.4" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" fill="none" />
       </svg>
     );
   if (how === 'boom')
     return (
       <svg {...p}>
-        <path fill="currentColor" d="M12 1l2.2 6.6L20.5 4l-3 6.3L23 12l-5.5 1.7 3 6.3-6.3-3.6L12 23l-2.2-6.6L3.5 20l3-6.3L1 12l5.5-1.7-3-6.3 6.3 3.6z" />
+        <path fill="currentColor" d="M1.5 22.5l2.4-6.6-2.6-3.4 4.8-.6-.9-5.6 4.4 3.1L11.9 1.5l2 7.6 4.3-4.4-.6 6.4 5.2-.3-3.3 4.4 2.5 7.3h-6.3l-1.3-3.3-2.6-1.6-2.6 1.6-1.3 3.3z" />
       </svg>
     );
   if (how === 'defuse')
     return (
       <svg {...p}>
-        <path fill="none" stroke="currentColor" strokeWidth="2.2" d="M12 2l7 5v10l-7 5-7-5V7z" />
-        <path fill="currentColor" d="M8.2 12.6l1.6-1.6 1.6 1.6 4-4 1.6 1.6-5.6 5.6z" />
+        <path fill="currentColor" d="M9.2 3a1.15 1.15 0 0 1 2.3 0v5.4H9.2zM12.5 3a1.15 1.15 0 0 1 2.3 0v5.4h-2.3z" />
+        <path fill="currentColor" d="M8.9 8.1h6.2l.6 2.6-1.9 1.9H10.2l-1.9-1.9z" />
+        <path d="M10.4 12l-3.6 9.6M13.6 12l3.6 9.6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none" />
       </svg>
     );
   if (how === 'time')
     return (
       <svg {...p}>
-        <path fill="currentColor" d="M5 2h14v2h-1.6v2.4c0 2.2-1.5 4-3.4 5.6 1.9 1.6 3.4 3.4 3.4 5.6V20H19v2H5v-2h1.6v-2.4c0-2.2 1.5-4 3.4-5.6-1.9-1.6-3.4-3.4-3.4-5.6V4H5zm3.6 2v2.4c0 1.3 1.1 2.6 3.4 4.4 2.3-1.8 3.4-3.1 3.4-4.4V4zM12 14c-1.6 1.3-2.6 2.4-3 3.6h6c-.4-1.2-1.4-2.3-3-3.6z" />
+        <path fill="currentColor" d="M3.5 1.8h17v2.4h-1.7L12.9 11.2v1.6l5.9 7h1.7v2.4h-17v-2.4h1.7l5.9-7v-1.6L5.2 4.2H3.5z" />
       </svg>
     );
   return (
