@@ -1,6 +1,7 @@
 // Site-wide constants and small helpers, ported from scripts/build.mjs.
 import type { CSSProperties } from 'react';
 import assetList from './generated/assets.json';
+import { storagePublicUrl, SUPABASE_URL } from './supabase/env';
 import type { Fact, FactStatus, RosterStatus, Source, TeamLike } from './types';
 
 export const SITE = 'VCT FAN';
@@ -53,17 +54,23 @@ export function asField(x: Fact | string | null | undefined): Fact | null {
 
 // ---------------------------------------------------------------- assets (public/assets, listed at build)
 const ASSETS = new Set<string>(assetList as string[]);
-/** `assets/...` path of an image that exists in public/, or null. */
+/** Team image uploaded from /admin/teams: an object path in the news-images Storage bucket. */
+const STORAGE_TEAM_IMG = /^teams\/[a-z0-9][a-z0-9-]*\/[A-Za-z0-9_.-]+\.(jpe?g|png|webp|gif|avif)$/i;
+/** `assets/...` path of an image that exists in public/ (or an uploaded `teams/<slug>/...` Storage object), or null. */
 export function assetPath(p: unknown): string | null {
   if (typeof p !== 'string') return null;
   const s = p.trim().replace(/^\.\//, '').replace(/^\//, '');
-  if (!/^assets\/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp|gif|avif|svg)$/i.test(s) || s.includes('..')) return null;
+  if (s.includes('..')) return null;
+  if (STORAGE_TEAM_IMG.test(s)) return SUPABASE_URL ? s : null;
+  if (!/^assets\/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp|gif|avif|svg)$/i.test(s)) return null;
   return ASSETS.has(s) ? s : null;
 }
-/** URL of an existing asset (absolute path from the site root), or null. */
+/** URL of an existing asset (absolute path from the site root, or the public Storage URL), or null. */
 export const assetSrc = (p: unknown) => {
   const s = assetPath(p);
-  return s ? '/' + s.split('/').map(encodeURIComponent).join('/') : null;
+  if (!s) return null;
+  if (STORAGE_TEAM_IMG.test(s)) return storagePublicUrl(s);
+  return '/' + s.split('/').map(encodeURIComponent).join('/');
 };
 
 // ---------------------------------------------------------------- routes

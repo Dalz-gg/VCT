@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { draftToRow, emptyDraft, isoToJstLocal, jstLocalToIso, rowToDraft } from '../lib/admin/news-form.ts';
+import { applyTeamForm, teamToForm, validImage } from '../lib/admin/team-form.ts';
 import { discordIdOf, isAdminIdentity, needsPromotion, parseAdminIds } from '../lib/auth-rules.ts';
 import { ANON_COOKIE, clientIp, hashIp, isValidAnonKey, newAnonKey } from '../lib/moderation/anon.ts';
 import { DEFAULT_NG_WORDS, findNgWord, ngWordList, normalizeForMatch } from '../lib/moderation/ngwords.ts';
@@ -296,5 +297,72 @@ describe('home key dates', () => {
     assert.equal(_nextKeyDate(list, Date.parse('2026-12-12T10:00:00+09:00'))?.id, 'jp-finals');
     assert.equal(_nextKeyDate(list, Date.parse('2026-12-13T10:00:00+09:00'))?.id, 'kickoff');
     assert.ok(_keyDates(null, null).length >= 3, 'falls back without data');
+  });
+});
+
+describe('team editor', () => {
+  const base = {
+    slug: 'zeta-division',
+    name: 'ZETA DIVISION',
+    short: 'ZETA',
+    region: 'Pacific',
+    team_color: '#FFFFFF',
+    history: { text: '歩み', status: 'confirmed' as const, sources: ['https://example.com/a'], draft: true },
+    playstyle: { text: '下書き', draft: true },
+    achievements: [{ text: 'Masters 3位', status: 'reported' as const, sources: ['https://example.com/b'] }],
+    roster: { as_of: '2026-11-27', players: [{ ign: 'eKo', role: 'イニシエーター', photo: null }], staff: [{ ign: 'Astell', role: 'ヘッドコーチ' }] },
+    links: { official: 'https://zetadivision.com/' },
+    images: { logo: 'assets/img/teams/zeta-division/logo.png', hero: null },
+    image_credits: [{ file: 'assets/img/teams/zeta-division/logo.png', author: '', license: '運営提供', provided_by_owner: true }],
+    open_questions: ['keep me'],
+  };
+  it('round-trips without changes and keeps unknown fields', () => {
+    const r = applyTeamForm(base, teamToForm(base), '2026-12-08T00:00:00Z');
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    assert.deepEqual(r.team.open_questions, ['keep me']);
+    assert.equal(r.team.roster?.as_of, '2026-11-27');
+    assert.deepEqual(r.team.history, base.history);
+    assert.deepEqual(r.team.achievements, base.achievements);
+    assert.equal((r.team as unknown as { _admin: { edited_at: string } })._admin.edited_at, '2026-12-08T00:00:00Z');
+  });
+  it('applies edits: text (draft cleared), photo + credit, empty text removed, links', () => {
+    const f = teamToForm(base);
+    f.texts.playstyle = { text: '新しい説明', status: 'confirmed' };
+    f.texts.history = { text: '', status: 'confirmed' };
+    f.players[0].photo = 'teams/zeta-division/player-eko-abc.jpg';
+    f.credits['teams/zeta-division/player-eko-abc.jpg'] = { author: 'ZETA公式', kind: 'photo' };
+    f.links.x = 'https://x.com/zetadivision';
+    f.hero = 'teams/zeta-division/hero-1.jpg';
+    const r = applyTeamForm(base, f);
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    assert.deepEqual(r.team.playstyle, { text: '新しい説明', status: 'confirmed' });
+    assert.equal(r.team.history, undefined);
+    assert.equal(r.team.roster?.players?.[0].photo, 'teams/zeta-division/player-eko-abc.jpg');
+    assert.equal(r.team.links?.x, 'https://x.com/zetadivision');
+    const files = (r.team.image_credits || []).map((c) => c.file);
+    assert.deepEqual(files, ['assets/img/teams/zeta-division/logo.png', 'teams/zeta-division/hero-1.jpg', 'teams/zeta-division/player-eko-abc.jpg']);
+    assert.equal(r.team.image_credits?.[2].author, 'ZETA公式');
+  });
+  it('rejects bad input', () => {
+    const bad = (mut: (f: ReturnType<typeof teamToForm>) => void) => {
+      const f = teamToForm(base);
+      mut(f);
+      return applyTeamForm(base, f).ok;
+    };
+    assert.equal(bad((f) => (f.name = ' ')), false);
+    assert.equal(bad((f) => (f.team_color = 'red')), false);
+    assert.equal(bad((f) => (f.region = 'Mars')), false);
+    assert.equal(bad((f) => (f.links.x = 'javascript:alert(1)')), false);
+    assert.equal(bad((f) => (f.logo = 'teams/other-team/logo.png')), false);
+    assert.equal(bad((f) => (f.players[0].photo = '../secret.png')), false);
+  });
+  it('validImage', () => {
+    assert.ok(validImage('', 'a'));
+    assert.ok(validImage('assets/img/teams/a/logo.png', 'a'));
+    assert.ok(validImage('teams/a/logo-x.webp', 'a'));
+    assert.equal(validImage('teams/b/logo.png', 'a'), false);
+    assert.equal(validImage('https://evil.example/x.png', 'a'), false);
   });
 });
