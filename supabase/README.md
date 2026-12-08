@@ -76,4 +76,4 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co node scripts/import-negit
   --sql ../supabase/updates/<日付>-details.sql
 ```
 K/D/A・ラウンド経緯は Negitaku、Rating 以下は VLR.gg。Negitaku の記録が途中までのマップは、VLR の記録が最終スコアと合えばそちらを使います。
-チーム名・マップ名・マップのスコアがこちらのデータと一致しないマップは入れません(警告を表示)。マップ画像・エージェントのアイコンは `assets/img/maps/<名前>.webp`・`assets/img/agents/<名前>.webp`(小文字英数字のみ。例 `sunset.webp`・`kayo.webp`)に置くと自動で使われます。
+チーム名・マップ名・マップのスコアがこちらのデータと一致しないマップは入れません(警告を表示)。マップ画像・エージェントのアイコンは `assets/img/maps/<名前>.webp`・`assets/img/agents/<名前>.webp`(小文字英数字のみ。例 `sunset.webp`・`kayo.webp`)に置くと自動で使われます。今入っている画像は `node web/scripts/fetch-valorant-art.mjs && node web/scripts/sync-static.mjs` で valorant-api.com から取り込んだもので、新しいエージェント・マップが出たら同じコマンドで追加できます。
