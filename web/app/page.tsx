@@ -11,6 +11,7 @@ import { StatusPill, liveMapLine } from '@/components/live/bits';
 import { LiveCard } from '@/components/live/LiveCard';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { newsCard } from '@/components/ui/cards';
+import { IconDiscord, IconYouTube } from '@/components/ui/icons';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
 import { getFormat, getSiteData } from '@/lib/data';
@@ -21,7 +22,7 @@ import { dayLabel, hm, shortWhen } from '@/lib/live/time';
 import { matchView, matchWhere, tournamentName, type MatchView } from '@/lib/live/view';
 import { FORMAT_CHAPTERS } from '@/lib/nav';
 import { PageCtx } from '@/lib/page';
-import { assetSrc, dotDate, shortOf, sv, teamVars } from '@/lib/site';
+import { COMMUNITY, assetSrc, dotDate, shortOf, sv, teamVars } from '@/lib/site';
 import type { TeamLike } from '@/lib/types';
 
 export const revalidate = 30;
@@ -160,6 +161,10 @@ export default async function HomePage() {
           <p className="h-hero-lead ld" style={sv({ '--i': 4 })}><span className="nw">VALORANTの世界大会を、</span><span className="nw">はじめての人にもひと目で。</span></p>
           <div className="btns ld" style={sv({ '--i': 5 })}>
             <Link className="btn btn--solid" href="/format">VCTのしくみ <Arrow /></Link>
+            <a className="btn btn--discord" href={COMMUNITY.discord} target="_blank" rel="noopener">
+              <IconDiscord size={20} />
+              Discordに参加
+            </a>
           </div>
         </div>
         <div className="h-side">
@@ -432,15 +437,40 @@ export default async function HomePage() {
 
   // ------------------------------------------------------------ 8. community band
   const community = (
-    <section className="h-comm" aria-labelledby="comm-h">
-      <div className="wrap h-comm-inner rv">
-        {vMark('h-comm-v')}
-        <div className="h-comm-copy">
-          <span className="kicker">Community</span>
-          <h2 className="h-comm-t" id="comm-h">いいね・コメントで、一緒に応援。</h2>
-          <p className="h-comm-l">Discordでログインすると、推しチームの登録もできます。</p>
+    <section className="h-comm" id="community" aria-labelledby="comm-h">
+      <div className="wrap rv">
+        <div className="h-comm-head">
+          {vMark('h-comm-v')}
+          <div className="h-comm-copy">
+            <span className="kicker">Join the Community</span>
+            <h2 className="h-comm-t" id="comm-h">一緒に、VCTを楽しもう。</h2>
+            <p className="h-comm-l">試合の感想や予想はDiscordで。動画はYouTubeで。</p>
+          </div>
         </div>
-        <Link className="btn btn--sm" href="/me">マイページ <Arrow /></Link>
+        <div className="h-soc">
+          <a className="h-soc-card h-soc-card--discord" href={COMMUNITY.discord} target="_blank" rel="noopener">
+            <span className="h-soc-ic"><IconDiscord size={30} /></span>
+            <span className="h-soc-body">
+              <span className="h-soc-en en">Discord</span>
+              <span className="h-soc-t">コミュニティサーバーに参加</span>
+              <span className="h-soc-l">試合を見ながら、みんなで語ろう。</span>
+            </span>
+            <span className="go" aria-hidden="true">↗</span>
+          </a>
+          <a className="h-soc-card h-soc-card--youtube" href={COMMUNITY.youtube} target="_blank" rel="noopener">
+            <span className="h-soc-ic"><IconYouTube size={30} /></span>
+            <span className="h-soc-body">
+              <span className="h-soc-en en">YouTube</span>
+              <span className="h-soc-t">Dalz のチャンネル</span>
+              <span className="h-soc-l">@dalz_01</span>
+            </span>
+            <span className="go" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p className="h-comm-note">
+          このサイトでは、Discordでログインすると、いいね・コメント・推しチームの登録ができます。
+          <Link className="link-arrow" href="/me">マイページ <Arrow /></Link>
+        </p>
       </div>
     </section>
   );

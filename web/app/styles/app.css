@@ -355,3 +355,8 @@ html.has-tabbar .ed-actions{bottom:calc(72px + env(safe-area-inset-bottom))}
 .ed-xrow .btn{flex:none}
 .ed-xi-prev{max-width:320px;margin-top:10px}
 .ed-addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* footer: Discord / YouTube (square icon links, same vocabulary as .sp-app) */
+.foot-soc{display:flex;gap:10px;margin-top:18px}
+.foot-soc a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid rgba(236,232,225,.28);color:var(--cream);transition:background-color .3s var(--ease),border-color .3s,color .3s}
+.foot-soc a:hover{background:var(--red);border-color:var(--red);color:#fff}
