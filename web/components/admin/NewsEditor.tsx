@@ -3,9 +3,10 @@
 // images go straight from the browser to Storage (news-images) with a signed upload URL.
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
-import { createImageUpload, deleteNews, saveNews } from '@/app/admin/actions';
+import { createImageUpload, deleteNews, saveNews, xImageFromPost } from '@/app/admin/actions';
 import { CATEGORIES, FACT_JP, FACT_STATUSES, REGIONS, STATUS_JP, jstLocalToIso, type NewsDraft } from '@/lib/admin/news-form';
 import { getBrowserSupabase } from '@/lib/supabase/client';
+import { imageBlock, isXImage, parseBlock, type BodyImage } from '@/lib/news-body';
 import { storagePublicUrl } from '@/lib/supabase/env';
 
 type Team = { slug: string; name: string };
@@ -18,7 +19,7 @@ function move<T>(a: T[], i: number, d: -1 | 1): T[] {
   return b;
 }
 
-const imgUrl = (p: string) => (!p ? null : /^\/?assets\//.test(p) ? `/${p.replace(/^\//, '')}` : storagePublicUrl(p));
+const imgUrl = (p: string) => (!p ? null : isXImage(p) ? p : /^\/?assets\//.test(p) ? `/${p.replace(/^\//, '')}` : /^https?:/.test(p) ? null : storagePublicUrl(p));
 
 export function NewsEditor({ initial, teams, readOnly }: { initial: NewsDraft; teams: Team[]; readOnly: boolean }) {
   const router = useRouter();
@@ -27,6 +28,8 @@ export function NewsEditor({ initial, teams, readOnly }: { initial: NewsDraft; t
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [pending, start] = useTransition();
   const [uploading, setUploading] = useState(false);
+  const [fetchingX, setFetchingX] = useState(false);
+  const [xPostForHero, setXPostForHero] = useState('');
   const [teamQ, setTeamQ] = useState('');
   const set = <K extends keyof NewsDraft>(k: K, v: NewsDraft[K]) => setD((x) => ({ ...x, [k]: v }));
   const isNew = !d.id;
@@ -48,23 +51,56 @@ export function NewsEditor({ initial, teams, readOnly }: { initial: NewsDraft; t
       else router.refresh();
     });
   }
-  async function upload(file: File) {
+  /** Uploads to Storage (news-images/<id>/…) and returns the object path, or null. */
+  async function uploadFile(file: File): Promise<string | null> {
     setMsg(null);
     const sb = getBrowserSupabase();
-    if (!sb) return setMsg({ ok: false, t: 'Supabase が未設定です。' });
+    if (!sb) {
+      setMsg({ ok: false, t: 'Supabase が未設定です。' });
+      return null;
+    }
     setUploading(true);
     try {
       const folder = d.id || d.slug || 'new';
       const r = await createImageUpload(folder, file.name, file.type, file.size);
-      if (!r.ok) return setMsg({ ok: false, t: r.error });
+      if (!r.ok) {
+        setMsg({ ok: false, t: r.error });
+        return null;
+      }
       const { error } = await sb.storage.from('news-images').uploadToSignedUrl(r.path!, r.token!, file, { contentType: file.type });
-      if (error) return setMsg({ ok: false, t: `アップロードできませんでした：${error.message}` });
-      set('image_path', r.path!);
+      if (error) {
+        setMsg({ ok: false, t: `アップロードできませんでした：${error.message}` });
+        return null;
+      }
       setMsg({ ok: true, t: '画像をアップロードしました。保存すると記事に反映されます。' });
+      return r.path!;
     } finally {
       setUploading(false);
     }
   }
+  async function upload(file: File) {
+    const path = await uploadFile(file);
+    if (path) set('image_path', path);
+  }
+  /** Reads an X post and returns its first photo (+ account / post URL). */
+  async function fromX(postUrl: string) {
+    setMsg(null);
+    setFetchingX(true);
+    try {
+      const r = await xImageFromPost(postUrl);
+      if (!r.ok) {
+        setMsg({ ok: false, t: r.error });
+        return null;
+      }
+      setMsg({ ok: true, t: `${r.account} の投稿から画像を取り込みました${r.images.length > 1 ? `(${r.images.length}枚のうち1枚目)` : ''}。保存すると反映されます。` });
+      return r;
+    } finally {
+      setFetchingX(false);
+    }
+  }
+  const setBlock = (i: number, img: Partial<BodyImage>) =>
+    setD((x) => ({ ...x, body: x.body.map((p, j) => (j === i ? imageBlock({ ...(parseBlock(p) as BodyImage), ...img }) : p)) }));
+  const addBlock = (p: string) => setD((x) => ({ ...x, body: [...x.body.filter((q, j) => !(j === x.body.length - 1 && !q.trim())), p] }));
 
   const img = imgUrl(d.image_path);
   return (
@@ -111,22 +147,82 @@ export function NewsEditor({ initial, teams, readOnly }: { initial: NewsDraft; t
       </fieldset>
 
       <fieldset className="ed-box" disabled={readOnly}>
-        <legend>本文 <small>{d.body.length}段落</small></legend>
+        <legend>本文 <small>{d.body.filter((p) => parseBlock(p).type === 'text').length}段落{d.body.some((p) => parseBlock(p).type === 'image') ? `・写真${d.body.filter((p) => parseBlock(p).type === 'image').length}枚` : ''}</small></legend>
         <ol className="ed-paras">
-          {d.body.map((p, i) => (
-            <li key={i} className="ed-para">
-              <label className="sr-only" htmlFor={`ed-p${i}`}>段落 {i + 1}</label>
-              <span className="ed-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <textarea id={`ed-p${i}`} className="field" rows={4} value={p} onChange={(e) => set('body', d.body.map((x, j) => (j === i ? e.target.value : x)))} />
+          {d.body.map((p, i) => {
+            const b = parseBlock(p);
+            const btns = (
               <span className="ed-para-btns">
-                <button type="button" className="ed-mini" onClick={() => set('body', move(d.body, i, -1))} disabled={i === 0} aria-label={`段落${i + 1}を上へ`}>↑</button>
-                <button type="button" className="ed-mini" onClick={() => set('body', move(d.body, i, 1))} disabled={i === d.body.length - 1} aria-label={`段落${i + 1}を下へ`}>↓</button>
-                <button type="button" className="ed-mini ed-mini--x" onClick={() => set('body', d.body.length > 1 ? d.body.filter((_, j) => j !== i) : [''])} aria-label={`段落${i + 1}を削除`}>×</button>
+                <button type="button" className="ed-mini" onClick={() => set('body', move(d.body, i, -1))} disabled={i === 0} aria-label={`${i + 1}番目を上へ`}>↑</button>
+                <button type="button" className="ed-mini" onClick={() => set('body', move(d.body, i, 1))} disabled={i === d.body.length - 1} aria-label={`${i + 1}番目を下へ`}>↓</button>
+                <button type="button" className="ed-mini ed-mini--x" onClick={() => set('body', d.body.length > 1 ? d.body.filter((_, j) => j !== i) : [''])} aria-label={`${i + 1}番目を削除`}>×</button>
               </span>
-            </li>
-          ))}
+            );
+            if (b.type === 'text')
+              return (
+                <li key={i} className="ed-para">
+                  <label className="sr-only" htmlFor={`ed-p${i}`}>段落 {i + 1}</label>
+                  <span className="ed-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <textarea id={`ed-p${i}`} className="field" rows={4} value={p} onChange={(e) => set('body', d.body.map((x, j) => (j === i ? e.target.value : x)))} />
+                  {btns}
+                </li>
+              );
+            const src = imgUrl(b.src);
+            return (
+              <li key={i} className="ed-para ed-para--img">
+                <span className="ed-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div className="ed-bimg">
+                  <div className="ed-bimg-prev">{src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : <span className="ed-img-none">写真</span>}</div>
+                  <div className="ed-bimg-f">
+                    <label className="ed-l" htmlFor={`ed-bx${i}`}>X の投稿から取り込む <small>投稿 URL を入れて「取り込む」</small></label>
+                    <div className="ed-xrow">
+                      <input id={`ed-bx${i}`} className="field field--sm" placeholder="https://x.com/…/status/…" defaultValue={/^https:\/\/(x|twitter)\.com\//.test(b.link) ? b.link : ''} />
+                      <button
+                        type="button"
+                        className="btn btn--sm"
+                        disabled={fetchingX || readOnly}
+                        onClick={async () => {
+                          const v = (document.getElementById(`ed-bx${i}`) as HTMLInputElement | null)?.value || '';
+                          const r = await fromX(v);
+                          if (r) setBlock(i, { src: r.src, link: r.post, credit: `画像：${r.account}`, alt: b.alt || r.alt });
+                        }}
+                      >
+                        {fetchingX ? '読み込み中…' : '取り込む'}
+                      </button>
+                    </div>
+                    <label className="ed-l" htmlFor={`ed-bf${i}`}>または写真をアップロード</label>
+                    <input id={`ed-bf${i}`} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" disabled={uploading || readOnly} onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      const path = await uploadFile(file);
+                      if (path) setBlock(i, { src: path });
+                    }} />
+                    <label className="ed-l" htmlFor={`ed-bs${i}`}>画像のリンク <small>X の画像は https://pbs.twimg.com/… (アップロードした写真はフォルダ名/ファイル名)</small></label>
+                    <input id={`ed-bs${i}`} className="field field--sm" value={b.src} onChange={(e) => setBlock(i, { src: e.target.value.trim() })} />
+                    <div className="ed-2">
+                      <div>
+                        <label className="ed-l" htmlFor={`ed-bc${i}`}>クレジット <small>(例：画像：@valesports_jp)</small></label>
+                        <input id={`ed-bc${i}`} className="field field--sm" value={b.credit} onChange={(e) => setBlock(i, { credit: e.target.value })} />
+                      </div>
+                      <div>
+                        <label className="ed-l" htmlFor={`ed-bl${i}`}>写真の下のリンク <small>(X の投稿など)</small></label>
+                        <input id={`ed-bl${i}`} className="field field--sm" inputMode="url" value={b.link} onChange={(e) => setBlock(i, { link: e.target.value.trim() })} />
+                      </div>
+                    </div>
+                    <label className="ed-l" htmlFor={`ed-ba${i}`}>説明(画像が見えない人向け)</label>
+                    <input id={`ed-ba${i}`} className="field field--sm" value={b.alt} onChange={(e) => setBlock(i, { alt: e.target.value })} />
+                  </div>
+                </div>
+                {btns}
+              </li>
+            );
+          })}
         </ol>
-        <button type="button" className="cmt-act" onClick={() => set('body', [...d.body, ''])}>＋ 段落を追加</button>
+        <div className="ed-addrow">
+          <button type="button" className="cmt-act" onClick={() => set('body', [...d.body, ''])}>＋ 段落を追加</button>
+          <button type="button" className="cmt-act" onClick={() => addBlock(imageBlock({ src: '' }))}>＋ 写真を追加</button>
+        </div>
       </fieldset>
 
       <fieldset className="ed-box" disabled={readOnly}>
@@ -182,8 +278,24 @@ export function NewsEditor({ initial, teams, readOnly }: { initial: NewsDraft; t
             {d.image_path ? <button type="button" className="cmt-act" onClick={() => set('image_path', '')}>画像を外す</button> : null}
           </div>
         </div>
-        <details className="ed-xi">
+        <details className="ed-xi" open={!d.image_path}>
           <summary>X の投稿の画像を使う(写真がないとき)</summary>
+          <label className="ed-l" htmlFor="ed-xi-from">X の投稿から取り込む <small>投稿 URL を入れて「取り込む」を押すと、下の欄が自動で入ります</small></label>
+          <div className="ed-xrow">
+            <input id="ed-xi-from" className="field field--sm" placeholder="https://x.com/…/status/…" value={xPostForHero} onChange={(e) => setXPostForHero(e.target.value)} />
+            <button
+              type="button"
+              className="btn btn--sm"
+              disabled={fetchingX || readOnly || !xPostForHero.trim()}
+              onClick={async () => {
+                const r = await fromX(xPostForHero);
+                if (r) set('x_image', { src: r.src, post: r.post, account: r.account, alt: d.x_image?.alt || r.alt });
+              }}
+            >
+              {fetchingX ? '読み込み中…' : '取り込む'}
+            </button>
+          </div>
+          {d.x_image?.src ? <div className="ed-bimg-prev ed-xi-prev"><img src={d.x_image.src} alt="" referrerPolicy="no-referrer" /></div> : null}
           {(['src', 'post', 'account', 'alt'] as const).map((k) => (
             <div key={k}>
               <label className="ed-l" htmlFor={`ed-xi-${k}`}>{{ src: '画像 URL(pbs.twimg.com)', post: '投稿 URL', account: 'アカウント(@…)', alt: '代替テキスト' }[k]}</label>
@@ -215,7 +327,17 @@ export function NewsEditor({ initial, teams, readOnly }: { initial: NewsDraft; t
           {img ? <div className="slot slot--16x9 news-media"><img src={img} alt="" /></div> : null}
           {d.summary ? <p className="lead">{d.summary}</p> : null}
           <div className="prose" style={{ marginTop: 24 }}>
-            {d.body.filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}
+            {d.body.filter((p) => p.trim()).map((p, i) => {
+              const b = parseBlock(p);
+              if (b.type === 'text') return <p key={i}>{p}</p>;
+              const src = imgUrl(b.src);
+              return src ? (
+                <figure key={i} className="news-fig">
+                  <img src={src} alt={b.alt} referrerPolicy="no-referrer" />
+                  {b.credit ? <figcaption><span>{b.credit}</span></figcaption> : null}
+                </figure>
+              ) : null;
+            })}
           </div>
           {d.sources.some((s) => s.url) ? (
             <ol className="ed-preview-src">

@@ -1,4 +1,5 @@
 // News editor form ↔ public.news row (pure; unit-tested). Used by the admin Server Actions and the editor.
+import { checkImageBlock, textOnly } from '../news-body.ts';
 
 export const NEWS_STATUSES = ['draft', 'scheduled', 'published', 'archived'] as const;
 export type NewsStatus = (typeof NEWS_STATUSES)[number];
@@ -93,8 +94,13 @@ export function draftToRow(
 ): { ok: true; row: NewsRowWrite } | { ok: false; error: string } {
   const title = (d.title || '').trim();
   if (!title || [...title].length > 200) return { ok: false, error: 'タイトルは1〜200文字で入力してください。' };
-  const body = (d.body || []).map((p) => (p || '').trim()).filter(Boolean);
-  if ((intent === 'publish' || d.status === 'published' || d.status === 'scheduled') && !body.length)
+  const body: string[] = [];
+  for (const p of (d.body || []).map((x) => (x || '').trim()).filter(Boolean)) {
+    const c = checkImageBlock(p);
+    if (!c.ok) return c;
+    body.push(c.value);
+  }
+  if ((intent === 'publish' || d.status === 'published' || d.status === 'scheduled') && !textOnly(body).length)
     return { ok: false, error: '本文を1段落以上入力してください。' };
   if (!(CATEGORIES as readonly string[]).includes(d.category)) return { ok: false, error: 'カテゴリを選んでください。' };
   if (!(FACT_STATUSES as readonly string[]).includes(d.fact_status)) return { ok: false, error: '確認状況を選んでください。' };

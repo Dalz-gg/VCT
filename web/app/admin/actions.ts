@@ -113,3 +113,29 @@ export async function moderateComment(id: string, action: 'restore' | 'delete' |
   revalidatePath('/admin');
   return { ok: true, msg };
 }
+
+// ------------------------------------------------------------------ X images
+export type XImageResult = { ok: true; src: string; post: string; account: string; alt: string; images: string[] } | { ok: false; error: string };
+
+/** Reads an X post (public syndication endpoint) and returns its photo URLs (pbs.twimg.com, name=medium). */
+export async function xImageFromPost(postUrl: string): Promise<XImageResult> {
+  await requireAdmin();
+  const m = (postUrl || '').trim().match(/^https:\/\/(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d{5,25})/);
+  if (!m) return { ok: false, error: 'X の投稿 URL(https://x.com/…/status/…)を入れてください。' };
+  try {
+    const res = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${m[2]}&token=a`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return { ok: false, error: `投稿を読めませんでした(${res.status})。削除されたか、非公開の可能性があります。` };
+    const d = (await res.json()) as { user?: { screen_name?: string }; text?: string; mediaDetails?: { type?: string; media_url_https?: string }[]; photos?: { url?: string }[] };
+    const raw = [
+      ...(d.mediaDetails || []).map((x) => x.media_url_https || ''),
+      ...(d.photos || []).map((x) => x.url || ''),
+    ].filter((u) => /^https:\/\/pbs\.twimg\.com\//.test(u));
+    const images = [...new Set(raw)].map((u) => (u.includes('?') ? u : `${u}?name=medium`));
+    if (!images.length) return { ok: false, error: 'この投稿には画像がありません(動画だけの投稿も取り込めません)。' };
+    const account = `@${d.user?.screen_name || m[1]}`;
+    const alt = (d.text || '').replace(/https:\/\/t\.co\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    return { ok: true, src: images[0], post: `https://x.com/${d.user?.screen_name || m[1]}/status/${m[2]}`, account, alt, images };
+  } catch (e) {
+    return { ok: false, error: `投稿を読めませんでした：${(e as Error).message}` };
+  }
+}

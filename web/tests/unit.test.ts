@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { draftToRow, emptyDraft, isoToJstLocal, jstLocalToIso, rowToDraft } from '../lib/admin/news-form.ts';
 import { applyTeamForm, teamToForm, validImage } from '../lib/admin/team-form.ts';
+import { checkImageBlock, imageBlock, parseBlock, textOnly } from '../lib/news-body.ts';
 import { discordIdOf, isAdminIdentity, needsPromotion, parseAdminIds } from '../lib/auth-rules.ts';
 import { ANON_COOKIE, clientIp, hashIp, isValidAnonKey, newAnonKey } from '../lib/moderation/anon.ts';
 import { DEFAULT_NG_WORDS, findNgWord, ngWordList, normalizeForMatch } from '../lib/moderation/ngwords.ts';
@@ -364,5 +365,32 @@ describe('team editor', () => {
     assert.ok(validImage('teams/a/logo-x.webp', 'a'));
     assert.equal(validImage('teams/b/logo.png', 'a'), false);
     assert.equal(validImage('https://evil.example/x.png', 'a'), false);
+  });
+});
+
+describe('news body photos', () => {
+  it('round-trips an image block and keeps text as text', () => {
+    const p = imageBlock({ src: 'https://pbs.twimg.com/media/ABC.jpg?name=medium', credit: '画像：@valesports_jp', link: 'https://x.com/valesports_jp/status/123456' });
+    const b = parseBlock(p);
+    assert.equal(b.type, 'image');
+    if (b.type === 'image') assert.equal(b.credit, '画像：@valesports_jp');
+    assert.deepEqual(parseBlock('ふつうの段落'), { type: 'text', text: 'ふつうの段落' });
+    assert.deepEqual(parseBlock('::image {broken'), { type: 'text', text: '::image {broken' });
+    assert.deepEqual(textOnly(['a', p, 'b']), ['a', 'b']);
+  });
+  it('validates image sources and links', () => {
+    assert.ok(checkImageBlock(imageBlock({ src: '2026-12-07-x/abc-photo.jpg' })).ok);
+    assert.equal(checkImageBlock(imageBlock({ src: 'https://evil.example/a.jpg' })).ok, false);
+    assert.equal(checkImageBlock(imageBlock({ src: '' })).ok, false);
+    assert.equal(checkImageBlock(imageBlock({ src: 'https://pbs.twimg.com/media/A.jpg', link: 'javascript:alert(1)' })).ok, false);
+    assert.equal(checkImageBlock(imageBlock({ src: '../x/a.jpg' })).ok, false);
+  });
+  it('draftToRow keeps photos and needs a text paragraph to publish', () => {
+    const img = imageBlock({ src: 'https://pbs.twimg.com/media/A.jpg' });
+    const d = { ...emptyDraft(), title: 't', slug: 'x', body: [img] };
+    assert.equal(draftToRow(d, 'publish', new Set()).ok, false);
+    const r = draftToRow({ ...d, body: ['本文', img] }, 'publish', new Set());
+    assert.ok(r.ok);
+    if (r.ok) assert.equal(r.row.body.length, 2);
   });
 });
