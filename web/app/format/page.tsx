@@ -514,7 +514,7 @@ export default async function FormatPage() {
       <section className="sec sec--surface sec--end" aria-label="次に読むページ">
         <div className="wrap end-bar">
           <Link className="btn btn--solid btn--next" href="/japan">
-            <span className="btn-k en">Next</span>次は：日本予選 <Arrow />
+            <span className="btn-k en">Next</span>次は：日本の今 <Arrow />
           </Link>
           <a className="link-top" href="#main">
             <span aria-hidden="true">↑</span>

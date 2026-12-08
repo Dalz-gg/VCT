@@ -69,7 +69,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
           </div>
         </section>
         <Section id="soon" tone="dark" cls="sec--tight">
-          <SoonPanel text="トーナメント表は準備中です。" links={[['/live', 'LIVE へ'], ['/japan', '日本予選へ']]} />
+          <SoonPanel text="トーナメント表は準備中です。" links={[['/live', 'LIVE へ'], ['/japan', '日本の今へ']]} />
         </Section>
       </SiteShell>
     );
@@ -186,7 +186,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
         ) : null}
         <p className="tp-side-h"><span className="en">Learn</span>しくみを知る</p>
         <div className="tp-learn">
-          {isJapan ? <Link className="link-arrow" href="/japan">日本予選のしくみ <Arrow /></Link> : null}
+          {isJapan ? <Link className="link-arrow" href="/japan#challenge">日本からの挑戦(出場条件) <Arrow /></Link> : null}
           <Link className="link-arrow" href="/format#events">大会の種類(大会システム) <Arrow /></Link>
         </div>
       </div>

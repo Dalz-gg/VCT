@@ -50,7 +50,7 @@ export const MENU: NavGroup[] = [
   {
     key: 'japan', en: 'Japan', jp: '日本', href: '/japan', series: true,
     items: [
-      ['/japan', '日本予選', '日本予選', 'Kickoff までの道、日程、招待チーム'],
+      ['/japan', '日本の今', '日本の今', '日本勢の現在地、日本語での観戦、挑戦の条件'],
       ['/japan/history', '日本シーンの歴史', '歴史', '2020年から、日本のVALORANTの歩み'],
     ],
   },

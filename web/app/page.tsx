@@ -262,7 +262,7 @@ export default async function HomePage() {
           </p>
         ) : null}
         <div className="btns">
-          <Link className="btn btn--sm" href="/japan">日本予選の日程 <Arrow /></Link>
+          <Link className="btn btn--sm" href="/japan">日本の今 <Arrow /></Link>
         </div>
       </div>
     );
