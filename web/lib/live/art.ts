@@ -28,9 +28,9 @@ const COUNTRY_JA: Record<string, string> = {
   DE: 'ドイツ', RU: 'ロシア', TR: 'トルコ', ES: 'スペイン', MN: 'モンゴル', KH: 'カンボジア',
 };
 /** 'JP' → { flag: '🇯🇵', name: '日本' } */
-export function countryOf(code: string | null | undefined): { flag: string; name: string } | null {
+export function countryOf(code: string | null | undefined): { flag: string; name: string; src: string | null } | null {
   const c = (code || '').trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(c)) return null;
   const flag = String.fromCodePoint(...[...c].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
-  return { flag, name: COUNTRY_JA[c] || c };
+  return { flag, name: COUNTRY_JA[c] || c, src: assetSrc(`assets/img/flags/${c.toLowerCase()}.svg`) };
 }
