@@ -33,7 +33,7 @@ export default async function SchedulePage() {
       <FixtureNote on={data.fixture} />
       <Section id="schedule" tone="dark" cls="sec--tight lv-board">
         {!data.configured ? (
-          <SoonPanel text="試合の日程は準備中です。" links={[['/japan', '日本予選へ'], ['/live', 'LIVE へ']]} />
+          <SoonPanel text="試合の日程は準備中です。" links={[['/japan', '日本の今へ'], ['/live', 'LIVE へ']]} />
         ) : list.length ? (
           <TournamentFilter options={filterOptions(list)}>
             <DayTabs list={list} now={now} />

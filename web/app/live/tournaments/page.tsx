@@ -42,7 +42,7 @@ export default async function TournamentsPage() {
       <FixtureNote on={liveFixtureOn()} />
       <Section id="events" tone="dark" cls="sec--tight lv-board">
         {!data.configured ? (
-          <SoonPanel text="大会とトーナメント表は準備中です。" links={[['/japan', '日本予選へ'], ['/live', 'LIVE へ']]} />
+          <SoonPanel text="大会とトーナメント表は準備中です。" links={[['/japan', '日本の今へ'], ['/live', 'LIVE へ']]} />
         ) : data.tournaments.length ? (
           GROUPS.map(([st, en, jp]) => {
             const ts = data.tournaments.filter((t) => t.status === st);

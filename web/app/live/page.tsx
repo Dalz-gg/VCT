@@ -36,7 +36,7 @@ export default async function LivePage() {
       <SiteShell ctx={ctx} current="live">
         <LiveHead en="Live" jp="LIVE・試合" lead="ライブ速報は準備中です。" />
         <Section id="soon" tone="dark" cls="sec--tight">
-          <SoonPanel text="試合の速報・日程・結果は準備中です。それまでは日本予選のページで日程を確認できます。" links={[['/japan', '日本予選へ'], ['/news', 'ニュース一覧']]} />
+          <SoonPanel text="試合の速報・日程・結果は準備中です。それまでは日本のページで今の状況を確認できます。" links={[['/japan', '日本の今へ'], ['/news', 'ニュース一覧']]} />
         </Section>
       </SiteShell>
     );
