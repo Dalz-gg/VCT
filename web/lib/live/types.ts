@@ -138,10 +138,20 @@ export interface SideKDA {
   d: number;
   a: number;
 }
+/** K/D/A plus the rate stats where the source has them (VLR.gg) */
+export interface SideLine extends SideKDA {
+  rating?: number | null;
+  acs?: number | null;
+  kast?: number | null;
+  adr?: number | null;
+  hs?: number | null;
+  fk?: number | null;
+  fd?: number | null;
+}
 /** player_map_stats.sides */
 export interface StatSides {
-  atk?: SideKDA | null;
-  def?: SideKDA | null;
+  atk?: SideLine | null;
+  def?: SideLine | null;
 }
 /** match_maps.rounds / vod_url / detail_note (read only on the match page) */
 export interface MapDetail {

@@ -1,6 +1,6 @@
 // Parse a finished match page of Negitaku.org (/tournaments/…/matches/mNN/) into per-map rounds and player stats.
 // Pure (no DOM, unit-tested). Used by scripts/import-negitaku.ts after a match, never at request time.
-import type { Round, RoundHow, SideKDA } from './types.ts';
+import type { Round, RoundHow, SideKDA, SideLine } from './types.ts';
 
 export interface NtPlayer {
   ign: string;
@@ -170,7 +170,15 @@ export interface ImportStat {
   kills: number;
   deaths: number;
   assists: number;
-  sides: { atk: SideKDA | null; def: SideKDA | null };
+  /** from VLR.gg (mergeVlr); absent from Negitaku */
+  rating?: number | null;
+  acs?: number | null;
+  kast?: number | null;
+  adr?: number | null;
+  hs?: number | null;
+  fk?: number | null;
+  fd?: number | null;
+  sides: { atk: SideLine | null; def: SideLine | null };
 }
 export interface ImportMap {
   map_order: number;
@@ -182,6 +190,7 @@ export interface ImportMap {
 }
 export interface ImportPlan {
   match_id: number;
+  team1_slug: string | null;
   /** true when Negitaku lists the teams the other way round */
   flipped: boolean;
   maps: ImportMap[];
@@ -224,7 +233,7 @@ export function buildImport(nt: NtMatch, m: OurMatch, maps: OurMap[]): ImportPla
   else if (a === n2 && b === n1) flipped = true;
   else {
     warnings.push(`チームが一致しません: Negitaku「${nt.team1} / ${nt.team2}」・こちら「${m.team1_name} / ${m.team2_name}」`);
-    return { match_id: m.id, flipped, maps: [], warnings };
+    return { match_id: m.id, team1_slug: m.team1_slug, flipped, maps: [], warnings };
   }
   const slugOf = (name: string) => {
     const x = norm(name);
@@ -276,5 +285,5 @@ export function buildImport(nt: NtMatch, m: OurMatch, maps: OurMap[]): ImportPla
     }
     out.push({ map_order: nm.order, map_name: ours.map_name || nm.name, rounds, vod_url: nm.vod, detail_note: note, stats });
   }
-  return { match_id: m.id, flipped, maps: out, warnings };
+  return { match_id: m.id, team1_slug: m.team1_slug, flipped, maps: out, warnings };
 }

@@ -14,7 +14,7 @@ migrations/0007_live.sql              LIVE:トーナメント表の位置・勝�
 migrations/0008_match_details.sql     試合後の詳細:ラウンド経緯(match_maps.rounds)、マップごとのVOD、攻守別 K/D/A(player_map_stats.sides)、出典
 setup-0006.sql / setup-0007.sql / setup-0008.sql  それぞれ単独で当てるためのファイル(何度実行しても大丈夫)
 setup-all.sql                         0001〜0008 をまとめたもの(新規プロジェクト用)
-updates/2026-12-08-match-details.sql  0008 + 日本予選 Playoffs 11試合のラウンド経緯・選手スタッツ(出典 Negitaku.org)
+updates/2026-12-08-match-details.sql  0008 + 日本予選 Playoffs 11試合のラウンド経緯・選手スタッツ(出典 Negitaku.org・VLR.gg)
 seed/seed-live.sql                    日本予選 Playoffs・Finals のトーナメント表(14試合、12/2〜12/3 の結果)
 seed/seed.mjs                         data/*.json → teams / news / x_posts に投入
 tests/                                ローカル PostgreSQL での動作テスト(本番では実行しない)
@@ -71,6 +71,9 @@ Realtime はダッシュボードの Database → Publications でも確認で�
 cd web
 # 試合ID=Negitaku の試合ページ。--sql で SQL Editor 用のファイル、--write で REST に直接(鍵をプロキシが付ける環境だけ)
 NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co node scripts/import-negitaku.ts \
-  12=https://www.negitaku.org/tournaments/vct/2027/japan/kickoff-qualifier/matches/m12/ --sql ../supabase/updates/<日付>-details.sql
+  12=https://www.negitaku.org/tournaments/vct/2027/japan/kickoff-qualifier/matches/m12/ \
+  --vlr 12=https://www.vlr.gg/<試合ID>/<…>   `# 任意:Rating・ACS・KAST・ADR・HS%・FK・FD(全体と攻守別)` \
+  --sql ../supabase/updates/<日付>-details.sql
 ```
+K/D/A・ラウンド経緯は Negitaku、Rating 以下は VLR.gg。Negitaku の記録が途中までのマップは、VLR の記録が最終スコアと合えばそちらを使います。
 チーム名・マップ名・マップのスコアがこちらのデータと一致しないマップは入れません(警告を表示)。マップ画像・エージェントのアイコンは `assets/img/maps/<名前>.webp`・`assets/img/agents/<名前>.webp`(小文字英数字のみ。例 `sunset.webp`・`kayo.webp`)に置くと自動で使われます。
