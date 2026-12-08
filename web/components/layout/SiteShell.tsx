@@ -5,9 +5,10 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { HEAD_LINKS, MENU, navState, TAB_OF, TABS, type NavState, type SectionKey } from '@/lib/nav';
 import type { CreditEntry, PageCtx } from '@/lib/page';
-import { assetPath, DISCLAIMER, pad2, safeUrl, SITE, SITE_JP, STATUS_LONG, TAGLINE, teamColors } from '@/lib/site';
+import { assetPath, COMMUNITY, DISCLAIMER, pad2, safeUrl, SITE, SITE_JP, STATUS_LONG, TAGLINE, teamColors } from '@/lib/site';
 import { LiveDot } from '../live/LiveDot';
 import { AccountSlot } from '../slots/AccountSlot';
+import { IconDiscord, IconYouTube } from '../ui/icons';
 import { Chevron } from '../ui/primitives';
 import { Enhancer } from './Enhancer';
 
@@ -456,6 +457,14 @@ export function SiteShell({ ctx, current, parent = null, leaf = '', solidHead = 
             <div>
               <LogoSlot />
               <p className="foot-tag">{TAGLINE}</p>
+              <div className="foot-soc">
+                <a href={COMMUNITY.discord} target="_blank" rel="noopener" aria-label="Discord サーバーに参加" title="Discord">
+                  <IconDiscord size={20} />
+                </a>
+                <a href={COMMUNITY.youtube} target="_blank" rel="noopener" aria-label="YouTube チャンネル" title="YouTube">
+                  <IconYouTube size={20} />
+                </a>
+              </div>
             </div>
             <nav className="foot-nav" aria-label="フッターメニュー">
               {MENU.map((g) => (

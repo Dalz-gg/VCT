@@ -141,5 +141,11 @@ export const yearOf = (s: unknown) => {
   return m ? Number(m[1]) : 0;
 };
 
+/** Community links (Dalz's Discord server and YouTube channel), shown on the home page and in the footer. */
+export const COMMUNITY = {
+  discord: 'https://discord.gg/xtGVh3aPjF',
+  youtube: 'https://www.youtube.com/@dalz_01',
+} as const;
+
 /** How to reach the operator (privacy / deletion requests). Optional env: Discord username or profile URL. */
 export const OPERATOR_DISCORD = (process.env.NEXT_PUBLIC_OPERATOR_DISCORD || '').trim();
