@@ -42,6 +42,7 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
   - `players`(id, ign, name, country, team_slug, source_id(VLR player id), updated_at)
   - `player_map_stats`(id, match_map_id, player_id, team_slug, agent, rating, acs, kills, deaths, assists, kd_diff, kast, adr, hs_pct, first_kills, first_deaths)
   - 0007(LIVE): tournaments に name_ja, short_name, location, summary, stages jsonb([{key,label,format}]), stream_urls(既定の配信), display_order, is_featured。matches に stage, match_number, bracket_round, bracket_slot, next_match_id/next_match_slot(勝者の行き先), loser_next_match_id/loser_next_match_slot(敗者の行き先), vod_urls, time_tbd, note。players に photo_path, role。`player_teams`(所属履歴)。matches / match_maps は Realtime の publication に追加
+  - 0008(試合結果の詳細): match_maps に rounds jsonb([{w,side,how,est?}])・vod_url・detail_note。player_map_stats に sides jsonb({atk:{k,d,a},def:{k,d,a}})。matches に stats_source。試合後に web/scripts/import-negitaku.ts で Negitaku.org の試合ページから作る(試合ページ /matches/[id] の「試合結果」:マップ切替・ラウンド経緯・全体/アタッカー/ディフェンダー)
 - 後回し: levels, prediction_points(換金不可の予想ポイント)
 
 ## 権限(RLS)

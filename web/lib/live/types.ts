@@ -121,6 +121,38 @@ export interface StatRow {
   first_deaths: number | null;
 }
 
+// ---- post-match details (supabase/migrations/0008_match_details.sql)
+
+/** how a round ended */
+export type RoundHow = 'elim' | 'boom' | 'defuse' | 'time';
+/** one round; w = winner (1 = team1 of the match), side = the winner's side */
+export interface Round {
+  w: 1 | 2;
+  side: 'atk' | 'def' | null;
+  how: RoundHow | null;
+  /** filled in from the final score (the source had no record of this round) */
+  est?: boolean;
+}
+export interface SideKDA {
+  k: number;
+  d: number;
+  a: number;
+}
+/** player_map_stats.sides */
+export interface StatSides {
+  atk?: SideKDA | null;
+  def?: SideKDA | null;
+}
+/** match_maps.rounds / vod_url / detail_note (read only on the match page) */
+export interface MapDetail {
+  id: number;
+  rounds: Round[];
+  vod_url: string | null;
+  detail_note: string | null;
+}
+export const MAP_DETAIL_COLS = 'id, rounds, vod_url, detail_note';
+export const STAT_SIDE_COLS = 'id, sides';
+
 export const TOURNAMENT_COLS =
   'id, slug, name, name_ja, short_name, region, tier, start_date, end_date, status, location, summary, stages, stream_urls, display_order, is_featured, source, source_id';
 export const MATCH_COLS =

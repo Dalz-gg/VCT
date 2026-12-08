@@ -2,7 +2,7 @@
 // Enabled only when NODE_ENV !== 'production' AND DEV_LIVE_FIXTURE=1 — never in a build / on Vercel.
 // The bracket follows supabase/seed/seed-live.sql; everything after 12/3 (results, the live match, all player
 // stats) is made up for the UI and must never be published.
-import type { Match, MatchMap, Player, PlayerTeam, StatRow, Tournament } from './types.ts';
+import type { MapDetail, Match, MatchMap, Player, PlayerTeam, Round, StatRow, StatSides, Tournament } from './types.ts';
 
 // DEV_LIVE_FIXTURE=1 → one live match; =nolive → nothing live (the hub shows the next match); =multi → two live matches.
 // Dates are shifted by whole days so that the live match is always "today" (JST) — screenshots stay meaningful.
@@ -23,6 +23,8 @@ export interface LiveStore {
   players: Player[];
   stats: StatRow[];
   playerTeams: PlayerTeam[];
+  details: MapDetail[];
+  sides: { id: number; sides: StatSides | null }[];
 }
 
 const STREAMS = [
@@ -164,11 +166,36 @@ function build(): LiveStore {
       }
     }
   }
+  // made-up round history (team1 starts on attack) and per-side splits for the same maps
+  const details: MapDetail[] = [];
+  for (const [mapId, , , r1, r2] of statMaps) {
+    const w = r1 > r2 ? 1 : 2;
+    const seq: (1 | 2)[] = [...Array(r1).fill(1), ...Array(r2).fill(2)];
+    seq.splice(seq.lastIndexOf(w), 1);
+    for (let i = seq.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd(0, i + 1));
+      [seq[i], seq[j]] = [seq[j], seq[i]];
+    }
+    seq.push(w);
+    const rounds: Round[] = seq.map((t, i) => {
+      const t1Atk = i < 12 ? true : i < 24 ? false : (i - 24) % 2 === 0;
+      const side = (t === 1) === t1Atk ? 'atk' : 'def';
+      const x = rnd(0, 1);
+      const how = x < 0.6 ? 'elim' : side === 'atk' ? 'boom' : x < 0.9 ? 'defuse' : 'time';
+      return { w: t, side, how };
+    });
+    details.push({ id: mapId, rounds, vod_url: null, detail_note: mapId === 1016 ? 'サンプルのデータです。' : null });
+  }
+  const sides = stats.map((r) => {
+    const h = (x: number | null) => Math.round((x ?? 0) * rnd(0.35, 0.65));
+    const atk = { k: h(r.kills), d: h(r.deaths), a: h(r.assists) };
+    return { id: r.id!, sides: { atk, def: { k: (r.kills ?? 0) - atk.k, d: (r.deaths ?? 0) - atk.d, a: (r.assists ?? 0) - atk.a } } };
+  });
   const playerTeams: PlayerTeam[] = [
     { id: 1, player_id: pid.get('Dep')!, team_slug: 'reject', team_name: null, joined_on: '2026-11-01', left_on: null, role: 'Duelist', note: 'サンプル' },
     { id: 2, player_id: pid.get('Dep')!, team_slug: 'zeta-division', team_name: null, joined_on: '2021-01-01', left_on: '2024-11-30', role: 'Duelist', note: 'サンプル' },
   ];
-  return { tournaments, matches, maps, players, stats, playerTeams };
+  return { tournaments, matches, maps, players, stats, playerTeams, details, sides };
 }
 
 let store: LiveStore | null = null;

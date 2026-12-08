@@ -9,8 +9,8 @@ import { createPublicSupabase } from '../supabase/server';
 import { bracketStage } from './bracket';
 import { liveFixture, liveFixtureOn, type LiveStore } from './fixture';
 import {
-  MAP_COLS, MATCH_COLS, PLAYER_COLS, STAT_COLS, TOURNAMENT_COLS,
-  type Match, type MatchMap, type Player, type PlayerTeam, type StatRow, type Tournament,
+  MAP_COLS, MAP_DETAIL_COLS, MATCH_COLS, PLAYER_COLS, STAT_COLS, STAT_SIDE_COLS, TOURNAMENT_COLS,
+  type MapDetail, type Match, type MatchMap, type Player, type PlayerTeam, type StatRow, type StatSides, type Tournament,
 } from './types';
 
 const fallbackOk = () => process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production';
@@ -267,10 +267,33 @@ export interface MatchPage {
   players: Player[];
   /** next matches (winner / loser routes) for 「勝者は…へ」 */
   next: Match[];
+  /** round history / per-map VOD (0008; empty until applied) */
+  details: MapDetail[];
+  /** per-side K/D/A by player_map_stats.id (0008) */
+  sides: { id: number; sides: StatSides | null }[];
+  statsSource: string | null;
+}
+
+let detailsMissing = false;
+/** 0008 columns: read separately so the page still works before setup-0008.sql is applied */
+async function optional<T>(q: PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>): Promise<T[]> {
+  if (detailsMissing) return [];
+  const r = await q;
+  if (r.error) {
+    if (r.error.code === '42703' || /column .* does not exist/i.test(r.error.message)) {
+      detailsMissing = true;
+      console.warn('! 0008 (ラウンド経緯・攻守別スタッツ) の列がまだありません。supabase/setup-0008.sql を適用してください。');
+      return [];
+    }
+    throw new Error(r.error.message);
+  }
+  return (r.data as T[]) ?? [];
 }
 
 export const getMatchPage = cache(async (id: number): Promise<MatchPage> => {
-  const none = (configured: boolean): MatchPage => ({ configured, match: null, tournament: null, stats: [], players: [], next: [] });
+  const none = (configured: boolean): MatchPage => ({
+    configured, match: null, tournament: null, stats: [], players: [], next: [], details: [], sides: [], statsSource: null,
+  });
   if (!Number.isSafeInteger(id) || id <= 0) return none(true);
   if (liveFixtureOn()) {
     const s = liveFixture();
@@ -284,6 +307,9 @@ export const getMatchPage = cache(async (id: number): Promise<MatchPage> => {
       configured: true, match, tournament: s.tournaments.find((t) => t.id === m.tournament_id) || null, stats,
       players: s.players.filter((p) => pids.has(p.id)),
       next: s.matches.filter((x) => x.id === m.next_match_id || x.id === m.loser_next_match_id),
+      details: s.details.filter((d) => mapIds.has(d.id)),
+      sides: s.sides.filter((x) => stats.some((st) => st.id === x.id)),
+      statsSource: stats.length ? 'サンプル' : null,
     };
   }
   const r = await run('試合', async (sb) => {
@@ -292,10 +318,14 @@ export const getMatchPage = cache(async (id: number): Promise<MatchPage> => {
     const maps = await mapsFor(sb, [id]);
     const mapIds = maps.map((x) => x.id);
     const nextIds = [m.next_match_id, m.loser_next_match_id].filter((x): x is number => !!x);
-    const [stats, ts, next] = await Promise.all([
+    const finished = m.status === 'finished' && mapIds.length > 0;
+    const [stats, ts, next, details, sides, src] = await Promise.all([
       mapIds.length ? sb.from('player_map_stats').select(STAT_COLS).in('match_map_id', mapIds).limit(200) : Promise.resolve({ data: [], error: null }),
       tournamentsFor(sb, [m.tournament_id]),
       nextIds.length ? sb.from('matches').select(MATCH_COLS).in('id', nextIds) : Promise.resolve({ data: [], error: null }),
+      finished ? optional<MapDetail>(sb.from('match_maps').select(MAP_DETAIL_COLS).in('id', mapIds)) : [],
+      finished ? optional<{ id: number; sides: StatSides | null }>(sb.from('player_map_stats').select(STAT_SIDE_COLS).in('match_map_id', mapIds).limit(200)) : [],
+      finished ? optional<{ stats_source: string | null }>(sb.from('matches').select('stats_source').eq('id', id)) : [],
     ]);
     const st = must<StatRow[]>(stats);
     const pids = [...new Set(st.map((x) => x.player_id))];
@@ -307,6 +337,9 @@ export const getMatchPage = cache(async (id: number): Promise<MatchPage> => {
       stats: st,
       players,
       next: must<Match[]>(next).map(normMatch),
+      details,
+      sides,
+      statsSource: src[0]?.stats_source || null,
     } satisfies MatchPage;
   });
   return r ?? none(false);
