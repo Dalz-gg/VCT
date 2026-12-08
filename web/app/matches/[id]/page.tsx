@@ -9,6 +9,7 @@ import { SiteShell } from '@/components/layout/SiteShell';
 import { Countdown } from '@/components/live/Countdown';
 import { Empty, StatusPill, TeamMark, isLate } from '@/components/live/bits';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
+import { MatchResult, type ResultArt } from '@/components/live/MatchResult';
 import { MatchStats, type StatMap, type StatTeam, type StatViewRow } from '@/components/live/MatchStats';
 import { StageBg } from '@/components/live/StageCard';
 import { BackBtn } from '@/components/live/BackToLive';
@@ -18,6 +19,8 @@ import { SecHead, Section } from '@/components/ui/sections';
 import { getSiteData } from '@/lib/data';
 import { mapWinner } from '@/lib/live/bracket';
 import { getMatchPage } from '@/lib/live/data';
+import { agentArt, countryOf, mapArt } from '@/lib/live/art';
+import { buildResult } from '@/lib/live/result';
 import { aggregate } from '@/lib/live/stats';
 import { dayLabel, hm } from '@/lib/live/time';
 import type { Player, StatRow } from '@/lib/live/types';
@@ -119,14 +122,37 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     statMaps.push({ key: `m${mp.map_order}`, label: `${mp.map_order}. ${mp.map_name || 'Map'}`, teams: split(rows, (r) => rowTeam.get(`${mp.id}:${r.player_id}`) ?? null) });
   }
 
-  const streamsHere = m.status === 'finished' ? m.vods : m.streams;
-  const next = data.next.map((x) => ({ x, as: x.id === m0.next_match_id ? '勝者' : '敗者' })).sort((a, b) => (a.as === '勝者' ? -1 : 1) - (b.as === '勝者' ? -1 : 1));
   const pickLabel = (p: string | null) => {
     if (!p) return '';
     if (p === 'decider') return 'ディサイダー';
     const who = p === m.t1.slug || p === m.t1.name ? m.t1.name : p === m.t2.slug || p === m.t2.name ? m.t2.name : p;
     return `${who} のピック`;
   };
+
+  // ---- finished: round history + K/D/A by side (lib/live/result.ts); otherwise the older map cards + stat tables
+  const panels =
+    m.status === 'finished'
+      ? buildResult({
+          team1: { slug: m.t1.slug, name: m.t1.name }, team2: { slug: m.t2.slug, name: m.t2.name }, maps: m.maps, details: data.details,
+          stats: data.stats, sides: data.sides, players: data.players, pickLabel, winnerOf: mapWinner,
+        })
+      : [];
+  const art: ResultArt = { maps: {}, agents: {}, countries: {} };
+  for (const pn of panels) {
+    const src = pn.order != null ? mapArt(pn.name) : null;
+    if (src) art.maps[pn.name] = src;
+    for (const r of [...pn.rows[0], ...pn.rows[1]]) {
+      for (const a of r.agents) {
+        const ag = agentArt(a);
+        if (ag) art.agents[a] = ag;
+      }
+      const c = countryOf(r.country);
+      if (c && r.country) art.countries[r.country] = c;
+    }
+  }
+
+  const streamsHere = m.status === 'finished' ? m.vods : m.streams;
+  const next = data.next.map((x) => ({ x, as: x.id === m0.next_match_id ? '勝者' : '敗者' })).sort((a, b) => (a.as === '勝者' ? -1 : 1) - (b.as === '勝者' ? -1 : 1));
 
   return (
     <SiteShell ctx={ctx} current="live" parent={m.status === 'finished' ? '/live/results' : '/live/schedule'} leaf={`${m.t1.short} 対 ${m.t2.short}`}>
@@ -177,6 +203,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </Section>
       ) : null}
 
+      {panels.length ? (
+        <Section id="result" tone="dark" cls="sec--tight" head={<SecHead id="result" kicker="Result" en="Result" jp="試合結果" />}>
+          <MatchResult panels={panels} t1={m.t1} t2={m.t2} art={art} source={data.statsSource} />
+        </Section>
+      ) : (
+      <>
       <Section id="maps" tone="surface" cls="sec--tight" head={<SecHead id="maps" kicker="Maps" en="Maps" jp="マップ" />}>
         {m.maps.length ? (
           <ol className="mcards">
@@ -207,6 +239,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       <Section id="stats" tone="dark" cls="sec--tight" head={<SecHead id="stats" kicker="Stats" en="Scoreboard" jp="選手の成績" />}>
         {statMaps.length ? <MatchStats maps={statMaps} initial={statMaps[0].key} /> : <Empty>データ準備中</Empty>}
       </Section>
+      </>
+      )}
 
       <Section id="more" tone="surface" cls="sec--tight">
         <div className="mmore">

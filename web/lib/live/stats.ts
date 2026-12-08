@@ -27,7 +27,7 @@ add('first_deaths', 'fd', 'firstdeaths', 'firstdeath', 'fd数');
 add('skip', '+/-', 'kd', 'k/d', 'kddiff', 'fk/fd', 'fkfd', '+/-fk', 'fkfd+/-', '±');
 
 export const AGENTS = [
-  'Astra', 'Breach', 'Brimstone', 'Chamber', 'Clove', 'Cypher', 'Deadlock', 'Fade', 'Gekko', 'Harbor', 'Iso', 'Jett', 'KAY/O',
+  'Astra', 'Breach', 'Brimstone', 'Chamber', 'Clove', 'Cypher', 'Deadlock', 'Fade', 'Gekko', 'Harbor', 'Hush', 'Iso', 'Jett', 'KAY/O',
   'Killjoy', 'Neon', 'Omen', 'Phoenix', 'Raze', 'Reyna', 'Sage', 'Skye', 'Sova', 'Tejo', 'Veto', 'Viper', 'Vyse', 'Waylay', 'Yoru',
 ];
 const AGENT_BY_KEY = new Map(AGENTS.map((a) => [a.toLowerCase().replace(/[^a-z]/g, ''), a]));
