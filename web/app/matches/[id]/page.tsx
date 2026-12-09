@@ -26,6 +26,7 @@ import { dayLabel, hm } from '@/lib/live/time';
 import type { Player, StatRow } from '@/lib/live/types';
 import { currentMap, matchView, teamHero, tournamentName, type TeamView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
+import { ShareButton } from '@/components/ui/ShareButton';
 
 export const revalidate = 30;
 export const dynamicParams = true;
@@ -172,6 +173,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           <p className="mh-crumb ld">
             {t ? <Link href={`/live/${t.slug}`}>{tournamentName(t)} <span className="arrow" aria-hidden="true">→</span></Link> : null}
             {m.stage || m.round ? <span>{[m.stage, m.round].filter(Boolean).join('・')}{m.number ? `(Match ${m.number})` : ''}</span> : null}
+            <ShareButton cls="share--end share--dark" />
           </p>
           <h1 className="sr-only">{m.t1.name} 対 {m.t2.name}</h1>
           <div className="mh-board ld" style={{ ['--i' as string]: 1 }}>

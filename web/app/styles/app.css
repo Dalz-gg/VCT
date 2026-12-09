@@ -520,3 +520,23 @@ a.jw-v-link:hover .go{background:var(--red);color:#fff}
 .ch-notes li{position:relative;padding-left:18px;font-size:14px;line-height:1.8}
 .ch-notes li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:6px;background:var(--red)}
 #regions .btns{margin-top:32px}
+
+/* ---- news list: like / comment counts (line icons) */
+.news-read > span:first-child{margin-right:auto}
+.news-counts{display:inline-flex;align-items:center;gap:14px;font-family:var(--f-jp);font-size:13px;letter-spacing:0;color:var(--sub)}
+.news-counts .nc{display:inline-flex;align-items:center;gap:5px}
+.news-counts svg{width:16px;height:16px;flex:none}
+.nc-n{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---- share button (link icon): copies the URL, or the OS share sheet on phones */
+.share{display:inline-flex;align-items:center}
+.share--end{margin-left:auto}
+.share-btn{min-height:36px;padding:0 14px;gap:8px;font-size:12px;letter-spacing:.06em;border-color:color-mix(in srgb,currentColor 45%,transparent)}
+.share-btn::after{right:3px;bottom:3px;width:4px;height:4px}
+.share-btn svg{flex:none}
+.share-btn.is-done{border-color:var(--red)}
+.share-btn.is-done svg{color:var(--red)}
+.share-btn.is-done:hover svg{color:#fff}
+.share-msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.share-row{margin-top:20px}
+.share--dark .share-btn{color:var(--cream)}

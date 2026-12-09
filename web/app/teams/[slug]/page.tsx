@@ -16,6 +16,7 @@ import { matchView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 import { arr, asField, assetPath, assetSrc, LINK_LABELS, ROSTER_STATUS, safeUrl, shortOf, str, sv, yearOf } from '@/lib/site';
 import type { Fact, FactStatus, ImageCredit, JapanTeamEntry, Player } from '@/lib/types';
+import { ShareButton } from '@/components/ui/ShareButton';
 
 export const dynamicParams = false;
 
@@ -92,6 +93,9 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             {tags.map((x) => (
               <span key={x} className="tag">{x}</span>
             ))}
+          </div>
+          <div className="share-row ld" style={sv({ '--i': 3 })}>
+            <ShareButton />
           </div>
           {tip ? <p className="tip ld" style={sv({ '--i': 4 })}>{tip.text}</p> : null}
         </div>
