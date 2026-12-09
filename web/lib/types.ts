@@ -282,6 +282,60 @@ export interface Format {
   /** link = [static-site path, label], e.g. ["japan/index.html", "日本予選"] */
   faq?: { q: string; a: string; status?: FactStatus; link?: [string, string] }[];
   open_questions?: string[];
+  points_sources?: Source[];
+  season_map?: { date_note?: string; stages: SeasonStage[] };
+  points?: FormatPoints;
+}
+
+export type SeasonTier = 'open' | 'regional' | 'global' | 'champions';
+export interface SeasonNode {
+  id: string;
+  tier: SeasonTier;
+  en: string;
+  name: string;
+  sub?: string;
+  /** official start (YYYY-MM-DD, JST) and end (when known) */
+  start: string;
+  end?: string;
+  when?: string;
+  /** shown instead of the start date in the detail panel (e.g. an approximate period) */
+  date_text?: string;
+  city?: string;
+  /** Pacific dates and their status */
+  pac?: string;
+  pac_status?: FactStatus;
+  img?: string;
+  status?: FactStatus;
+  teams?: string;
+  format?: string;
+  next?: string;
+  /** keys into points.table */
+  pts?: string[];
+}
+export interface SeasonStage {
+  key: string;
+  en: string;
+  jp: string;
+  /** labels on the regional → global connector */
+  advance?: string[];
+  nodes: SeasonNode[];
+}
+export interface PointsRow {
+  key: string;
+  name: string;
+  en: string;
+  tier: SeasonTier;
+  /** 1st, 2nd, … */
+  p: number[];
+  low?: string;
+}
+export interface FormatPoints {
+  status?: FactStatus;
+  lead?: string;
+  rules?: { en: string; title: string; text: string; status?: FactStatus }[];
+  table?: PointsRow[];
+  table_note?: string;
+  example?: { stage: string; items: { label: string; pts: number }[]; note?: string };
 }
 
 // ------------------------------------------------------------------ data/credits.json

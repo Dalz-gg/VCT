@@ -1,87 +1,29 @@
-// Format: one page, 5 chapters (#overview #season #events #rules #glossary) — formatPage()
-/* eslint-disable @next/next/no-img-element */
+// Format: one page, 5 chapters (#overview #season #points #events #rules) — formatPage()
+// The season map, the points section, the event tabs and the 2026/2027 switch are small client widgets
+// (components/format/*); everything else is static. Rebuilt for the 2027 format + Championship Points.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { EventTabs } from '@/components/format/EventTabs';
+import { PointsLab } from '@/components/format/PointsLab';
+import { SeasonMap } from '@/components/format/SeasonMap';
+import { YearSwitch } from '@/components/format/YearSwitch';
 import { Arrow, Chevron, More, Silhouette, SoonPanel, Status } from '@/components/ui/primitives';
 import { Hero, Section } from '@/components/ui/sections';
 import { getFormat, getSiteData } from '@/lib/data';
 import { FORMAT_CHAPTERS } from '@/lib/nav';
 import { PageCtx } from '@/lib/page';
 import { arr, pad2, route, str, sv } from '@/lib/site';
-import type { FlowKind, Format, FormatEvent, FormatStep } from '@/lib/types';
+import type { Format, FormatEvent } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: '大会システム',
-  description: 'VCT 2027の大会システムを1ページで。概要・1年の流れ・大会の種類・ルールと支援金・用語集の5章で紹介します。',
+  description: 'VCT 2027の大会システムを1ページで。シーズンマップ、Championship Points、大会の種類、出場ルートと用語集。',
 };
 
-const KIND: Record<FlowKind, { en: string; jp: string }> = {
-  online: { en: 'Online', jp: 'オンライン予選' },
-  lan: { en: 'LAN', jp: '地域大会(LAN)' },
-  intl: { en: 'World', jp: '世界大会' },
-};
-const EVENT_KIND: Record<string, FlowKind> = { open: 'online', kickoff: 'lan', cup: 'lan', masters: 'intl', champions: 'intl' };
-
-/** Event kind mark (dot + text). online = hollow dot, LAN = filled, world = red dot + red text */
-const KindMark = ({ k }: { k: string }) => (k in KIND ? <span className={`kmark kmark--${k}`}>{KIND[k as FlowKind].jp}</span> : null);
-
-/** Open Qualifiers → Kickoff → … → Champions as a line-and-dot diagram (horizontal on PC, vertical on mobile). */
-function FlowStrip({ list, cycles = [] }: { list: Format['flow']; cycles: Format['cycles'] }) {
-  let cyc = 0;
-  const steps = arr<NonNullable<Format['flow']>[number]>(list);
-  const kinds = [...new Set(steps.map((s) => s.kind))].filter((k) => k in KIND);
-  return (
-    <div className="flow-wrap rv">
-      <ol className="flow" aria-label="2027年の大会の流れ(左から順に)">
-        {steps.map((s, i) => {
-          const startCycle = i === 0 || steps[i - 1].kind === 'intl';
-          const c = startCycle ? arr<NonNullable<Format['cycles']>[number]>(cycles)[cyc++] : null;
-          return (
-            <li key={i} className={`flow-step flow-step--${s.kind}${startCycle ? ' flow-step--start' : ''}`} style={sv({ '--d': i })}>
-              {startCycle ? (
-                <span className="flow-cyc">
-                  Cycle {cyc}
-                  {c?.line ? <small>{c.line}</small> : null}
-                </span>
-              ) : null}
-              <span className="flow-dot" aria-hidden="true" />
-              <span className="flow-txt">
-                <span className="flow-en">{s.en}</span>
-                <span className="flow-jp">{s.jp}</span>
-                {s.kind === 'intl' ? <span className="flow-tag">世界大会</span> : null}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="flow-legend" aria-label="点の意味">
-        {kinds.map((k) => (
-          <KindMark key={k} k={k} />
-        ))}
-      </p>
-    </div>
-  );
-}
-
-/** 2026 / 2027 comparison table (stacks on mobile) */
-const CmpTable = ({ rows }: { rows: Format['compare'] }) => (
-  <div className="cmp" role="table" aria-label="2026年と2027年の比較">
-    <div className="cmp-row cmp-row--head" role="row">
-      <span role="columnheader">項目</span>
-      <span role="columnheader">2026</span>
-      <span role="columnheader">2027</span>
-    </div>
-    {arr<[string, string, string]>(rows).map(([k, a, b], i) => (
-      <div key={i} className="cmp-row" role="row">
-        <span className="cmp-k" role="rowheader">{k}</span>
-        <span className="cmp-a" role="cell" data-y="2026">{a}</span>
-        <span className="cmp-b" role="cell" data-y="2027">{b}</span>
-      </div>
-    ))}
-  </div>
-);
+// 「開催中」 on the season map follows the date (the client also re-checks it).
+export const revalidate = 3600;
 
 /** Horizontal bars (amounts). --w = length, [data-count] counts up */
 function Bars({ items, pre = '', post = '' }: { items: { label: string; value: number }[]; pre?: string; post?: string }) {
@@ -122,18 +64,19 @@ const BlkHead = ({ id, kicker, jp, lead }: { id: string; kicker: string; jp: str
   </header>
 );
 /** A block in a chapter. head = null when the chapter has a single block (the chapter heading is used). */
-const Blk = ({ id, head, children }: { id: string; head: { kicker: string; jp: string; lead?: ReactNode } | null; children: ReactNode }) => (
-  <div className="blk" id={id} aria-labelledby={head ? `${id}-h` : undefined}>
+const Blk = ({ id, head, cls = '', children }: { id: string; head: { kicker: string; jp: string; lead?: ReactNode } | null; cls?: string; children: ReactNode }) => (
+  <div className={`blk${cls ? ` ${cls}` : ''}`} id={id} aria-labelledby={head ? `${id}-h` : undefined}>
     {head ? <BlkHead id={id} {...head} /> : null}
     {children}
   </div>
 );
 
+type Tone = 'cream' | 'dark' | 'surface';
 function Chapter({ id, n, total, tone, en, jp, lead, children }: {
-  id: string; n: number; total: number; tone: 'cream' | 'dark'; en: string; jp: string; lead: string; children: ReactNode;
+  id: string; n: number; total: number; tone: Tone; en: string; jp: string; lead: string; children: ReactNode;
 }) {
   return (
-    <section className={`sec sec--${tone} chap`} id={id} aria-labelledby={`${id}-h`} data-chapter={n}>
+    <section className={`sec sec--${tone} chap chap--fx`} id={id} aria-labelledby={`${id}-h`} data-chapter={n}>
       <div className="wrap">
         <header className="chap-head rv">
           <p className="chap-num en" aria-hidden="true">
@@ -153,12 +96,15 @@ function Chapter({ id, n, total, tone, en, jp, lead, children }: {
   );
 }
 
+const TONES: Record<string, Tone> = { overview: 'cream', season: 'dark', points: 'surface', events: 'cream', rules: 'dark' };
+
 export default async function FormatPage() {
   const [site, fmt] = await Promise.all([getSiteData(), getFormat()]);
   const ctx = new PageCtx('/format', site);
   ctx.src(fmt?.sources);
   ctx.asOf = str(fmt?.as_of);
   ctx.src(fmt?.date_sources);
+  ctx.src(fmt?.points_sources);
   const img = ctx.siteImg('champions-la-2023');
   const top = (
     <Hero
@@ -166,8 +112,8 @@ export default async function FormatPage() {
       img={img}
       kicker="Format — 2027 Season"
       title={<>How VCT <span className="r">Works</span></>}
-      catchText="2027年、VCTはトーナメント中心に。"
-      lead={`${FORMAT_CHAPTERS.length}つの章で、1ページにまとめました。上から順に読めば全体がわかります。`}
+      catchText="予選から世界一まで、ぜんぶトーナメント。"
+      lead="シーズンマップの大会を押すと、日程・出場・ポイントが開きます。"
     />
   );
   if (!fmt) {
@@ -179,18 +125,17 @@ export default async function FormatPage() {
     );
   }
   ctx.openQ.push(...arr<string>(fmt.open_questions).map((q) => `${q}は未確定です。`));
-  const n = fmt.numbers || {};
   const r = fmt.rules || {};
   const total = FORMAT_CHAPTERS.length;
   const C = Object.fromEntries(
-    FORMAT_CHAPTERS.map(([id, jp, , en], i) => [id, { id, n: i + 1, total, jp, en, tone: (i % 2 ? 'dark' : 'cream') as 'dark' | 'cream' }]),
+    FORMAT_CHAPTERS.map(([id, jp, , en], i) => [id, { id, n: i + 1, total, jp, en, tone: TONES[id] || (i % 2 ? 'dark' : 'cream') }]),
   );
   const changesList = arr<NonNullable<Format['changes']>[number]>(fmt.changes);
 
   // ---- 01 overview
   const changes = (
-    <Blk id="changes" head={{ kicker: "What's New", jp: '2027年の3つの変化' }}>
-      <ol className="grid grid--3 change-grid">
+    <Blk id="changes" head={null}>
+      <ol className="grid grid--3 change-grid fx-changes">
         {changesList.map((c, i) => (
           <li key={i} className="change-card rv" style={sv({ '--d': i })}>
             <span className="change-num" aria-hidden="true">{pad2(i + 1)}</span>
@@ -211,147 +156,41 @@ export default async function FormatPage() {
       ) : null}
     </Blk>
   );
-  const vs = (label: string, a: ReactNode, b: ReactNode, d: number) => (
-    <div className="vs rv" style={sv({ '--d': d })}>
-      <span className="vs-label">{label}</span>
-      <span className="vs-row">
-        <span className="vs-y">2026</span>
-        <span className="vs-a">{a}</span>
-        <span className="vs-line" aria-hidden="true" />
-        <span className="vs-y vs-y--now">2027</span>
-        <span className="vs-b">{b}</span>
-      </span>
-    </div>
-  );
-  const compare = (
-    <Blk id="compare" head={{ kicker: '2026 → 2027', jp: '2026年との違い', lead: 'パートナーは減り、地域リーグはトーナメントに。' }}>
-      <div className="grid grid--2 vs-grid">
-        {vs('1地域のパートナー', n.partners_2026 ?? 10, n.partners_per_region ?? 8, 0)}
-        {vs('地域の大会', 'Stage', 'Cup', 1)}
-      </div>
-      {arr(fmt.compare).length ? <More label="2026年と2027年の比較表"><CmpTable rows={fmt.compare} /></More> : null}
+  const compare = arr<[string, string, string]>(fmt.compare).length ? (
+    <Blk id="compare" head={{ kicker: '2026 ⇄ 2027', jp: '2026年との違い', lead: 'ボタンで年を切り替えられます。' }}>
+      <div className="rv"><YearSwitch rows={arr<[string, string, string]>(fmt.compare)} /></div>
     </Blk>
-  );
+  ) : null;
 
-  // ---- 02 season
-  const flow = (
-    <Blk id="flow" head={{ kicker: 'At a Glance', jp: '1年の流れ', lead: `オープン予選から世界大会までを、1年に${n.cycles || 3}回くり返します。` }}>
-      <FlowStrip list={fmt.flow} cycles={fmt.cycles} />
+  // ---- 02 season map
+  const sm = fmt.season_map;
+  const imgs: Record<string, string> = {};
+  for (const s of sm?.stages || []) for (const nd of s.nodes) if (nd.img && !imgs[nd.img]) {
+    const x = ctx.siteImg(nd.img);
+    if (x) imgs[nd.img] = x.src;
+  }
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const season = sm ? (
+    <Blk id="flow" head={null}>
+      <SeasonMap stages={sm.stages} table={fmt.points?.table || []} imgs={imgs} today={today} note={sm.date_note} />
     </Blk>
-  );
-  const stepCard = (s: FormatStep, key: number) => {
-    const im = s.img ? ctx.siteImg(s.img) : null;
-    const st = str(s.dates) === '未発表' ? undefined : ctx.fact(`${s.event}(${s.city})の日程`, { status: s.status });
-    return (
-      <li key={key} className={`step-card step-card--${s.kind}`}>
-        <div className="slot slot--16x9">
-          {im ? <img src={im.src} alt="" loading="lazy" /> : <span className="step-online" aria-hidden="true" />}
-          <span className="step-cap">
-            <span className="step-event">{s.event}</span>
-            <span className="step-city">{s.city}</span>
-          </span>
-        </div>
-        <p className="step-meta"><KindMark k={s.kind} /></p>
-        <p className="step-date">{s.dates} <Status s={st} /></p>
-      </li>
-    );
-  };
-  const cycles = (
-    <Blk id="cycles" head={{ kicker: 'Three Cycles', jp: '3つのサイクルの日程', lead: '日程は Pacific のものです。' }}>
-      <ol className="cycles">
-        {arr<NonNullable<Format['cycles']>[number]>(fmt.cycles).map((c) => (
-          <li key={c.n} className="cycle rv">
-            <div className="cycle-head">
-              <span className="cycle-num" aria-hidden="true">{pad2(c.n)}</span>
-              <div>
-                <h4 className="cycle-en">{c.en}</h4>
-                <span className="cycle-when">{c.line}</span>
-              </div>
-            </div>
-            <ol className="cycle-steps">{arr<FormatStep>(c.steps).map(stepCard)}</ol>
-          </li>
-        ))}
-      </ol>
-      {arr(fmt.date_notes).length ? (
-        <More label="日程について">
-          <ul className="list-dots">
-            {arr<string>(fmt.date_notes).map((x, i) => (
-              <li key={i}>{x}</li>
-            ))}
-          </ul>
-        </More>
-      ) : null}
-    </Blk>
-  );
-  const venues = (
-    <Blk id="venues" head={{ kicker: 'Pacific Venues', jp: 'Pacificの開催地', lead: 'Kickoffはバンコク、Cup 1はマニラ、Cup 2は東京。' }}>
-      <div className="grid grid--3 venue-grid">
-        {arr<NonNullable<Format['pacific_venues']>[number]>(fmt.pacific_venues).map((v, i) => {
-          const im = ctx.siteImg(v.img);
-          const st = ctx.fact(`${v.event}(${v.city_jp})の日程`, { status: v.status });
-          const home = v.city === 'Tokyo';
-          return (
-            <article key={i} className={`venue-card${home ? ' venue-card--home' : ''} rv`} style={sv({ '--d': i })}>
-              <div className="slot venue-media">
-                {im ? <img src={im.src} alt={im.alt} loading="lazy" /> : null}
-                {home ? <span className="venue-flag">日本開催</span> : null}
-              </div>
-              <div className="venue-cap">
-                <span className="venue-event">{v.event} — {v.month}</span>
-                <h4 className="venue-city">{v.city}</h4>
-                <span className="venue-meta">{v.city_jp}・{v.dates} <Status s={st} /></span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </Blk>
-  );
+  ) : null;
 
-  // ---- 03 events
-  const eventCard = (e: FormatEvent, i: number) => {
-    const kind = EVENT_KIND[e.key] || 'lan';
-    const whoSt = e.who_status ? ctx.fact(`${e.en}の出場チーム数`, { status: e.who_status }) : undefined;
-    const facts: [string, ReactNode][] = (
-      [
-        ['形式', e.format ? e.format : null],
-        ['出場', <>{e.who} <Status s={whoSt} /></>],
-        ['次へ', e.next ? e.next : null],
-      ] as [string, ReactNode][]
-    ).filter(([, v]) => v != null);
-    const isNum = /^\d+$/.test(str(e.num));
-    return (
-      <article key={e.key} className={`event-card event-card--${kind} rv`} style={sv({ '--d': i % 2 })}>
-        <div className="event-key">
-          <span className="event-num" {...(isNum ? { 'data-count': e.num } : {})}>{e.num}</span>
-          <span className="event-unit">{e.unit}</span>
-        </div>
-        <div className="event-body">
-          <p className="event-kind">
-            <span className="event-i en">{pad2(i + 1)}</span>
-            <KindMark k={kind} />
-          </p>
-          <h4 className="event-name">{e.en}</h4>
-          <p className="event-line">{e.line}</p>
-          <More label="形式・出場・次の大会">
-            <dl className="facts">
-              {facts.map(([k, v]) => (
-                <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-              ))}
-            </dl>
-          </More>
-        </div>
-      </article>
-    );
-  };
+  // ---- 03 points
+  const points = fmt.points ? (
+    <Blk id="points-lab" head={null}>
+      <PointsLab pts={fmt.points} />
+    </Blk>
+  ) : null;
+
+  // ---- 04 events
   const events = (
     <Blk id="event-list" head={null}>
-      <p className="blk-note rv">大きな数字は、その大会をひと言で表す数です。</p>
-      <div className="event-list">{arr<FormatEvent>(fmt.events).map(eventCard)}</div>
+      <div className="rv"><EventTabs events={arr<FormatEvent>(fmt.events)} /></div>
     </Blk>
   );
 
-  // ---- 04 rules
+  // ---- 05 rules / glossary / FAQ
   const lane = (cls: string, en: string, jp: string, steps: string[] | undefined, note = '', d = 0) => (
     <div className={`lane lane--${cls} rv`} style={sv({ '--d': d })}>
       <div className="lane-label">
@@ -416,7 +255,7 @@ export default async function FormatPage() {
   const regs = arr<NonNullable<NonNullable<Format['rules']>['regions']>[number]>(r.regions);
   const segRegions = regs.filter((x) => arr(x.segments).length);
   const regions = (
-    <Blk id="regions" head={{ kicker: 'By Region', jp: 'Kickoff 12チームの内訳', lead: `どの地域も${n.kickoff_teams ?? 12}チーム。中身が少しだけ違います。` }}>
+    <Blk id="regions" head={{ kicker: 'By Region', jp: 'Kickoff 12チームの内訳', lead: 'どの地域も12チーム。中身が少しだけ違います。' }}>
       <div className="segs">
         {segRegions.map((x, i) => (
           <div key={i} className="seg rv" style={sv({ '--d': i })}>
@@ -446,11 +285,10 @@ export default async function FormatPage() {
     </Blk>
   );
 
-  // ---- 05 glossary / FAQ
   const gl = arr<NonNullable<Format['glossary']>[number]>(fmt.glossary).filter((g) => g && g.term);
   const fq = arr<NonNullable<Format['faq']>[number]>(fmt.faq).filter((f) => f && f.q);
   const words = (
-    <Blk id="words" head={{ kicker: 'Glossary', jp: '用語集', lead: '言葉の行をタップすると、説明が開きます。' }}>
+    <Blk id="glossary" head={{ kicker: 'Glossary', jp: '用語集', lead: '言葉の行をタップすると、説明が開きます。' }}>
       <div className="acc-list">
         {gl.map((g, i) => (
           <Acc
@@ -494,21 +332,24 @@ export default async function FormatPage() {
         {changes}
         {compare}
       </Chapter>
-      <Chapter {...C.season} lead={`予選 → 地域大会 → 世界大会を、1年に${n.cycles || 3}回。`}>
-        {flow}
-        {cycles}
-        {venues}
+      <Chapter {...C.season} lead="予選 → 地域大会 → 世界大会を、1年に3回。大会を押すとくわしく見られます。">
+        {season}
+      </Chapter>
+      <Chapter {...C.points} lead={fmt.points?.lead || ''}>
+        {points}
       </Chapter>
       <Chapter {...C.events} lead="入口から世界一まで、5つの大会。">{events}</Chapter>
       <Chapter {...C.rules} lead="パートナーもオープンも、最後は成績しだい。">
-        {paths}
-        {roster}
-        {support}
-        {regions}
-      </Chapter>
-      <Chapter {...C.glossary} lead="わからない言葉と、よくある質問。">
-        {words}
-        {faq}
+        <div className="fx-rules">
+          {paths}
+          {roster}
+          {support}
+          {regions}
+        </div>
+        <div className="fx-words">
+          {words}
+          {faq}
+        </div>
       </Chapter>
       {/* end of page only: the next step (the only red fill) + back to top */}
       <section className="sec sec--surface sec--end" aria-label="次に読むページ">
