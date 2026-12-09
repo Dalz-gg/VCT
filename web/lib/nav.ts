@@ -1,7 +1,7 @@
 // Site map (header sub-nav, menu overlay, footer, tab bar). Ported from scripts/build.mjs MENU.
 // items: [route, menu label, short sub-nav label, one-line description]
 // series: true → 「02 / 05」 progress + prev/next pager (Japan).
-// chapters: one page with in-page chapters [id, label, description, EN] (Format).
+// chapters: in-page chapters [id, label, description, EN] of the group's first page (Format).
 
 export type NavItem = [href: string, label: string, short: string, desc: string];
 export type Chapter = [id: string, label: string, desc: string, en: string];
@@ -28,7 +28,10 @@ export const MENU: NavGroup[] = [
   { key: 'home', en: 'Home', jp: 'ホーム', href: '/', items: [['/', 'ホーム', 'ホーム', 'VCTってなに？ から最新ニュースまで']] },
   {
     key: 'format', en: 'Format', jp: '大会システム', href: '/format', chapters: FORMAT_CHAPTERS,
-    items: [['/format', '大会システム', '大会システム', '5つの章で、VCT 2027のしくみを1ページに']],
+    items: [
+      ['/format', '大会システム', '大会システム', '5つの章で、VCT 2027のしくみを1ページに'],
+      ['/champions', '歴代チャンピオン', '歴代チャンピオン', '2021年からの世界大会 Champions の優勝チーム'],
+    ],
   },
   {
     key: 'live', en: 'Live', jp: 'LIVE', href: '/live',
@@ -58,19 +61,19 @@ export const MENU: NavGroup[] = [
 ];
 
 export const HEAD_LINKS: [string, string, SectionKey][] = [
-  ['/format', '大会', 'format'],
-  ['/live', 'LIVE', 'live'],
+  ['/format', 'しくみ', 'format'],
+  ['/live', '試合', 'live'],
   ['/teams', 'チーム', 'teams'],
   ['/japan', '日本', 'japan'],
   ['/news', 'ニュース', 'news'],
 ];
 
 // Mobile tab bar: 5 items max. 日本 moved to the menu / header (P3): LIVE is what people open during events,
-// and the Japan qualifier pages are about tournaments, so they light up 大会 (TAB_OF).
+// and the Japan qualifier pages are about tournaments, so they light up しくみ (TAB_OF).
 export const TABS: [SectionKey, string, string][] = [
   ['home', '/', 'ホーム'],
-  ['format', '/format', '大会'],
-  ['live', '/live', 'LIVE'],
+  ['format', '/format', 'しくみ'],
+  ['live', '/live', '試合'],
   ['teams', '/teams', 'チーム'],
   ['news', '/news', 'ニュース'],
 ];
@@ -90,6 +93,6 @@ export function navState(path: string, current: SectionKey, parent: string | nul
   const g = MENU.find((x) => x.key === current) || null;
   const here = parent || path;
   const idx = g ? g.items.findIndex(([h]) => h === here) : -1;
-  const chapters = g && g.chapters && idx >= 0 && !leaf ? g.chapters : null;
+  const chapters = g && g.chapters && idx >= 0 && g.items[idx][0] === g.href && !leaf ? g.chapters : null;
   return { g, here, idx, item: idx >= 0 && g ? g.items[idx] : null, leaf: leaf || '', chapters };
 }

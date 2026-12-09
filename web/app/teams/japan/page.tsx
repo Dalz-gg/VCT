@@ -1,6 +1,7 @@
 // Japanese teams (teamsJapanPage) — filter by 2027 roster status
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { BackBtn } from '@/components/live/BackToLive';
 import { TeamCard } from '@/components/ui/cards';
 import { SoonPanel } from '@/components/ui/primitives';
 import { Hero, SecHead, Section } from '@/components/ui/sections';
@@ -36,7 +37,7 @@ export default async function JapanTeamsPage() {
   const jpPartners = ['zeta-division', 'crazy-raccoon'].map((slug) => teamOrStub(site, slug));
   return (
     <SiteShell ctx={ctx} current="teams">
-      <Hero variant="page" img={img} kicker="Japan — Open Qualifier" title={<>Japan <span className="r">Teams</span></>} catchText="日本から、Pacificへ。" />
+      <Hero variant="page" img={img} back={<BackBtn href="/teams">チーム</BackBtn>} kicker="Japan — Open Qualifier" title={<>Japan <span className="r">Teams</span></>} catchText="日本から、Pacificへ。" />
       <Section id="teams" tone="dark" head={<SecHead id="teams" kicker="Open Qualifier Teams" en="Road to Kickoff" jp="日本のチーム" lead="カードの下は2027年のロスター状況です。" />}>
         {jp.length ? (
           <>

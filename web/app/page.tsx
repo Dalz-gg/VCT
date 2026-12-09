@@ -275,7 +275,7 @@ export default async function HomePage() {
       </div>
     );
   } else {
-    const soon = upcoming.slice(0, Math.max(0, 3 - live.length));
+    const soon = upcoming.slice(0, 2);
     const left = live.length
       ? (
         <div className="h-col-stack">
@@ -283,8 +283,8 @@ export default async function HomePage() {
           {soon.length ? col('Up Next', '次の試合', rows(soon, true)) : null}
         </div>
       )
-      : col('Up Next', '次の試合', upcoming.length ? rows(upcoming.slice(0, 3), true) : <p className="live-empty">予定されている試合はまだありません。</p>);
-    const right = col('Results', '最近の結果', recent.length ? rows(recent.slice(0, 3), true) : <p className="live-empty">結果はまだありません。</p>);
+      : col('Up Next', '次の試合', upcoming.length ? rows(upcoming.slice(0, 2), true) : <p className="live-empty">予定されている試合はまだありません。</p>);
+    const right = col('Results', '最近の結果', recent.length ? rows(recent.slice(0, 2), true) : <p className="live-empty">結果はまだありません。</p>);
     matchBody = <div className="h-cols rv">{left}{right}</div>;
   }
   const matches = (
@@ -327,7 +327,7 @@ export default async function HomePage() {
               {line} <Status s={st} />
             </p>
             <div className="rv" style={sv({ '--d': 4 })}>
-              <Link className="link-arrow" href={`/news/${champNews.id}`}>記事を読む <Arrow /></Link>
+              <Link className="link-arrow" href="/champions">歴代の優勝チームを見る <Arrow /></Link>
             </div>
           </div>
           <figure className="h-champ-photo rv" style={sv({ '--d': 2 })}>
