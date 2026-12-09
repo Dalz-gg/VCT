@@ -1,7 +1,15 @@
 {
-  "as_of": "2026-11-11",
-  "note": "大会システムのページ(format/*.html)と HOME の数字のデータ。原稿は content/format.md(運営者のDoc「VCT 2027 大会フォーマットガイド」2026-11-11時点)。status: confirmed / reported / unverified。",
+  "as_of": "2026-12-09",
+  "note": "大会システムのページ(format/*.html)と HOME の数字のデータ。原稿は content/format.md(運営者のDoc「VCT 2027 大会フォーマットガイド」2026-11-11時点)。2026-12-09 に公式「The Full 2027 VCT Season Format」(12/8)とChampionship Pointsの発表(12/7)を反映。status: confirmed / reported / unverified。",
   "sources": [
+    {
+      "title": "The Full 2027 VCT Season Format(valorantesports.com、2026-12-08)",
+      "url": "https://valorantesports.com/en-US/news/the-full-2027-vct-season-format"
+    },
+    {
+      "title": "Protecting Competitive Integrity in VCT 2027(playvalorant.com)",
+      "url": "https://playvalorant.com/en-us/news/game-updates/protecting-competitive-integrity-in-vct-2027/"
+    },
     {
       "title": "No Guaranteed Paths: Inside the New VCT 2027(valorantesports.com)",
       "url": "https://valorantesports.com/news/no-guaranteed-paths-inside-the-new-vct-2027"
@@ -45,13 +53,13 @@
       "en": "Open For All",
       "title": "誰でも世界へ",
       "line": "オープン予選からMasters・Championsまで。",
-      "detail": "パートナーチームでなくても、オープン予選を勝ち上がればMastersとChampionsに出られます。"
+      "detail": "パートナーチームでなくても、オープン予選を勝ち上がればMastersとChampionsに出られます。パートナーは各地域8チームに減り、直接出場できるのは最初のKickoffだけです。"
     },
     {
-      "en": "8 Partners",
-      "title": "パートナーは8チームに",
-      "line": "保証は最初のKickoffだけ。",
-      "detail": "パートナーチームは各地域8チーム(合計32)に減り(2026年は10チーム)、直接出場できるのは最初のKickoffだけです。2027〜2028年の2年間の新しいパートナー期間で、2026年10月22日に発表されました。"
+      "en": "Points Everywhere",
+      "title": "ポイントが全大会に",
+      "line": "オープン予選からMastersまで、成績がポイントに。",
+      "detail": "Championship Pointsが、オープン予選からMastersまでほぼすべての大会でもらえるようになりました。各テリトリーのChampions出場枠のうち2つは、ポイントの上位チームに与えられます。"
     }
   ],
   "flow": [
@@ -224,9 +232,9 @@
     }
   ],
   "date_notes": [
-    "日程はすべて報道ベースです(公式の全日程はまだ発表されていません)。",
+    "開始日は公式サイトのシーズン表示(日本時間)です。",
+    "Pacificの日程・終了日は報道ベースです。",
     "Masters Seoul の終了日は 3/3 と 3/7 の報道があり、未確定です。",
-    "世界共通の日程(報道)：Kickoff 1/14〜2/7、Cup 1 4/29〜5/23、Cup 2 8/5〜8/29。Pacific の日程は少し異なります。",
     "Game Changers Championship は Champions と同じオースティンで開催されます。"
   ],
   "events": [
@@ -234,10 +242,10 @@
       "key": "open",
       "en": "Open Qualifiers",
       "jp": "オープン予選",
-      "line": "誰でも参加できる、オンラインの入口。",
-      "num": "16",
-      "unit": "地域",
-      "format": "オンライン。世界16地域で、シーズン中に複数回。2026年11月に開始",
+      "line": "誰でも参加できる、オンラインの入口。シーズン中に5回。",
+      "num": "5",
+      "unit": "回の予選サイクル",
+      "format": "オンライン。世界の各地域サーキット(Region Circuits)で、シーズン中に5回の予選サイクル",
       "who": "どのチームも参加できます",
       "next": "勝ち上がるとKickoffまたはCupへ"
     },
@@ -270,10 +278,9 @@
       "line": "世界中の強豪がぶつかる国際大会。",
       "num": "2",
       "unit": "回/年",
-      "format": "世界大会。Seoul と Valencia",
-      "who": "2027年の出場チーム数は未確認(2026年は12)",
-      "who_status": "unverified",
-      "next": "ポイントの扱いは検討中"
+      "format": "世界大会。Seoul と Valencia。スイスステージ → プレーオフ",
+      "who": "12チーム(各テリトリーの上位3)",
+      "next": "プレーオフで勝つたびにポイント"
     },
     {
       "key": "champions",
@@ -282,9 +289,8 @@
       "line": "1年の最後に、世界一を決める。",
       "num": "1",
       "unit": "世界一",
-      "format": "世界大会。Austin",
-      "who": "2027年の出場チーム数は未確認(2026年は16)",
-      "who_status": "unverified",
+      "format": "世界大会。Austin。グループステージ → プレーオフ",
+      "who": "各テリトリー4チーム(Cup 2上位2+ポイント上位2)",
       "next": "年間の最終大会"
     }
   ],
@@ -396,6 +402,11 @@
       "世界大会",
       "Masters Santiago・London、Champions Shanghai",
       "Masters Seoul・Valencia、Champions Austin"
+    ],
+    [
+      "Championship Points",
+      "パートナーのリーグとMastersだけ",
+      "オープン予選からMastersまで、ほぼ全大会"
     ]
   ],
   "glossary": [
@@ -432,8 +443,17 @@
     {
       "term": "Championship Points",
       "en": "Points",
-      "def": "年間の成績によるポイント。2027年の扱いは検討中です。",
-      "status": "unverified"
+      "def": "大会の成績でもらえるポイント。ステージごとに最高成績だけが入り、各テリトリーの上位2チームがChampionsへ。"
+    },
+    {
+      "term": "テリトリー",
+      "en": "Territory",
+      "def": "Americas・EMEA・Pacific・Chinaの4つの大きな地域。"
+    },
+    {
+      "term": "スイスステージ",
+      "en": "Swiss Stage",
+      "def": "同じ勝敗数のチーム同士が当たる方式。Mastersでは2勝で通過、2敗で敗退。"
     }
   ],
   "faq": [
@@ -444,6 +464,10 @@
     {
       "q": "パートナーでなくてもChampionsに出られる?",
       "a": "出られます。オープン予選から勝ち上がれば、MastersにもChampionsにも出場できます。"
+    },
+    {
+      "q": "Championsに出るには?",
+      "a": "各テリトリーで、Cup 2の上位2チームに入るか、Championship Pointsの上位2チームに入ることです。"
     },
     {
       "q": "日本のチームはどう参加する?",
@@ -460,11 +484,388 @@
     }
   ],
   "open_questions": [
-    "Championship Points の扱い",
-    "Masters / Champions の出場チーム数",
-    "Pacific 以外の Cup の出場チーム数",
+    "Championship Pointsの全順位の配点",
+    "Mastersのポイントがどのステージに入るか",
     "Masters Seoul の終了日(3/3 か 3/7)",
     "Pacific の地域別日程(報道ベース)",
-    "Americas のパートナー構成(情報源で食い違い)"
-  ]
+    "Champions の賞金総額"
+  ],
+  "points_sources": [
+    {
+      "title": "Pley.gg:VCT 2027 expands Championship Points to every level of the circuit(2026-12-07、Riot公式Xの発表をもとにした配点表)",
+      "url": "https://pley.gg/valorant/vct-2027-expands-championship-points-to-every-level-of-the-circuit/"
+    },
+    {
+      "title": "THESPIKE.GG:VALORANT introduces new Championship Points system for VCT 2027",
+      "url": "https://www.thespike.gg/valorant/news/valorant-introduces-new-championship-points-system-for-vct-2027/9380"
+    }
+  ],
+  "season_map": {
+    "date_note": "日付は公式サイトのシーズン表示の開始日(日本時間)。カッコ内はPacificの日程(報道)です。",
+    "stages": [
+      {
+        "key": "kickoff",
+        "en": "Kickoff Stage",
+        "jp": "キックオフステージ",
+        "advance": [
+          "地域ごとに3チーム"
+        ],
+        "nodes": [
+          {
+            "id": "kq",
+            "tier": "open",
+            "en": "Kickoff Qualifiers",
+            "name": "キックオフ予選",
+            "sub": "Region Circuits",
+            "start": "2026-11-01",
+            "end": "2026-12-31",
+            "when": "2026年11〜12月",
+            "status": "confirmed",
+            "teams": "誰でも参加できる(ランク条件あり)",
+            "format": "オンラインのオープン予選 → 予選Playoffs",
+            "next": "Pacificは日本・韓国・東南アジアの予選とLCQから4チームがKickoffへ",
+            "pts": [
+              "qual",
+              "qual_po"
+            ],
+            "date_text": "2026年11〜12月"
+          },
+          {
+            "id": "kickoff",
+            "tier": "regional",
+            "en": "Kickoff",
+            "name": "キックオフ",
+            "sub": "地域イベント",
+            "start": "2027-01-11",
+            "when": "1月",
+            "city": "バンコク",
+            "pac": "1/11〜1/31",
+            "pac_status": "reported",
+            "img": "city-bangkok",
+            "status": "confirmed",
+            "teams": "12チーム(パートナー8+オープン4)",
+            "format": "LAN。3敗で敗退するトリプルエリミネーション",
+            "next": "上位3チームがMasters Seoulへ。優勝チームはMastersのプレーオフから",
+            "pts": [
+              "kickoff"
+            ],
+            "end": "2027-02-07"
+          },
+          {
+            "id": "seoul",
+            "tier": "global",
+            "en": "Masters Seoul",
+            "name": "マスターズ・ソウル",
+            "sub": "グローバルイベント",
+            "start": "2027-02-20",
+            "end": "2027-03-07",
+            "when": "2月〜3月",
+            "city": "ソウル",
+            "img": "city-seoul",
+            "status": "confirmed",
+            "teams": "12チーム(各テリトリーのKickoff上位3)",
+            "format": "Kickoff優勝の4チームはプレーオフから。残り8チームはスイスステージ(2勝で通過・2敗で敗退、Bo3) → ダブルエリミネーションのプレーオフ",
+            "next": "プレーオフで勝つたびにポイント",
+            "pts": [
+              "seoul"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "stage1",
+        "en": "Stage 1",
+        "jp": "ステージ1",
+        "advance": [
+          "地域ごとに3チーム"
+        ],
+        "nodes": [
+          {
+            "id": "s1open",
+            "tier": "open",
+            "en": "Stage 1 Open",
+            "name": "ステージ1 オープン",
+            "sub": "Region Circuits",
+            "start": "2027-01-13",
+            "end": "2027-03-31",
+            "when": "1〜3月",
+            "status": "confirmed",
+            "teams": "誰でも参加。Kickoffで上に行けなかったチームも",
+            "format": "オープン予選(1〜2月・3月の2回) → Open Play-Ins → Open Playoffs",
+            "next": "Open Playoffsの上位がCup 1へ",
+            "pts": [
+              "qual",
+              "playins",
+              "open_po"
+            ]
+          },
+          {
+            "id": "cup1",
+            "tier": "regional",
+            "en": "Cup 1",
+            "name": "カップ1",
+            "sub": "地域イベント",
+            "start": "2027-04-25",
+            "when": "4〜5月",
+            "city": "マニラ",
+            "pac": "5/6〜5/23",
+            "pac_status": "reported",
+            "img": "city-manila",
+            "status": "confirmed",
+            "teams": "12チーム",
+            "format": "LAN。ダブルエリミネーション(上位4シードは1回戦なし)",
+            "next": "上位3チームがMasters Valenciaへ",
+            "pts": [
+              "cup1"
+            ],
+            "end": "2027-05-23"
+          },
+          {
+            "id": "valencia",
+            "tier": "global",
+            "en": "Masters Valencia",
+            "name": "マスターズ・バレンシア",
+            "sub": "グローバルイベント",
+            "start": "2027-06-05",
+            "end": "2027-06-20",
+            "when": "6月",
+            "city": "バレンシア",
+            "img": "city-valencia",
+            "status": "confirmed",
+            "teams": "12チーム(各テリトリーのCup 1上位3)",
+            "format": "Masters Seoulと同じ(スイスステージ → プレーオフ)",
+            "next": "プレーオフで勝つたびにポイント",
+            "pts": [
+              "valencia"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "stage2",
+        "en": "Stage 2",
+        "jp": "ステージ2",
+        "advance": [
+          "地域ごとに2チーム",
+          "ポイント上位2チーム"
+        ],
+        "nodes": [
+          {
+            "id": "s2open",
+            "tier": "open",
+            "en": "Stage 2 Open",
+            "name": "ステージ2 オープン",
+            "sub": "Region Circuits",
+            "start": "2027-04-29",
+            "end": "2027-07-31",
+            "when": "5〜7月",
+            "status": "confirmed",
+            "teams": "誰でも参加。Cup 1で上に行けなかったチームも",
+            "format": "オープン予選(5月・6〜7月の2回) → Open Play-Ins → Open Playoffs",
+            "next": "Open Playoffsの上位がCup 2へ",
+            "pts": [
+              "qual",
+              "playins",
+              "open_po"
+            ]
+          },
+          {
+            "id": "cup2",
+            "tier": "regional",
+            "en": "Cup 2",
+            "name": "カップ2",
+            "sub": "地域イベント",
+            "start": "2027-08-08",
+            "when": "8月",
+            "city": "東京",
+            "pac": "8/12〜8/29",
+            "pac_status": "reported",
+            "img": "city-tokyo",
+            "status": "confirmed",
+            "teams": "12チーム(Pacific)",
+            "format": "LAN。シーズン最後の地域大会で、ポイントがいちばん多い",
+            "next": "上位2チームがChampionsへ",
+            "pts": [
+              "cup2"
+            ],
+            "end": "2027-08-29"
+          },
+          {
+            "id": "champions",
+            "tier": "champions",
+            "en": "Champions Austin",
+            "name": "チャンピオンズ・オースティン",
+            "sub": "グローバルイベント",
+            "start": "2027-09-17",
+            "end": "2027-10-10",
+            "when": "9〜10月",
+            "city": "オースティン",
+            "img": "city-austin",
+            "status": "confirmed",
+            "teams": "各テリトリー4チーム(Cup 2上位2+ポイント上位2)",
+            "format": "グループステージ → ダブルエリミネーションのプレーオフ",
+            "next": "VALORANTの世界一が決まる。賞金総額は後日発表",
+            "pts": []
+          }
+        ]
+      }
+    ]
+  },
+  "points": {
+    "status": "reported",
+    "lead": "オープン予選からMastersまで、ほぼすべての大会でポイントがもらえます。",
+    "rules": [
+      {
+        "en": "Every Level",
+        "title": "どの大会でももらえる",
+        "text": "オープン予選の1勝目からMastersまで。上の大会ほど大きい。",
+        "status": "confirmed"
+      },
+      {
+        "en": "Best of Stage",
+        "title": "ステージごとに最高成績だけ",
+        "text": "同じステージで複数の大会に出ても、いちばん良い成績のポイントだけが入ります。3つのステージの合計がシーズンのポイントです。",
+        "status": "confirmed"
+      },
+      {
+        "en": "To Champions",
+        "title": "Championsの2枠",
+        "text": "各テリトリーのChampions出場4枠のうち2つは、Cup 2の上位2チーム。残り2つはポイントの上位2チームです。",
+        "status": "confirmed"
+      },
+      {
+        "en": "Seeding",
+        "title": "組み合わせにも使う",
+        "text": "ポイントは、次の大会の組み合わせ(シード)を決めるのにも使われます。",
+        "status": "confirmed"
+      }
+    ],
+    "table": [
+      {
+        "key": "qual",
+        "name": "オープン予選",
+        "en": "Open Qualifiers",
+        "tier": "open",
+        "p": [
+          10,
+          8
+        ],
+        "low": "129〜256位 1"
+      },
+      {
+        "key": "qual_po",
+        "name": "キックオフ予選 Playoffs",
+        "en": "Qualifier Playoffs",
+        "tier": "open",
+        "p": [
+          50,
+          40
+        ],
+        "low": "13〜16位 10"
+      },
+      {
+        "key": "playins",
+        "name": "Open Play-Ins",
+        "en": "Play-Ins",
+        "tier": "open",
+        "p": [],
+        "low": "上位はOpen Playoffsへ。13〜16位 10"
+      },
+      {
+        "key": "open_po",
+        "name": "Open Playoffs",
+        "en": "Open Playoffs",
+        "tier": "open",
+        "p": [
+          100,
+          90
+        ],
+        "low": "13〜16位 30"
+      },
+      {
+        "key": "kickoff",
+        "name": "Kickoff",
+        "en": "Kickoff",
+        "tier": "regional",
+        "p": [
+          800,
+          600,
+          400,
+          200
+        ],
+        "low": "11〜12位 50"
+      },
+      {
+        "key": "seoul",
+        "name": "Masters Seoul",
+        "en": "Masters",
+        "tier": "global",
+        "p": [
+          1200,
+          800,
+          600,
+          400
+        ],
+        "low": "5〜6位 200"
+      },
+      {
+        "key": "cup1",
+        "name": "Cup 1",
+        "en": "Cup",
+        "tier": "regional",
+        "p": [
+          2000,
+          1600,
+          1200,
+          800
+        ],
+        "low": "9〜12位 200"
+      },
+      {
+        "key": "valencia",
+        "name": "Masters Valencia",
+        "en": "Masters",
+        "tier": "global",
+        "p": [
+          2500,
+          2000,
+          1600,
+          1200
+        ],
+        "low": "5〜6位 800"
+      },
+      {
+        "key": "cup2",
+        "name": "Cup 2",
+        "en": "Cup",
+        "tier": "regional",
+        "p": [
+          3500,
+          2800,
+          2100,
+          1400
+        ],
+        "low": "9〜12位 350"
+      }
+    ],
+    "table_note": "配点は2026年12月7日のRiot公式Xの発表を伝える報道によるものです。LCQではポイントはもらえません。表にない順位の配点は確認できていません。",
+    "example": {
+      "stage": "ステージ1",
+      "items": [
+        {
+          "label": "オープン予選 1位",
+          "pts": 10
+        },
+        {
+          "label": "Open Playoffs 1位",
+          "pts": 100
+        },
+        {
+          "label": "Cup 1 3位",
+          "pts": 1200
+        }
+      ],
+      "note": "例:ステージ1で3つの大会に出たチーム。入るのはCup 1 3位の1,200ポイントだけ。"
+    }
+  }
 }

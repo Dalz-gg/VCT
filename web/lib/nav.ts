@@ -18,10 +18,10 @@ export interface NavGroup {
 
 export const FORMAT_CHAPTERS: Chapter[] = [
   ['overview', '概要', '2027年に変わること、2026年との違い', 'Overview'],
-  ['season', '1年の流れ', '予選→地域大会→世界大会を3回、Pacificの開催地', 'Season'],
+  ['season', 'シーズンマップ', '予選→地域大会→世界大会。押すと日程・出場・ポイント', 'Season'],
+  ['points', 'ポイント', 'Championship Pointsのしくみと配点、Championsへの道', 'Points'],
   ['events', '大会の種類', 'Open・Kickoff・Cup・Masters・Champions', 'Events'],
-  ['rules', 'ルールと支援金', '2つの出場ルートと、チームへの支援金', 'Rules'],
-  ['glossary', '用語集・FAQ', 'わからない言葉と、よくある質問', 'Glossary'],
+  ['rules', 'ルール・用語', '出場ルート、支援金、用語集とFAQ', 'Rules'],
 ];
 
 export const MENU: NavGroup[] = [
