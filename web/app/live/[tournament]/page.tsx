@@ -26,6 +26,7 @@ import { dateRange, shortWhen } from '@/lib/live/time';
 import { FORMAT_JP, type Match, type StageDef } from '@/lib/live/types';
 import { matchView, teamView, tournamentName } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
+import { ShareButton } from '@/components/ui/ShareButton';
 
 export const revalidate = 30;
 export const dynamicParams = true;
@@ -203,6 +204,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
             <span className="en">Tournament</span>
             <StatusPill status={t.status === 'live' ? (live ? 'live' : 'upcoming') : t.status} />
             <span>{ST[t.status]}</span>
+            <ShareButton cls="share--end share--dark" />
           </p>
           <h1 className="tp-title ld" style={{ ['--i' as string]: 1 }}>{name}</h1>
           <ul className="tp-facts-line ld" style={{ ['--i' as string]: 2 }}>

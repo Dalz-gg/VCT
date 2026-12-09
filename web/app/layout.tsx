@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Anton, Noto_Sans_JP } from 'next/font/google';
-import { SITE, TAGLINE } from '@/lib/site';
+import { SITE, SITE_URL, TAGLINE } from '@/lib/site';
 import './styles/site.css';
 import './styles/next.css';
 import './styles/app.css';
@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   title: { default: `${SITE}｜${TAGLINE}`, template: `%s｜${SITE}` },
   description: 'VALORANTの世界大会VCTを、はじめての人にもひと目でわかるように紹介する非公式ファンサイトです。',
   alternates: { types: { 'application/atom+xml': [{ url: '/news/feed.xml', title: `${SITE} ニュース` }] } },
+  // Absolute URLs for og:image / og:url. Production domain on Vercel, else NEXT_PUBLIC_SITE_URL, else the default.
+  metadataBase: new URL(SITE_URL),
+  // og:title / og:description fall back to each page's <title> / description; the image is opengraph-image.tsx.
+  openGraph: { siteName: SITE, locale: 'ja_JP', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = {

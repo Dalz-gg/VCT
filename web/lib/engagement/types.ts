@@ -28,3 +28,9 @@ export interface EngagementData {
 
 /** news.id = <YYYY-MM-DD>-<slug> */
 export const NEWS_ID_RE = /^\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*$/;
+
+/** /api/news/counts — per-article like (l) and visible comment (c) counts for the list cards. */
+export interface NewsCounts {
+  configured: boolean;
+  counts: Record<string, { l: number; c: number }>;
+}

@@ -7,6 +7,7 @@ import { arr, assetPath, assetSrc, dotDate, hexColor, jpDate, safeUrl, shortOf, 
 import type { NewsItem, Player, Team, TeamLike } from '@/lib/types';
 import { Go, Silhouette, Status } from './primitives';
 import { XMedia } from './XMedia';
+import { NewsCounts } from '@/components/news/NewsCounts';
 
 export function TeamLogo({ t }: { t: TeamLike }) {
   const logo =
@@ -173,7 +174,9 @@ export function newsCard(ctx: PageCtx, n: NewsItem, { d = 0, filter = false, fea
         <h3 className="news-title">{n.title}</h3>
         {featured && n.summary ? <p className="news-sum">{n.summary}</p> : null}
         <span className="news-read">
-          READ <Go />
+          <span>READ</span>
+          <NewsCounts id={n.id} />
+          <Go />
         </span>
       </div>
     </Link>

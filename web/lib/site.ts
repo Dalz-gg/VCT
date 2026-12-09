@@ -7,6 +7,14 @@ import type { Fact, FactStatus, RosterStatus, Source, TeamLike } from './types';
 export const SITE = 'VCT FAN';
 export const SITE_JP = 'VCT ファンガイド(非公式)';
 export const TAGLINE = 'VCTをもっと気軽に。もっと楽しく。';
+/** Public origin for absolute URLs (share images, og:url). */
+export const SITE_URL = (() => {
+  const env = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (env && /^https?:\/\/[^\s/]+/.test(env)) return env.replace(/\/+$/, '');
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (prod && /^[a-z0-9.-]+$/i.test(prod)) return `https://${prod}`;
+  return 'https://vct-sigma.vercel.app';
+})();
 export const DISCLAIMER =
   '本サイトは非公式のファンサイトです。Riot Games が承認・後援したものではなく、Riot Games または VALORANT の制作・運営に関わる方の見解を反映するものではありません。VALORANT および Riot Games は Riot Games, Inc. の商標または登録商標です。';
 

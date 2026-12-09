@@ -42,3 +42,19 @@ export const IconChevronDown = () => (
     <path d="M6 9l6 6 6-6" />
   </svg>
 );
+export const IconComment = () => (
+  <svg {...P} strokeLinejoin="miter">
+    <path d="M4 4.5h16v11.5H10l-6 4.5z" />
+  </svg>
+);
+export const IconLink = ({ size = 18 }: { size?: number }) => (
+  <svg {...P} width={size} height={size}>
+    <path d="M10 14a4 4 0 0 0 5.66 0l3.17-3.17a4 4 0 0 0-5.66-5.66l-1.1 1.1" />
+    <path d="M14 10a4 4 0 0 0-5.66 0l-3.17 3.17a4 4 0 0 0 5.66 5.66l1.1-1.1" />
+  </svg>
+);
+export const IconCheck = ({ size = 18 }: { size?: number }) => (
+  <svg {...P} width={size} height={size} strokeWidth={2.2}>
+    <path d="M5 12.5 9.5 17 19 7" />
+  </svg>
+);

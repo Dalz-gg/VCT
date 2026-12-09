@@ -16,6 +16,7 @@ import { assetSrc, dotDate, safeUrl, str, sv } from '@/lib/site';
 import type { NewsItem } from '@/lib/types';
 import { isXImage, parseBlock, validImageSrc } from '@/lib/news-body';
 import { storagePublicUrl } from '@/lib/supabase/env';
+import { ShareButton } from '@/components/ui/ShareButton';
 
 // Articles published from /admin after the build are rendered on first request (then cached like the rest).
 export const dynamicParams = true;
@@ -66,6 +67,7 @@ export default async function NewsPage({ params }: { params: Promise<{ id: strin
           <time className="news-date" dateTime={n.date}>{dotDate(n.date)}</time>
           <span className="news-cat">{n.category}</span>
           <Status s={n.status} />
+          <ShareButton cls="share--end" />
         </div>
         <h1 className="ld" style={sv({ '--i': 2, marginTop: '16px', fontSize: 'clamp(26px,4.4vw,40px)', lineHeight: '1.45' })}>{n.title}</h1>
         {tags.length ? <div className="tags ld" style={sv({ '--i': 3, marginTop: '20px' })}>{tags}</div> : null}
