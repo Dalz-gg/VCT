@@ -32,9 +32,11 @@ export function Section({ id, tone = 'dark', num = '', head, children, cls = '',
   );
 }
 
-export function Hero({ variant = 'page', img = null, kicker, title, titleLabel, catchText, lead, btns, extra }: {
+export function Hero({ variant = 'page', img = null, back, kicker, title, titleLabel, catchText, lead, btns, extra }: {
   variant?: 'home' | 'page' | 'plain';
   img?: { src: string } | null;
+  /** back button pinned to the top-left under the header (e.g. 「← チーム」) */
+  back?: ReactNode;
   kicker: string;
   title: ReactNode;
   titleLabel?: string;
@@ -44,7 +46,7 @@ export function Hero({ variant = 'page', img = null, kicker, title, titleLabel, 
   extra?: ReactNode;
 }) {
   return (
-    <section className={`hero hero--${variant}`}>
+    <section className={`hero hero--${variant}${back ? ' hero--back' : ''}`}>
       {img ? (
         <div className="hero-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -52,6 +54,7 @@ export function Hero({ variant = 'page', img = null, kicker, title, titleLabel, 
         </div>
       ) : null}
       <div className="hero-deco" aria-hidden="true" />
+      {back ? <div className="wrap hero-back ld">{back}</div> : null}
       <div className="wrap hero-inner">
         <span className="kicker ld" style={sv({ '--i': 0 })}>{kicker}</span>
         <h1 className="hero-title ld" style={sv({ '--i': 1 })} aria-label={titleLabel}>{title}</h1>

@@ -1,14 +1,14 @@
 'use client';
 // Header account button (inside .head-bar, between the header links and MENU).
 //   not configured → flat 「ログイン準備中」(not a button)
-//   logged out     → 「Discordでログイン」 outline button
-//   logged in      → avatar button → menu: プロフィール / 管理ページ (admins) / ログアウト
+//   logged out     → Discord icon with a small 「ログイン」 under it
+//   logged in      → avatar only → menu: プロフィール / 管理ページ (admins) / ログアウト
 // State comes from /api/me (the pages themselves are static).
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { loginWithDiscord } from '@/lib/supabase/login';
 import { Avatar } from '../ui/Avatar';
-import { IconChevronDown, IconDiscord } from '../ui/icons';
+import { IconDiscord } from '../ui/icons';
 
 type Me = { configured: boolean; user: { name: string; avatar: string | null; isAdmin: boolean; dev?: boolean } | null };
 
@@ -47,8 +47,8 @@ export function AccountSlot() {
     return (
       <div className="acct">
         <span className="acct-soon" title="ログイン機能は準備中です">
-          <IconDiscord size={16} />
-          <span className="acct-soon-t">ログイン準備中</span>
+          <IconDiscord size={18} />
+          <span className="acct-soon-t">準備中</span>
         </span>
       </div>
     );
@@ -69,7 +69,7 @@ export function AccountSlot() {
           }}
           aria-label="Discordでログイン"
         >
-          <IconDiscord />
+          <IconDiscord size={20} />
           <span className="acct-login-t">{busy ? '移動中…' : 'ログイン'}</span>
         </button>
       </div>
@@ -79,7 +79,6 @@ export function AccountSlot() {
     <div className="acct" ref={box}>
       <button type="button" className="acct-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label={`${u.name} のメニュー`}>
         <Avatar src={u.avatar} name={u.name} size={30} />
-        <IconChevronDown />
       </button>
       {open ? (
         <div className="acct-menu" role="menu">

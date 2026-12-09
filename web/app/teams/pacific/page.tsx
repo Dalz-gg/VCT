@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { BackBtn } from '@/components/live/BackToLive';
 import { TeamCard } from '@/components/ui/cards';
 import { Arrow, SoonPanel } from '@/components/ui/primitives';
 import { Hero, SecHead, Section } from '@/components/ui/sections';
@@ -24,7 +25,7 @@ export default async function PacificPage() {
   const list = pacificOrder(site);
   return (
     <SiteShell ctx={ctx} current="teams">
-      <Hero variant="page" img={img} kicker="VCT Pacific — Partners 2027–2028" title={<>Pacific <span className="r">8</span></>} catchText="アジア太平洋の、8つのパートナー。" />
+      <Hero variant="page" img={img} back={<BackBtn href="/teams">チーム</BackBtn>} kicker="VCT Pacific — Partners 2027–2028" title={<>Pacific <span className="r">8</span></>} catchText="アジア太平洋の、8つのパートナー。" />
       <Section id="teams" tone="dark" head={<SecHead id="teams" kicker="Partner Teams" en="The Eight" jp="パートナー8チーム" lead="Kickoffに直接出場できるチームです。" />}>
         {list.length ? (
           <div className="grid grid--4">

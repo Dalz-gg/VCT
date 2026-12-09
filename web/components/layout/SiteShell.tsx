@@ -220,7 +220,7 @@ function Menu({ nav }: { nav: NavState }) {
                   <p className="menu-head">
                     <span className="en">{g.en}</span>
                     <span className="jp">{g.jp}</span>
-                    {g.chapters ? (
+                    {g.chapters && g.items.length === 1 ? (
                       <span className="menu-count">1 page · {g.chapters.length} chapters</span>
                     ) : g.items.length > 1 ? (
                       <span className="menu-count">{g.items.length} pages</span>
@@ -256,7 +256,7 @@ function Menu({ nav }: { nav: NavState }) {
                             </span>
                           </li>
                         ) : null,
-                        g.chapters ? (
+                        g.chapters && h === g.href ? (
                           <li key={`${h}-ch`} className="map-item map-item--chapters">
                             <ol className="map-chapters" aria-label={`${g.jp}の章`}>
                               {g.chapters.map(([id, l], k) => (
