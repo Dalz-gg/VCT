@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   // og:title / og:description fall back to each page's <title> / description; the image is opengraph-image.tsx.
   openGraph: { siteName: SITE, locale: 'ja_JP', type: 'website' },
   twitter: { card: 'summary_large_image' },
+  // Google Search Console: set GOOGLE_SITE_VERIFICATION (the content of its <meta name="google-site-verification">) on Vercel.
+  ...(process.env.GOOGLE_SITE_VERIFICATION?.trim() ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION.trim() } } : {}),
 };
 
 export const viewport: Viewport = {
