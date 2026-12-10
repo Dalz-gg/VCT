@@ -3,7 +3,6 @@
 // The tabs are anchors + sections without JS; with JS real tabs (sliding indicator, URL hash = tab, old anchors such
 // as #stage-playoffs / #days open the right tab). ISR (30 s) + revalidatePath on admin saves; refreshes itself while on.
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '@/components/layout/SiteShell';
@@ -93,8 +92,7 @@ function TeamCard({ site, x }: { site: SiteData; x: TournamentTeam }) {
     </>
   );
   const cls = `tpt${x.jp ? ' is-jp' : ''}`;
-  const style = { ['--tc' as string]: tv.tc } as CSSProperties;
-  return <li>{tv.href ? <Link className={cls} href={tv.href} style={style}>{inner}</Link> : <span className={cls} style={style}>{inner}</span>}</li>;
+  return <li>{tv.href ? <Link className={cls} href={tv.href}>{inner}</Link> : <span className={cls}>{inner}</span>}</li>;
 }
 
 export default async function TournamentPage({ params }: { params: Promise<{ tournament: string }> }) {
