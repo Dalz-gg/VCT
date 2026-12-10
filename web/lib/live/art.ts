@@ -6,10 +6,10 @@ import { assetSrc } from '../site';
 /** 'KAY/O' → 'kayo', 'Sunset' → 'sunset' */
 export const artKey = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g, '');
 const EXT = ['webp', 'png', 'jpg', 'jpeg', 'avif'];
-const find = (dir: string, name: string | null | undefined): string | null => {
+const find = (dir: string, name: string | null | undefined, exts = EXT): string | null => {
   const k = name ? artKey(name) : '';
   if (!k) return null;
-  for (const e of EXT) {
+  for (const e of exts) {
     const src = assetSrc(`assets/img/${dir}/${k}.${e}`);
     if (src) return src;
   }
@@ -19,6 +19,8 @@ const find = (dir: string, name: string | null | undefined): string | null => {
 export const mapArt = (name: string | null | undefined) => find('maps', name);
 /** URL of the tournament logo (assets/img/tournaments/<slug letters+digits>.webp|png…), or null */
 export const tournamentArt = (slug: string | null | undefined) => find('tournaments', slug);
+/** The PNG/JPEG copy of the tournament logo, for the share image (its renderer cannot draw WebP), or null */
+export const tournamentArtFlat = (slug: string | null | undefined) => find('tournaments', slug, ['png', 'jpg', 'jpeg']);
 /** URL of the agent icon, or null */
 export const agentArt = (name: string | null | undefined) => find('agents', name);
 /** three letters for the placeholder tile: Sage → SAG, KAY/O → KAY */

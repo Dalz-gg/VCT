@@ -4,9 +4,9 @@ import type { NextConfig } from 'next';
 const CHAPTERS = ['overview', 'season', 'events', 'rules', 'glossary'];
 
 const nextConfig: NextConfig = {
-  // Share images (opengraph-image.tsx) read the bundled fonts / brand SVGs and local team logos from disk.
+  // Share images (opengraph-image.tsx) read the bundled fonts / brand SVGs and local team / tournament logos from disk.
   outputFileTracingIncludes: {
-    'opengraph-image': ['./lib/og/**/*', './public/assets/img/teams/**/*.{png,jpg,jpeg,svg}'],
+    'opengraph-image': ['./lib/og/**/*', './public/assets/img/teams/**/*.{png,jpg,jpeg,svg}', './public/assets/img/tournaments/*.{png,jpg,jpeg}'],
   },
   // Cache Components is off on purpose for P0: every page is fully static (generateStaticParams),
   // and keeping previous routes mounted (<Activity>) would duplicate in-page anchor ids (#season …).

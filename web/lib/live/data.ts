@@ -96,7 +96,7 @@ export const getLiveOverview = cache(async (): Promise<LiveOverview> => {
   const r = await run('LIVE', async (sb) => {
     const [live, upcoming, recent, featured] = await Promise.all([
       sb.from('matches').select(MATCH_COLS).eq('status', 'live').order('start_time').limit(10),
-      sb.from('matches').select(MATCH_COLS).eq('status', 'upcoming').gte('start_time', new Date(now - UPCOMING_GRACE).toISOString()).order('start_time').limit(12),
+      sb.from('matches').select(MATCH_COLS).eq('status', 'upcoming').gte('start_time', new Date(now - UPCOMING_GRACE).toISOString()).order('start_time').limit(60),
       sb.from('matches').select(MATCH_COLS).eq('status', 'finished').order('start_time', { ascending: false }).limit(8),
       sb.from('tournaments').select(TOURNAMENT_COLS).or('is_featured.eq.true,status.eq.live').order('display_order').limit(12),
     ]);
