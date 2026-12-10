@@ -1,0 +1,139 @@
+{
+  "slug": "g2-esports",
+  "name": "G2 Esports",
+  "name_kana": "ジーツー・イースポーツ",
+  "short": "G2",
+  "region": "Americas",
+  "country": "アメリカ",
+  "base": {
+    "text": "アメリカ",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/11058/g2-esports"
+    ]
+  },
+  "team_color": "#E2312A",
+  "event": {
+    "href": "/live/red-bull-home-ground-2026",
+    "label": "Red Bull Home Ground 2026"
+  },
+  "history": {
+    "text": "G2 Esportsは、ヨーロッパ発祥の大手eスポーツ組織です。VALORANT部門は北米のチームとしてVCT Americasで戦っています。Red Bull Home Ground は前回(2025年)の優勝チームです。",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/11058/g2-esports",
+      "https://www.redbull.com/int-en/red-bull-home-ground-teams-to-watch"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "Red Bull Home Ground 2025 優勝",
+      "status": "reported",
+      "sources": [
+        "https://www.redbull.com/int-en/red-bull-home-ground-teams-to-watch"
+      ]
+    },
+    {
+      "text": "VALORANT Champions 2026 出場(ローワー3回戦で 100 Thieves に敗退)",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/11058/g2-esports"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-12-10",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/11058/g2-esports"
+    ],
+    "note": "Red Bull Home Ground 2026 時点の VLR.gg の掲載にもとづきます。選手の国籍・担当ロールはまだ調べていません。",
+    "players": [
+      {
+        "ign": "kiNgg",
+        "name": "Francisco Aravena",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "2026年12月に加入"
+      },
+      {
+        "ign": "trent",
+        "name": "Trent Cairns",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "leaf",
+        "name": "Nathan Orf",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Sato",
+        "name": "Eduardo Kenzo Nagahama Sato",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "2026年12月に加入"
+      },
+      {
+        "ign": "HYUNMIN",
+        "name": "Song Hyun-min",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "2026年12月に加入"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "JoshRT",
+        "name": "Josh Lee",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "shhhack",
+        "name": "Peter Belej",
+        "role": "アシスタントコーチ"
+      },
+      {
+        "ign": "Robert",
+        "name": "Robert Yip",
+        "role": "パフォーマンスコーチ"
+      },
+      {
+        "ign": "Ambrose",
+        "name": "Ambrose Lai",
+        "role": "マネージャー"
+      }
+    ]
+  },
+  "beginner_tip": {
+    "text": "前回王者。新メンバー3人を加えた新体制で連覇をねらいます。"
+  },
+  "links": {
+    "official": "https://g2esports.com/",
+    "x": "https://x.com/G2VALORANT"
+  },
+  "images": {
+    "hero": null,
+    "logo": "assets/img/teams/g2-esports/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/g2-esports/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "Red Bull Home Ground 2026 に出場するチームとして作成したページです(チーム一覧には載せていません)。"
+  ],
+  "researched_at": "2026-12-10"
+}

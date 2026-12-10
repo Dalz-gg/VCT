@@ -111,6 +111,11 @@ const RBHG: [string, number, number, string, string | null, string | null, strin
   ['playoffs', 3, 1, '決勝', null, null, '2026-12-14T10:00'],
 ];
 
+const RBHG_SLUG: Record<string, string> = {
+  'ZETA DIVISION': 'zeta-division', T1: 't1', Sentinels: 'sentinels', '100 Thieves': '100-thieves', LOUD: 'loud',
+  'Shopify Rebellion Black': 'shopify-rebellion-black', 'G2 Esports': 'g2-esports', FNATIC: 'fnatic', YFP: 'yfp', ENVY: 'envy',
+};
+
 function build(): LiveStore {
   const tournaments = [
     T({
@@ -157,7 +162,7 @@ function build(): LiveStore {
   }
   // Red Bull Home Ground 2026 — same rows as supabase/seed/seed-redbull-home-ground-2026.sql (schedule only, no results)
   for (const [i, [stage, rnd, slot, label, t1, t2, jst]] of RBHG.entries()) {
-    const slug = (n: string | null) => (n === 'ZETA DIVISION' ? 'zeta-division' : n === 'T1' ? 't1' : null);
+    const slug = (n: string | null) => (n ? RBHG_SLUG[n] ?? null : null);
     const po = stage === 'playoffs';
     const nx = po ? ({ 0: [323, 2], 1: [324, 2], 2: [325, 1], 3: [325, 2] } as Record<number, [number, number]>)[i - 20] : undefined;
     matches.push({

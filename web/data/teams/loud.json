@@ -1,0 +1,137 @@
+{
+  "slug": "loud",
+  "name": "LOUD",
+  "name_kana": "ラウド",
+  "short": "LOUD",
+  "region": "Americas",
+  "country": "ブラジル",
+  "base": {
+    "text": "ブラジル",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/6961/loud"
+    ]
+  },
+  "team_color": "#1FD15B",
+  "event": {
+    "href": "/live/red-bull-home-ground-2026",
+    "label": "Red Bull Home Ground 2026"
+  },
+  "history": {
+    "text": "LOUDは、ブラジルのeスポーツ・エンターテインメント組織です。VALORANT Champions 2022で世界一になり、2026年の Champions(上海)でも優勝して2度目の世界王者になりました。2027年に向けて選手を大きく入れ替え、「LOUD 2.0」として再出発します。",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/6961/loud",
+      "https://www.thespike.gg/valorant/news/loud-unveils-loud-2-0-roster-vct-2027/9371",
+      "https://www.strafe.com/news/read/two-time-world-champions-loud-unveil-new-valorant-roster-for-2027/"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VALORANT Champions 2022 優勝",
+      "status": "confirmed",
+      "sources": [
+        "https://liquipedia.net/valorant/LOUD"
+      ]
+    },
+    {
+      "text": "VALORANT Champions 2026(上海)優勝(決勝で Team Vitality に 3-1)",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/6961/loud"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-12-10",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/6961/loud"
+    ],
+    "note": "Red Bull Home Ground 2026 時点の VLR.gg の掲載にもとづきます。選手の国籍・担当ロールはまだ調べていません。",
+    "players": [
+      {
+        "ign": "artzin",
+        "name": "Arthur Araujo",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "FURIAから加入。IGL(司令塔)になる見込み(報道)"
+      },
+      {
+        "ign": "basic",
+        "name": "Luis Henrique Ferlin Tessaro",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "FURIAから加入"
+      },
+      {
+        "ign": "DaviH",
+        "name": "David Cruz",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "Champions 2026 優勝メンバー"
+      },
+      {
+        "ign": "cortezia",
+        "name": "Gabriel Cortez",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "tkzin",
+        "name": "Enzo Zimiani",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "Champions 2026 優勝メンバー"
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Romanilly",
+        "name": "Gonzalo Manzano",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "Bati",
+        "name": "Miguel Batista",
+        "role": "アシスタントコーチ"
+      },
+      {
+        "ign": "bajerski",
+        "name": "Lucas Bajerski Pereira",
+        "role": "パフォーマンスコーチ"
+      }
+    ]
+  },
+  "beginner_tip": {
+    "text": "現役の世界王者。新しいメンバーの初陣がこの大会です。ZETA とは 12/12(土)9:00 に対戦。"
+  },
+  "links": {
+    "official": "https://loud.gg/",
+    "x": "https://x.com/LOUDgg"
+  },
+  "images": {
+    "hero": null,
+    "logo": "assets/img/teams/loud/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/loud/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "Red Bull Home Ground 2026 に出場するチームとして作成したページです(チーム一覧には載せていません)。",
+    "スタッフは VLR.gg の掲載をもとにしています。2027年体制のスタッフかどうかはチームの発表で確認できていません。"
+  ],
+  "researched_at": "2026-12-10"
+}

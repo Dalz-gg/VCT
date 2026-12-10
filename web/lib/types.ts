@@ -89,6 +89,8 @@ export interface Team {
   image_credits?: ImageCredit[];
   open_questions?: string[];
   researched_at?: string;
+  /** Team page made for one tournament (not in the team lists): its back link goes to that tournament. */
+  event?: { href: string; label: string };
 }
 
 /** A team reference that may not have its own JSON yet (placeholder card). */

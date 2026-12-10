@@ -1,0 +1,130 @@
+{
+  "slug": "100-thieves",
+  "name": "100 Thieves",
+  "name_kana": "ハンドレッド・シーヴズ",
+  "short": "100T",
+  "region": "Americas",
+  "country": "アメリカ",
+  "base": {
+    "text": "アメリカ",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/120/100-thieves"
+    ]
+  },
+  "team_color": "#EA3031",
+  "event": {
+    "href": "/live/red-bull-home-ground-2026",
+    "label": "Red Bull Home Ground 2026"
+  },
+  "history": {
+    "text": "100 Thievesは、アメリカ・ロサンゼルスを拠点とするeスポーツ・ライフスタイルブランドです。VALORANT部門は2020年に始まり、2023年からVCT Americasのパートナーチームとして戦っています。",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/120/100-thieves"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VALORANT Champions 2026 3位(プレーオフで NRG・G2 に勝利、Team Vitality に敗退)",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/120/100-thieves"
+      ]
+    },
+    {
+      "text": "VCT Americas 2026 優勝",
+      "status": "reported",
+      "sources": [
+        "https://www.valorant4jp.com/2026/10/red-bull-home-ground-2026812101310.html"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-12-10",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/120/100-thieves"
+    ],
+    "note": "Red Bull Home Ground 2026 時点の VLR.gg の掲載にもとづきます。選手の国籍・担当ロールはまだ調べていません。",
+    "players": [
+      {
+        "ign": "vora",
+        "name": "Jordan Pulwer",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Cryocells",
+        "name": "Matthew Panganiban",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Asuna",
+        "name": "Peter Mazuryk",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Timotino",
+        "name": "Timothée Lavigne Dupont",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "bang",
+        "name": "Sean Bezerra",
+        "country": null,
+        "role": null,
+        "photo": null
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Nbs",
+        "name": "Laurynas Kisielius",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "d00mbr0s",
+        "name": "Carl Erik Victor William Sandgren",
+        "role": "アシスタントコーチ"
+      },
+      {
+        "ign": "Kaimera",
+        "name": "Nathan McAdams",
+        "role": "アナリスト"
+      }
+    ]
+  },
+  "beginner_tip": {
+    "text": "Champions 2026 で3位に入った北米の強豪。ZETA と同じ Group Sage で、12/12(土)12:00 に対戦します。"
+  },
+  "links": {
+    "official": "https://100thieves.com/",
+    "x": "https://x.com/100T_VAL"
+  },
+  "images": {
+    "hero": null,
+    "logo": "assets/img/teams/100-thieves/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/100-thieves/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "Red Bull Home Ground 2026 に出場するチームとして作成したページです(チーム一覧には載せていません)。"
+  ],
+  "researched_at": "2026-12-10"
+}

@@ -27,26 +27,26 @@ insert into public.matches (tournament_id, stage, round_label, bracket_side, bra
 select t.id, v.stage, v.round_label, v.bracket_side, v.bracket_round, v.bracket_slot, v.best_of, v.team1_slug, v.team1_name, v.team2_slug, v.team2_name, v.status, v.start_time::timestamptz, v.time_tbd, v.note, v.source, v.source_id
 from public.tournaments t
 cross join (values
-  ('group-sage', '1日目', null, 1::smallint, 1::smallint, 3::smallint, null, 'LOUD', null, 'Sentinels', 'upcoming', '2026-12-10T18:00:00.000Z', false, null, 'manual', 'rbhg26-sage-1'),
-  ('group-sage', '1日目', null, 1::smallint, 2::smallint, 3::smallint, null, 'Shopify Rebellion Black', null, '100 Thieves', 'upcoming', '2026-12-10T18:00:00.000Z', false, null, 'manual', 'rbhg26-sage-2'),
-  ('group-sage', '1日目', null, 1::smallint, 3::smallint, 3::smallint, 'zeta-division', 'ZETA DIVISION', null, 'Sentinels', 'upcoming', '2026-12-10T21:00:00.000Z', false, null, 'manual', 'rbhg26-sage-3'),
-  ('group-sage', '1日目', null, 1::smallint, 4::smallint, 3::smallint, null, 'LOUD', null, '100 Thieves', 'upcoming', '2026-12-11T00:00:00.000Z', false, null, 'manual', 'rbhg26-sage-4'),
-  ('group-sage', '1日目', null, 1::smallint, 5::smallint, 3::smallint, null, 'Shopify Rebellion Black', 'zeta-division', 'ZETA DIVISION', 'upcoming', '2026-12-11T03:00:00.000Z', false, null, 'manual', 'rbhg26-sage-5'),
-  ('group-sage', '2日目', null, 2::smallint, 1::smallint, 3::smallint, null, 'Shopify Rebellion Black', null, 'LOUD', 'upcoming', '2026-12-11T18:00:00.000Z', false, null, 'manual', 'rbhg26-sage-6'),
-  ('group-sage', '2日目', null, 2::smallint, 2::smallint, 3::smallint, null, '100 Thieves', null, 'Sentinels', 'upcoming', '2026-12-11T21:00:00.000Z', false, null, 'manual', 'rbhg26-sage-7'),
-  ('group-sage', '2日目', null, 2::smallint, 3::smallint, 3::smallint, 'zeta-division', 'ZETA DIVISION', null, 'LOUD', 'upcoming', '2026-12-12T00:00:00.000Z', false, null, 'manual', 'rbhg26-sage-8'),
-  ('group-sage', '2日目', null, 2::smallint, 4::smallint, 3::smallint, null, 'Shopify Rebellion Black', null, 'Sentinels', 'upcoming', '2026-12-12T00:00:00.000Z', false, null, 'manual', 'rbhg26-sage-9'),
-  ('group-sage', '2日目', null, 2::smallint, 5::smallint, 3::smallint, 'zeta-division', 'ZETA DIVISION', null, '100 Thieves', 'upcoming', '2026-12-12T03:00:00.000Z', false, null, 'manual', 'rbhg26-sage-10'),
-  ('group-brimstone', '1日目', null, 1::smallint, 1::smallint, 3::smallint, null, 'YFP', null, 'G2 Esports', 'upcoming', '2026-12-10T18:00:00.000Z', false, null, 'manual', 'rbhg26-brim-1'),
-  ('group-brimstone', '1日目', null, 1::smallint, 2::smallint, 3::smallint, null, 'ENVY', null, 'FNATIC', 'upcoming', '2026-12-10T21:00:00.000Z', false, null, 'manual', 'rbhg26-brim-2'),
-  ('group-brimstone', '1日目', null, 1::smallint, 3::smallint, 3::smallint, 't1', 'T1', null, 'G2 Esports', 'upcoming', '2026-12-11T00:00:00.000Z', false, null, 'manual', 'rbhg26-brim-3'),
-  ('group-brimstone', '1日目', null, 1::smallint, 4::smallint, 3::smallint, null, 'YFP', null, 'FNATIC', 'upcoming', '2026-12-11T00:00:00.000Z', false, null, 'manual', 'rbhg26-brim-4'),
-  ('group-brimstone', '1日目', null, 1::smallint, 5::smallint, 3::smallint, null, 'ENVY', 't1', 'T1', 'upcoming', '2026-12-11T03:00:00.000Z', false, null, 'manual', 'rbhg26-brim-5'),
-  ('group-brimstone', '2日目', null, 2::smallint, 1::smallint, 3::smallint, null, 'FNATIC', null, 'G2 Esports', 'upcoming', '2026-12-11T18:00:00.000Z', false, null, 'manual', 'rbhg26-brim-6'),
-  ('group-brimstone', '2日目', null, 2::smallint, 2::smallint, 3::smallint, null, 'ENVY', null, 'YFP', 'upcoming', '2026-12-11T18:00:00.000Z', false, null, 'manual', 'rbhg26-brim-7'),
-  ('group-brimstone', '2日目', null, 2::smallint, 3::smallint, 3::smallint, 't1', 'T1', null, 'FNATIC', 'upcoming', '2026-12-11T21:00:00.000Z', false, null, 'manual', 'rbhg26-brim-8'),
-  ('group-brimstone', '2日目', null, 2::smallint, 4::smallint, 3::smallint, null, 'ENVY', null, 'G2 Esports', 'upcoming', '2026-12-12T00:00:00.000Z', false, null, 'manual', 'rbhg26-brim-9'),
-  ('group-brimstone', '2日目', null, 2::smallint, 5::smallint, 3::smallint, 't1', 'T1', null, 'YFP', 'upcoming', '2026-12-12T03:00:00.000Z', false, null, 'manual', 'rbhg26-brim-10'),
+  ('group-sage', '1日目', null, 1::smallint, 1::smallint, 3::smallint, 'loud', 'LOUD', 'sentinels', 'Sentinels', 'upcoming', '2026-12-10T18:00:00.000Z', false, null, 'manual', 'rbhg26-sage-1'),
+  ('group-sage', '1日目', null, 1::smallint, 2::smallint, 3::smallint, 'shopify-rebellion-black', 'Shopify Rebellion Black', '100-thieves', '100 Thieves', 'upcoming', '2026-12-10T18:00:00.000Z', false, null, 'manual', 'rbhg26-sage-2'),
+  ('group-sage', '1日目', null, 1::smallint, 3::smallint, 3::smallint, 'zeta-division', 'ZETA DIVISION', 'sentinels', 'Sentinels', 'upcoming', '2026-12-10T21:00:00.000Z', false, null, 'manual', 'rbhg26-sage-3'),
+  ('group-sage', '1日目', null, 1::smallint, 4::smallint, 3::smallint, 'loud', 'LOUD', '100-thieves', '100 Thieves', 'upcoming', '2026-12-11T00:00:00.000Z', false, null, 'manual', 'rbhg26-sage-4'),
+  ('group-sage', '1日目', null, 1::smallint, 5::smallint, 3::smallint, 'shopify-rebellion-black', 'Shopify Rebellion Black', 'zeta-division', 'ZETA DIVISION', 'upcoming', '2026-12-11T03:00:00.000Z', false, null, 'manual', 'rbhg26-sage-5'),
+  ('group-sage', '2日目', null, 2::smallint, 1::smallint, 3::smallint, 'shopify-rebellion-black', 'Shopify Rebellion Black', 'loud', 'LOUD', 'upcoming', '2026-12-11T18:00:00.000Z', false, null, 'manual', 'rbhg26-sage-6'),
+  ('group-sage', '2日目', null, 2::smallint, 2::smallint, 3::smallint, '100-thieves', '100 Thieves', 'sentinels', 'Sentinels', 'upcoming', '2026-12-11T21:00:00.000Z', false, null, 'manual', 'rbhg26-sage-7'),
+  ('group-sage', '2日目', null, 2::smallint, 3::smallint, 3::smallint, 'zeta-division', 'ZETA DIVISION', 'loud', 'LOUD', 'upcoming', '2026-12-12T00:00:00.000Z', false, null, 'manual', 'rbhg26-sage-8'),
+  ('group-sage', '2日目', null, 2::smallint, 4::smallint, 3::smallint, 'shopify-rebellion-black', 'Shopify Rebellion Black', 'sentinels', 'Sentinels', 'upcoming', '2026-12-12T00:00:00.000Z', false, null, 'manual', 'rbhg26-sage-9'),
+  ('group-sage', '2日目', null, 2::smallint, 5::smallint, 3::smallint, 'zeta-division', 'ZETA DIVISION', '100-thieves', '100 Thieves', 'upcoming', '2026-12-12T03:00:00.000Z', false, null, 'manual', 'rbhg26-sage-10'),
+  ('group-brimstone', '1日目', null, 1::smallint, 1::smallint, 3::smallint, 'yfp', 'YFP', 'g2-esports', 'G2 Esports', 'upcoming', '2026-12-10T18:00:00.000Z', false, null, 'manual', 'rbhg26-brim-1'),
+  ('group-brimstone', '1日目', null, 1::smallint, 2::smallint, 3::smallint, 'envy', 'ENVY', 'fnatic', 'FNATIC', 'upcoming', '2026-12-10T21:00:00.000Z', false, null, 'manual', 'rbhg26-brim-2'),
+  ('group-brimstone', '1日目', null, 1::smallint, 3::smallint, 3::smallint, 't1', 'T1', 'g2-esports', 'G2 Esports', 'upcoming', '2026-12-11T00:00:00.000Z', false, null, 'manual', 'rbhg26-brim-3'),
+  ('group-brimstone', '1日目', null, 1::smallint, 4::smallint, 3::smallint, 'yfp', 'YFP', 'fnatic', 'FNATIC', 'upcoming', '2026-12-11T00:00:00.000Z', false, null, 'manual', 'rbhg26-brim-4'),
+  ('group-brimstone', '1日目', null, 1::smallint, 5::smallint, 3::smallint, 'envy', 'ENVY', 't1', 'T1', 'upcoming', '2026-12-11T03:00:00.000Z', false, null, 'manual', 'rbhg26-brim-5'),
+  ('group-brimstone', '2日目', null, 2::smallint, 1::smallint, 3::smallint, 'fnatic', 'FNATIC', 'g2-esports', 'G2 Esports', 'upcoming', '2026-12-11T18:00:00.000Z', false, null, 'manual', 'rbhg26-brim-6'),
+  ('group-brimstone', '2日目', null, 2::smallint, 2::smallint, 3::smallint, 'envy', 'ENVY', 'yfp', 'YFP', 'upcoming', '2026-12-11T18:00:00.000Z', false, null, 'manual', 'rbhg26-brim-7'),
+  ('group-brimstone', '2日目', null, 2::smallint, 3::smallint, 3::smallint, 't1', 'T1', 'fnatic', 'FNATIC', 'upcoming', '2026-12-11T21:00:00.000Z', false, null, 'manual', 'rbhg26-brim-8'),
+  ('group-brimstone', '2日目', null, 2::smallint, 4::smallint, 3::smallint, 'envy', 'ENVY', 'g2-esports', 'G2 Esports', 'upcoming', '2026-12-12T00:00:00.000Z', false, null, 'manual', 'rbhg26-brim-9'),
+  ('group-brimstone', '2日目', null, 2::smallint, 5::smallint, 3::smallint, 't1', 'T1', 'yfp', 'YFP', 'upcoming', '2026-12-12T03:00:00.000Z', false, null, 'manual', 'rbhg26-brim-10'),
   ('playoffs', '準々決勝', 'upper', 1::smallint, 1::smallint, null::smallint, null, null, null, null, 'upcoming', '2026-12-12T22:00:00.000Z', false, '対戦カード・形式は未定', 'manual', 'rbhg26-po-qf1'),
   ('playoffs', '準々決勝', 'upper', 1::smallint, 2::smallint, null::smallint, null, null, null, null, 'upcoming', '2026-12-12T23:00:00.000Z', false, '対戦カード・形式は未定', 'manual', 'rbhg26-po-qf2'),
   ('playoffs', '準決勝', 'upper', 2::smallint, 1::smallint, null::smallint, null, null, null, null, 'upcoming', '2026-12-13T00:00:00.000Z', false, '対戦カード・形式は未定', 'manual', 'rbhg26-po-sf1'),
@@ -55,6 +55,36 @@ cross join (values
 ) as v(stage, round_label, bracket_side, bracket_round, bracket_slot, best_of, team1_slug, team1_name, team2_slug, team2_name, status, start_time, time_tbd, note, source, source_id)
 where t.source = 'manual' and t.source_id = 'red-bull-home-ground-2026'
 on conflict (source, source_id) do nothing;
+
+-- team pages (data/teams/*.json): fill the slugs of rows created before the pages existed. Only where empty.
+with s(name, slug) as (values
+  ('ZETA DIVISION', 'zeta-division'),
+  ('T1', 't1'),
+  ('Sentinels', 'sentinels'),
+  ('100 Thieves', '100-thieves'),
+  ('LOUD', 'loud'),
+  ('Shopify Rebellion Black', 'shopify-rebellion-black'),
+  ('G2 Esports', 'g2-esports'),
+  ('FNATIC', 'fnatic'),
+  ('YFP', 'yfp'),
+  ('ENVY', 'envy')
+)
+update public.matches m set team1_slug = s.slug from s
+ where m.source = 'manual' and m.source_id like 'rbhg26-%' and m.team1_slug is null and m.team1_name = s.name;
+with s(name, slug) as (values
+  ('ZETA DIVISION', 'zeta-division'),
+  ('T1', 't1'),
+  ('Sentinels', 'sentinels'),
+  ('100 Thieves', '100-thieves'),
+  ('LOUD', 'loud'),
+  ('Shopify Rebellion Black', 'shopify-rebellion-black'),
+  ('G2 Esports', 'g2-esports'),
+  ('FNATIC', 'fnatic'),
+  ('YFP', 'yfp'),
+  ('ENVY', 'envy')
+)
+update public.matches m set team2_slug = s.slug from s
+ where m.source = 'manual' and m.source_id like 'rbhg26-%' and m.team2_slug is null and m.team2_name = s.name;
 
 -- routing: winner → (next, slot). Only where not set yet.
 with r(sid, win_sid, win_slot) as (values
