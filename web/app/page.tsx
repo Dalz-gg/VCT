@@ -23,7 +23,7 @@ import { dayLabel, hm, shortWhen } from '@/lib/live/time';
 import { matchView, matchWhere, tournamentName, type MatchView } from '@/lib/live/view';
 import { FORMAT_CHAPTERS } from '@/lib/nav';
 import { PageCtx } from '@/lib/page';
-import { COMMUNITY, assetSrc, dotDate, shortOf, sv, teamVars } from '@/lib/site';
+import { COMMUNITY, SITE, SITE_URL, assetSrc, dotDate, shortOf, sv, teamVars } from '@/lib/site';
 import type { TeamLike } from '@/lib/types';
 
 export const revalidate = 30;
@@ -49,6 +49,16 @@ function homeImg(ctx: PageCtx, im: HomeImage, { cls = '', sizes = '100vw', eager
     />
   );
 }
+
+const SITE_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE,
+  alternateName: ['VCT FAN JP', 'VCTファン'],
+  url: `${SITE_URL}/`,
+  inLanguage: 'ja',
+  description: 'VALORANTの世界大会VCTを、はじめての人にもひと目でわかるように紹介する非公式ファンサイトです。',
+};
 
 export default async function HomePage() {
   const [site, fmt, ov, settings] = await Promise.all([getSiteData(), getFormat(), getLiveOverview(), getSiteSettings()]);
@@ -492,6 +502,8 @@ export default async function HomePage() {
 
   return (
     <SiteShell ctx={ctx} current="home">
+      {/* structured data: lets search engines show the site name 「VCT FAN」 for this site */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, '\\u003c') }} />
       {hero}
       {explore}
       {matches}
