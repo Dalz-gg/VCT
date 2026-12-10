@@ -26,6 +26,15 @@ export const metadata: Metadata = {
   description: 'いま配信中のVCTの試合と次の試合(日本時間)。日程・結果・トーナメント表へ。',
 };
 
+/** Dated matches first (soonest after now, then ones that already passed their start), undated last. */
+const soonest = (now: number) => (a: MatchView, b: MatchView) => {
+  const ka = a.start ? Date.parse(a.start) : Infinity;
+  const kb = b.start ? Date.parse(b.start) : Infinity;
+  const fa = ka > now ? 0 : ka === Infinity ? 2 : 1;
+  const fb = kb > now ? 0 : kb === Infinity ? 2 : 1;
+  return fa - fb || ka - kb;
+};
+
 export default async function LivePage() {
   const [site, ov, sched] = await Promise.all([getSiteData(), getLiveOverview(), getSchedule()]);
   const ctx = new PageCtx('/live', site);
@@ -46,30 +55,51 @@ export default async function LivePage() {
   const live = v(ov.live);
   const upcoming = v(ov.upcoming).filter((m) => !m.start || Date.parse(m.start) > now - 3600e3);
   const recent = v(ov.recent);
-  const next = live.length ? null : upcoming.find((m) => m.start && Date.parse(m.start) > now) || upcoming[0] || null;
+  // The next match of every tournament that has nothing live right now (soonest first), so two events running
+  // side by side (e.g. Red Bull Home Ground and the Pacific Kickoff qualifier) both show up top.
+  const liveT = new Set(live.map((m) => m.tournament?.slug ?? ''));
+  const nexts: MatchView[] = [];
+  for (const m of [...upcoming].sort(soonest(now))) {
+    const k = m.tournament?.slug ?? '';
+    if (liveT.has(k) || nexts.some((x) => (x.tournament?.slug ?? '') === k)) continue;
+    nexts.push(m);
+  }
+  const stageMs = [...live, ...nexts];
   const bracketOf = (m: MatchView) => (m.tournament ? `/live/${m.tournament.slug}` : null);
   // team hero images used as stage backgrounds → credits
-  for (const m of next ? [next] : live) for (const t of [m.t1, m.t2]) ctx.credit(teamHero(site, t.slug)?.credit);
+  for (const m of stageMs) for (const t of [m.t1, m.t2]) ctx.credit(teamHero(site, t.slug)?.credit);
 
   // ------------------------------------------------------------ stage
+  // Tab label: the tournament's short name when it names one match only, else the two teams.
+  const tName = (m: MatchView) => m.tournament?.name ?? '';
+  const label = (m: MatchView) =>
+    tName(m) && stageMs.filter((x) => tName(x) === tName(m)).length === 1 ? tName(m) : <>{m.t1.short} <i className="vs">vs</i> {m.t2.short}</>;
+  const panel = (m: MatchView, i: number) =>
+    m.status === 'live' ? (
+      // 先頭の試合だけ自動再生(ミュート)。複数の配信が同時に流れないように。
+      <LiveStage key={m.id} m={m} autoload={i === 0} bracketHref={bracketOf(m)} />
+    ) : (
+      <NextStage key={m.id} m={m} now={now} bracketHref={bracketOf(m)} />
+    );
+  const stageLabel = live.length ? (nexts.length ? '配信中の試合・次の試合' : '配信中の試合') : '次の試合';
   let stage;
-  if (live.length > 1) {
+  if (stageMs.length > 1) {
     stage = (
       <LiveTabs
         variant="seg"
-        label="配信中の試合"
-        items={live.map((m) => ({ id: `live-${m.id}`, label: <>{m.t1.short} <i className="vs">vs</i> {m.t2.short}</>, title: `${m.t1.name} 対 ${m.t2.name}`, live: true }))}
+        label={stageLabel}
+        items={stageMs.map((m) => ({
+          id: `${m.status === 'live' ? 'live' : 'next'}-${m.id}`,
+          label: label(m),
+          title: `${m.status === 'live' ? '配信中' : '次の試合'}：${tName(m) ? `${tName(m)} ` : ''}${m.t1.name} 対 ${m.t2.name}`,
+          live: m.status === 'live',
+        }))}
       >
-        {live.map((m, i) => (
-          // 先頭の試合だけ自動再生(ミュート)。複数の配信が同時に流れないように。
-          <LiveStage key={m.id} m={m} autoload={i === 0} bracketHref={bracketOf(m)} />
-        ))}
+        {stageMs.map(panel)}
       </LiveTabs>
     );
-  } else if (live.length) {
-    stage = <LiveStage m={live[0]} bracketHref={bracketOf(live[0])} />;
-  } else if (next) {
-    stage = <NextStage m={next} now={now} bracketHref={bracketOf(next)} />;
+  } else if (stageMs.length) {
+    stage = panel(stageMs[0], 0);
   } else {
     stage = (
       <div className="hub-none">
@@ -99,13 +129,17 @@ export default async function LivePage() {
       <LiveHead
         en="Live"
         jp={live.length ? '配信中の試合' : '次の試合'}
-        lead={live.length ? `${live.length}試合が配信中です。時間は日本時間。` : 'いま配信中の試合はありません。時間は日本時間。'}
+        lead={
+          (live.length ? `${live.length}試合が配信中です。` : 'いま配信中の試合はありません。') +
+          (nexts.length > 1 || (live.length && nexts.length) ? '大会ごとの次の試合はタブで切り替えられます。' : '') +
+          '時間は日本時間。'
+        }
         refresh
         cls="lh--hub"
       />
       <FixtureNote on={ov.fixture} />
 
-      <section className="hub-stage" aria-label={live.length ? '配信中の試合' : '次の試合'}>
+      <section className="hub-stage" aria-label={stageLabel}>
         <div className="wrap">{stage}</div>
       </section>
 
