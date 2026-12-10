@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
-import { Countdown } from '@/components/live/Countdown';
 import { Empty, StatusPill, TeamMark, isLate } from '@/components/live/bits';
 import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { MatchResult, type ResultArt } from '@/components/live/MatchResult';
@@ -27,6 +26,8 @@ import type { Player, StatRow } from '@/lib/live/types';
 import { currentMap, matchView, teamHero, tournamentName, type TeamView } from '@/lib/live/view';
 import { PageCtx } from '@/lib/page';
 import { ShareButton } from '@/components/ui/ShareButton';
+import { ResultSeal, RsHide, SealGate } from '@/components/spike/ResultSeal';
+import { SpikeTimer } from '@/components/spike/SpikeTimer';
 
 export const revalidate = 30;
 export const dynamicParams = true;
@@ -167,6 +168,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
   return (
     <SiteShell ctx={ctx} current="live" parent={m.status === 'finished' ? '/live/results' : '/live/schedule'} leaf={`${m.t1.short} 対 ${m.t2.short}`}>
+      <ResultSeal id={String(m.id)} status={m.status}>
       <section className={`mh mh--${m.status}`}>
         <StageBg t1={m.t1} t2={m.t2} />
         <div className="wrap mh-inner">
@@ -180,7 +182,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             <TeamSide t={m.t1} win={m.winner === 1} side={1} />
             <div className="mh-mid">
               {m.status === 'upcoming' ? (
-                <p className="mh-vs">VS</p>
+                !m.tbd && m.start ? <SpikeTimer iso={m.start} /> : <p className="mh-vs">VS</p>
               ) : (
                 <p className="mh-series" aria-label={`${m.s1 ?? 0} 対 ${m.s2 ?? 0}`}>
                   <b className={m.winner === 1 ? 'w' : undefined}>{m.s1 ?? 0}</b>
@@ -188,6 +190,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                   <b className={m.winner === 2 ? 'w' : undefined}>{m.s2 ?? 0}</b>
                 </p>
               )}
+              {m.status === 'finished' ? <SealGate /> : null}
               <p className="mh-st"><StatusPill status={m.status} late={late} />{m.bo ? <span className="mh-bo">BO{m.bo}</span> : null}</p>
               {cur ? (
                 <p className="mh-cur" aria-label={`${cur.map_name || `マップ${cur.map_order}`} ラウンド ${cur.score1 ?? 0} 対 ${cur.score2 ?? 0}`}>
@@ -200,7 +203,6 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           </div>
           <p className="mh-when ld" style={{ ['--i' as string]: 2 }}>
             {dayLabel(m.start, true)} {m.tbd ? '時間未定' : `${hm(m.start)}〜(日本時間)`}
-            {m.status === 'upcoming' && !late && !m.tbd && m.start ? <Countdown iso={m.start} prefix=" · " /> : null}
           </p>
           {m.note ? <p className="mh-note ld" style={{ ['--i' as string]: 2 }}>{m.note}</p> : null}
           {m.status === 'live' || soon ? <LiveRefresher matchId={m.id} /> : null}
@@ -211,12 +213,13 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
       {panels.length ? (
         <Section id="result" tone="dark" cls="sec--tight" head={<SecHead id="result" kicker="Result" en="Result" jp="試合結果" />}>
-          <MatchResult panels={panels} t1={m.t1} t2={m.t2} art={art} source={data.statsSource} />
+          <RsHide><MatchResult panels={panels} t1={m.t1} t2={m.t2} art={art} source={data.statsSource} /></RsHide>
         </Section>
       ) : (
       <>
       <Section id="maps" tone="surface" cls="sec--tight" head={<SecHead id="maps" kicker="Maps" en="Maps" jp="マップ" />}>
         {m.maps.length ? (
+          <RsHide>
           <ol className="mcards">
             {m.maps.map((mp) => {
               const w = mapWinner(mp);
@@ -237,16 +240,19 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               );
             })}
           </ol>
+          </RsHide>
         ) : (
           <Empty>{m.status === 'upcoming' ? 'マップは試合当日に決まります。' : 'マップ情報は準備中です。'}</Empty>
         )}
       </Section>
 
       <Section id="stats" tone="dark" cls="sec--tight" head={<SecHead id="stats" kicker="Stats" en="Scoreboard" jp="選手の成績" />}>
-        {statMaps.length ? <MatchStats maps={statMaps} initial={statMaps[0].key} /> : <Empty>データ準備中</Empty>}
+        {statMaps.length ? <RsHide><MatchStats maps={statMaps} initial={statMaps[0].key} /></RsHide> : <Empty>データ準備中</Empty>}
       </Section>
       </>
       )}
+
+      </ResultSeal>
 
       {resultFirst ? watch : null}
 

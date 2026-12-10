@@ -7,6 +7,8 @@ import './styles/app.css';
 import './styles/live.css';
 import './styles/home.css';
 import './styles/format.css';
+import './styles/spike.css';
+import { NavSpike } from '@/components/spike/NavSpike';
 
 // Same families as the static site (Google Fonts: Anton + Noto Sans JP 400/700/900), self-hosted by next/font.
 // site.css reads them through --f-display / --f-jp (overridden in styles/next.css).
@@ -36,9 +38,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ja" data-scroll-behavior="smooth" className={`has-tabbar ${anton.variable} ${noto.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{var m=/^\\/matches\\/([^/?#]+)/.exec(location.pathname);if(m&&JSON.parse(localStorage.getItem('vctfan:revealed')||'[]').indexOf(decodeURIComponent(m[1]))>-1)document.documentElement.classList.add('rv-open')}catch(e){}" }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <NavSpike />
+      </body>
     </html>
   );
 }
