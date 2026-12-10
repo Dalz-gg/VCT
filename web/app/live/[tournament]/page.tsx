@@ -1,8 +1,9 @@
-// /live/[tournament] — compact header, then in-page tabs: トーナメント表 (default; the bracket per stage, unchanged) |
-// 日程 | 結果 (the same dark cards as /live/schedule and /live/results, this tournament only) | 大会について.
+// /live/[tournament] — compact header (+ logo when assets/img/tournaments has one), then in-page tabs: トーナメント表
+// (default; the bracket per stage) | 出場チーム (data/tournaments.json, else from the matches) | 日程 | 結果 (the same dark cards as /live/schedule and /live/results, this tournament only) | 大会について.
 // The tabs are anchors + sections without JS; with JS real tabs (sliding indicator, URL hash = tab, old anchors such
 // as #stage-playoffs / #days open the right tab). ISR (30 s) + revalidatePath on admin saves; refreshes itself while on.
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '@/components/layout/SiteShell';
@@ -16,7 +17,9 @@ import { StreamPlayer } from '@/components/live/StreamPlayer';
 import { DayGroup, Empty, MatchRow, StatusPill, TeamMark } from '@/components/live/bits';
 import { Arrow, SoonPanel } from '@/components/ui/primitives';
 import { Section } from '@/components/ui/sections';
-import { getSiteData } from '@/lib/data';
+import { getSiteData, getTournamentExtra, type TournamentExtra, type TournamentTeam } from '@/lib/data';
+import { Mark } from '@/components/format/Mark';
+import { tournamentArt } from '@/lib/live/art';
 import { roundsOf, standings } from '@/lib/live/bracket';
 import { getTournamentPage, getTournamentSlugs } from '@/lib/live/data';
 import { liveFixtureOn } from '@/lib/live/fixture';
@@ -25,6 +28,7 @@ import { streamList } from '@/lib/live/streams';
 import { dateRange, shortWhen } from '@/lib/live/time';
 import { FORMAT_JP, type Match, type StageDef } from '@/lib/live/types';
 import { matchView, teamView, tournamentName } from '@/lib/live/view';
+import type { SiteData } from '@/lib/data';
 import { PageCtx } from '@/lib/page';
 import { ShareButton } from '@/components/ui/ShareButton';
 
@@ -53,9 +57,49 @@ function stagesOf(stages: StageDef[], matches: Match[]): { def: StageDef; matche
   return out.filter((s) => s.matches.length);
 }
 
+/** Teams per block: data/tournaments.json when it lists them, else every team that appears in the matches (per stage). */
+function teamBlocks(extra: TournamentExtra | null, stages: { def: StageDef; matches: Match[] }[]): { key: string; label: string | null; teams: TournamentTeam[] }[] {
+  if (extra?.teams?.length) {
+    const groups = extra.groups || [];
+    const blocks: { key: string; label: string | null; teams: TournamentTeam[] }[] = groups.map((g) => ({ key: g.key, label: g.label, teams: extra.teams!.filter((x) => x.group === g.key) }));
+    const rest = extra.teams.filter((x) => !groups.some((g) => g.key === x.group));
+    if (rest.length) blocks.push({ key: 'rest', label: groups.length ? 'その他' : null, teams: rest });
+    return blocks.filter((b) => b.teams.length);
+  }
+  const seen = new Set<string>();
+  const teams: TournamentTeam[] = [];
+  for (const { matches } of stages)
+    for (const m of matches)
+      for (const [slug, name] of [[m.team1_slug, m.team1_name], [m.team2_slug, m.team2_name]] as const) {
+        const k = slug || name;
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        teams.push({ name: name || slug || '', slug: slug || undefined });
+      }
+  return teams.length ? [{ key: 'all', label: null, teams }] : [];
+}
+
+function TeamCard({ site, x }: { site: SiteData; x: TournamentTeam }) {
+  const tv = teamView(site, x.slug || null, x.name);
+  const inner = (
+    <>
+      <span className="tpt-mark"><TeamMark t={tv} size="md" /></span>
+      <span className="tpt-main">
+        <span className="tpt-name">{tv.name}</span>
+        {x.region || x.league ? <span className="tpt-reg">{[x.region, x.league].filter(Boolean).join(' · ')}</span> : null}
+        {x.note ? <span className="tpt-note">{x.note}</span> : null}
+      </span>
+      {x.entry ? <span className={`tpt-entry${x.entry === '招待' ? '' : ' is-q'}`}>{x.entry}{x.status ? <Mark s={x.status} /> : null}</span> : null}
+    </>
+  );
+  const cls = `tpt${x.jp ? ' is-jp' : ''}`;
+  const style = { ['--tc' as string]: tv.tc } as CSSProperties;
+  return <li>{tv.href ? <Link className={cls} href={tv.href} style={style}>{inner}</Link> : <span className={cls} style={style}>{inner}</span>}</li>;
+}
+
 export default async function TournamentPage({ params }: { params: Promise<{ tournament: string }> }) {
   const slug = (await params).tournament;
-  const [site, data] = await Promise.all([getSiteData(), getTournamentPage(slug)]);
+  const [site, data, extra] = await Promise.all([getSiteData(), getTournamentPage(slug), getTournamentExtra(slug)]);
   const ctx = new PageCtx(`/live/${slug}`, site);
   if (!data.configured) {
     return (
@@ -89,6 +133,9 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
   const upcoming = views.filter((v) => v.status !== 'finished');
   const results = views.filter((v) => v.status === 'finished').reverse();
   const isJapan = t.region === 'Japan';
+  const logo = tournamentArt(t.slug);
+  const blocks = teamBlocks(extra, stages);
+  const teamCount = blocks.reduce((n, b) => n + b.teams.length, 0);
 
   // ------------------------------------------------------------ panels
   const bracketPanel = stages.length ? (
@@ -146,6 +193,21 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
     <Empty>試合はまだ登録されていません。</Empty>
   );
 
+  const teamsPanel = blocks.length ? (
+    <div className="tpt-blocks">
+      {blocks.map((b) => (
+        <section key={b.key} className="tpt-block" aria-label={b.label || '出場チーム'}>
+          {b.label ? <h3 className="tpt-h"><span className="en">{b.label}</span><small>{b.teams.length}チーム</small></h3> : null}
+          <ul className="tpt-list">
+            {b.teams.map((x) => <TeamCard key={x.name} site={site} x={x} />)}
+          </ul>
+        </section>
+      ))}
+    </div>
+  ) : (
+    <Empty>出場チームはまだ決まっていません。</Empty>
+  );
+
   const schedulePanel = (
     <>
       <span id="days" aria-hidden="true" />
@@ -158,11 +220,11 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
   const aboutPanel = (
     <div className="tp-about">
       <div className="tp-about-main">
-        {t.name_ja ? <p className="tp-en en">{t.name}</p> : null}
-        {t.summary ? <p className="tp-sum">{t.summary}</p> : null}
+        {t.name_ja && t.name_ja !== t.name ? <p className="tp-en en">{t.name}</p> : null}
+        {extra?.lead || t.summary ? <p className="tp-sum">{extra?.lead || t.summary}</p> : null}
         <dl className="facts tp-facts">
           <div><dt>期間</dt><dd>{dateRange(t.start_date, t.end_date)}</dd></div>
-          {t.location ? <div><dt>会場</dt><dd>{t.location}</dd></div> : null}
+          {t.location && !extra?.facts?.some((f) => f.k === '会場') ? <div><dt>会場</dt><dd>{t.location}</dd></div> : null}
           {stages.length ? (
             <div>
               <dt>形式</dt>
@@ -174,7 +236,39 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
             </div>
           ) : null}
           {sum.total ? <div><dt>試合数</dt><dd>全{sum.total}試合(終了 {sum.finished})</dd></div> : null}
+          {(extra?.facts || []).map((f) => (
+            <div key={f.k}>
+              <dt>{f.k}</dt>
+              <dd>{f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.v}</a> : f.v} <Mark s={f.status} /></dd>
+            </div>
+          ))}
         </dl>
+        {extra?.format?.length ? (
+          <ol className="tp-phases">
+            {extra.format.map((ph, i) => (
+              <li key={ph.name}>
+                <span className="tp-ph-n">{String(i + 1).padStart(2, '0')}</span>
+                <span className="tp-ph-main">
+                  <b>{ph.name}</b>{ph.when ? <small>{ph.when}</small> : null} <Mark s={ph.status} />
+                  <span className="tp-ph-t">{ph.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+        {extra?.notes?.length ? (
+          <ul className="tp-notes">
+            {extra.notes.map((n) => <li key={n.text}><Mark s={n.status} />{n.text}</li>)}
+          </ul>
+        ) : null}
+        {extra?.sources?.length ? (
+          <div className="tp-src">
+            <p className="tp-side-h"><span className="en">Sources</span>出典</p>
+            <ul>
+              {extra.sources.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></li>)}
+            </ul>
+          </div>
+        ) : null}
       </div>
       <div className="tp-about-side">
         {streams.length ? (
@@ -197,7 +291,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
   const fixture = liveFixtureOn();
   return (
     <SiteShell ctx={ctx} current="live" parent="/live/tournaments" leaf={t.short_name || name}>
-      <section className="lh tp-head">
+      <section className={`lh tp-head${logo ? ' tp-head--logo' : ''}`}>
         <div className="wrap">
           <div className="lh-back ld"><BackToLive /></div>
           <p className="tp-k ld">
@@ -206,6 +300,8 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
             <span>{ST[t.status]}</span>
             <ShareButton cls="share--end share--dark" />
           </p>
+          {logo ? <img className="tp-logo ld" src={logo} alt="" width={600} height={571} style={{ ['--i' as string]: 1 }} /> : null}
+          {extra?.kicker ? <p className="tp-kicker ld" style={{ ['--i' as string]: 1 }}>{extra.kicker}</p> : null}
           <h1 className="tp-title ld" style={{ ['--i' as string]: 1 }}>{name}</h1>
           <ul className="tp-facts-line ld" style={{ ['--i' as string]: 2 }}>
             <li>{dateRange(t.start_date, t.end_date)}</li>
@@ -223,6 +319,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
           label={`${name} のページ`}
           items={[
             { id: 'bracket', label: 'トーナメント表', title: 'トーナメント表' },
+            { id: 'teams', label: '出場チーム', badge: teamCount || undefined, title: '出場チーム' },
             { id: 'schedule', label: '日程', badge: upcoming.length || undefined, title: '日程', live: upcoming.some((v) => v.status === 'live') },
             { id: 'results', label: '結果', badge: results.length || undefined, title: '結果' },
             { id: 'about', label: '大会について', title: '大会について' },
@@ -230,6 +327,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
         >
           {/* one element per panel (a fragment / array would be flattened into several children) */}
           <div>{bracketPanel}</div>
+          <div>{teamsPanel}</div>
           <div>{schedulePanel}</div>
           <div>{resultsPanel}</div>
           <div>{aboutPanel}</div>

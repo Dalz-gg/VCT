@@ -1,0 +1,50 @@
+{
+  "_comment": "大会ページ(/live/<slug>)の補足情報。試合・日程・結果は Supabase(tournaments / matches)。ここは出場チームの内訳・大会の基本情報・未定事項・出典だけ。status: confirmed(確定)/ reported(報道)/ unverified(未定)。ロゴは assets/img/tournaments/<slugの英数字だけ>.webp",
+  "red-bull-home-ground-2026": {
+    "kicker": "Red Bull 主催・招待制のオフシーズン大会",
+    "lead": "世界の強豪10チームがロサンゼルスに集まる、Red Bull主催のオフシーズン大会。日本からはZETA DIVISIONが出場します。VCTの公式大会ではないため、Championship Points などには関係しません。",
+    "facts": [
+      { "k": "主催", "v": "Red Bull" },
+      { "k": "現地の日程", "v": "2026年12月10日〜13日(アメリカ太平洋時間)" },
+      { "k": "会場", "v": "グループステージ:WePlay Studios(無観客)/ プレーオフ:Shrine Auditorium(ロサンゼルス)", "status": "reported" },
+      { "k": "賞金総額", "v": "10万ドル(順位ごとの配分は未発表)", "status": "reported" },
+      { "k": "日本語配信", "v": "Red Bull Gaming JP(Twitch・YouTube)。実況 蒼汁さん・解説 TORANECOさん" },
+      { "k": "現地ウォッチパーティー", "v": "Lazさん(公式オフラインストリーマー)", "url": "https://www.twitch.tv/lazvell" },
+      { "k": "ミラー配信", "v": "配信タイトルに「#RedBullHomeGround」を入れれば可", "status": "reported" }
+    ],
+    "format": [
+      { "name": "グループステージ", "when": "12/11(金)〜12/12(土)", "text": "5チーム×2グループの総当たり。全試合 Bo3。" },
+      { "name": "プレーオフ", "when": "12/13(日)", "text": "グループの上位チームによるトーナメント。12/13 に準々決勝・準決勝。", "status": "unverified" },
+      { "name": "決勝", "when": "12/14(月)10:00", "text": "優勝チームが決まります。" }
+    ],
+    "groups": [
+      { "key": "group-sage", "label": "Group Sage" },
+      { "key": "group-brimstone", "label": "Group Brimstone" }
+    ],
+    "teams": [
+      { "name": "ZETA DIVISION", "slug": "zeta-division", "region": "日本", "league": "Pacific", "group": "group-sage", "entry": "招待", "jp": true },
+      { "name": "Sentinels", "region": "アメリカ", "league": "Americas", "group": "group-sage", "entry": "招待" },
+      { "name": "100 Thieves", "region": "アメリカ", "league": "Americas", "group": "group-sage", "entry": "招待", "note": "VCT Americas 2026 王者" },
+      { "name": "LOUD", "region": "ブラジル", "league": "Americas", "group": "group-sage", "entry": "招待", "note": "VALORANT Champions 2026 王者" },
+      { "name": "Shopify Rebellion Black", "region": "アメリカ", "group": "group-sage", "entry": "予選通過", "note": "北米予選から" },
+      { "name": "G2 Esports", "region": "アメリカ", "league": "Americas", "group": "group-brimstone", "entry": "招待", "note": "前回王者" },
+      { "name": "FNATIC", "region": "イギリス", "league": "EMEA", "group": "group-brimstone", "entry": "招待" },
+      { "name": "T1", "slug": "t1", "region": "韓国", "league": "Pacific", "group": "group-brimstone", "entry": "招待" },
+      { "name": "YFP", "region": "アメリカ", "group": "group-brimstone", "entry": "予選通過", "status": "reported", "note": "VLR.gg では招待扱い" },
+      { "name": "ENVY", "region": "アメリカ", "group": "group-brimstone", "entry": "代替出場", "note": "ビザの都合で辞退した NRG の代わりに、北米予選から繰り上げ" }
+    ],
+    "notes": [
+      { "status": "unverified", "text": "プレーオフに進むチーム数と組み合わせは未確定です。ネタ拓は「各グループ上位2チーム」と報じていますが、VLR.gg の日程には準々決勝2試合・準決勝2試合の枠があります。わかり次第トーナメント表を更新します。" },
+      { "status": "unverified", "text": "同じ時刻に複数の試合が行われるため、すべての試合が日本語で配信されるとは限りません。時刻は予定で、前の試合が長引くと遅れます。" },
+      { "status": "reported", "text": "グループ名は、ネタ拓と VLR.gg は ZETA の組を「Group Sage」、FISTBUMP は「Group Brimstone」としています。このページは前の2つに合わせています。" }
+    ],
+    "sources": [
+      { "name": "Red Bull(大会ページ)", "url": "https://www.redbull.com/int-en/events/red-bull-home-ground" },
+      { "name": "ネタ拓:ZETA DIVISION出場、12月11日〜14日に開催", "url": "https://www.negitaku.org/news/n-27990" },
+      { "name": "ネタ拓:形式・グループ・ZETAの日程", "url": "https://www.negitaku.org/news/n-27996" },
+      { "name": "FISTBUMP:日本時間12月11日3時開幕", "url": "https://fistbump-news.jp/article/2026/12/10/3382.html" },
+      { "name": "FISTBUMP:日本語配信・キャスター", "url": "https://fistbump-news.jp/article/2026/12/07/3353.html" },
+      { "name": "VLR.gg:日程", "url": "https://www.vlr.gg/event/matches/3121/red-bull-home-ground-2026/?series_id=all" }
+    ]
+  }
+}
