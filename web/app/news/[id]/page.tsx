@@ -9,10 +9,10 @@ import { Go, Status } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
 import { XWidgets } from '@/components/ui/XWidgets';
 import { NewsEngagement } from '@/components/slots/NewsEngagement';
-import { getNews, getNewsItem, getSiteData } from '@/lib/data';
+import { getNews, getNewsItem, getSiteData, type SiteData } from '@/lib/data';
 import { hasTeamPage, teamName, xImage, xPosts } from '@/lib/derive';
 import { PageCtx } from '@/lib/page';
-import { assetSrc, dotDate, safeUrl, str, sv } from '@/lib/site';
+import { assetSrc, dotDate, safeUrl, SITE, str, sv } from '@/lib/site';
 import type { NewsItem } from '@/lib/types';
 import { isXImage, parseBlock, validImageSrc } from '@/lib/news-body';
 import { storagePublicUrl } from '@/lib/supabase/env';
@@ -28,9 +28,31 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const n = await getNewsItem((await params).id);
+  const [site, n] = await Promise.all([getSiteData(), getNewsItem((await params).id)]);
   if (!n) return {};
-  return { title: `${n.title}｜ニュース`, description: n.summary || n.title };
+  const title = `${n.title}｜ニュース`;
+  const description = n.summary || n.title;
+  const img = shareImage(site, n);
+  if (!img) return { title, description }; // share image: the generated card (opengraph-image.tsx)
+  // The article's own picture as the share image (same order as the card: operator photo > X post image).
+  // An X image is linked straight from pbs.twimg.com, never re-hosted. Setting images here replaces the
+  // generated card, and openGraph / twitter replace the layout's objects, so the shared fields are repeated.
+  const full = `${title}｜${SITE}`;
+  const images = [{ url: img.url, alt: img.alt }];
+  return {
+    title,
+    description,
+    openGraph: { title: full, description, siteName: SITE, locale: 'ja_JP', type: 'website', images },
+    twitter: { card: 'summary_large_image', title: full, description, images },
+  };
+}
+
+function shareImage(site: SiteData, n: NewsItem): { url: string; alt: string } | null {
+  const alt = n.image_alt || `ニュース「${n.title}」の画像`;
+  const own = assetSrc(n.image) || safeUrl(n.image_url);
+  if (own) return { url: own, alt };
+  const xi = xImage(site, n);
+  return xi ? { url: xi.src, alt: xi.alt } : null;
 }
 
 export default async function NewsPage({ params }: { params: Promise<{ id: string }> }) {
