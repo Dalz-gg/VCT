@@ -82,6 +82,35 @@ const ROSTERS: Record<string, [string, string][]> = {
   'murash-gaming': [['HoneyBunny', 'Jett'], ['MrTenzouEz', 'Gekko'], ['Caedye', 'Omen'], ['Seoldam', 'Vyse'], ['Xdll', 'Tejo']],
 };
 
+// [stage, round, slot, label, team1, team2, JST]
+const RBHG: [string, number, number, string, string | null, string | null, string][] = [
+  ['group-sage', 1, 1, '1日目', 'LOUD', 'Sentinels', '2026-12-11T03:00'],
+  ['group-sage', 1, 2, '1日目', 'Shopify Rebellion Black', '100 Thieves', '2026-12-11T03:00'],
+  ['group-sage', 1, 3, '1日目', 'ZETA DIVISION', 'Sentinels', '2026-12-11T06:00'],
+  ['group-sage', 1, 4, '1日目', 'LOUD', '100 Thieves', '2026-12-11T09:00'],
+  ['group-sage', 1, 5, '1日目', 'Shopify Rebellion Black', 'ZETA DIVISION', '2026-12-11T12:00'],
+  ['group-sage', 2, 1, '2日目', 'Shopify Rebellion Black', 'LOUD', '2026-12-12T03:00'],
+  ['group-sage', 2, 2, '2日目', '100 Thieves', 'Sentinels', '2026-12-12T06:00'],
+  ['group-sage', 2, 3, '2日目', 'ZETA DIVISION', 'LOUD', '2026-12-12T09:00'],
+  ['group-sage', 2, 4, '2日目', 'Shopify Rebellion Black', 'Sentinels', '2026-12-12T09:00'],
+  ['group-sage', 2, 5, '2日目', 'ZETA DIVISION', '100 Thieves', '2026-12-12T12:00'],
+  ['group-brimstone', 1, 1, '1日目', 'YFP', 'G2 Esports', '2026-12-11T03:00'],
+  ['group-brimstone', 1, 2, '1日目', 'ENVY', 'FNATIC', '2026-12-11T06:00'],
+  ['group-brimstone', 1, 3, '1日目', 'T1', 'G2 Esports', '2026-12-11T09:00'],
+  ['group-brimstone', 1, 4, '1日目', 'YFP', 'FNATIC', '2026-12-11T09:00'],
+  ['group-brimstone', 1, 5, '1日目', 'ENVY', 'T1', '2026-12-11T12:00'],
+  ['group-brimstone', 2, 1, '2日目', 'FNATIC', 'G2 Esports', '2026-12-12T03:00'],
+  ['group-brimstone', 2, 2, '2日目', 'ENVY', 'YFP', '2026-12-12T03:00'],
+  ['group-brimstone', 2, 3, '2日目', 'T1', 'FNATIC', '2026-12-12T06:00'],
+  ['group-brimstone', 2, 4, '2日目', 'ENVY', 'G2 Esports', '2026-12-12T09:00'],
+  ['group-brimstone', 2, 5, '2日目', 'T1', 'YFP', '2026-12-12T12:00'],
+  ['playoffs', 1, 1, '準々決勝', null, null, '2026-12-13T07:00'],
+  ['playoffs', 1, 2, '準々決勝', null, null, '2026-12-13T08:00'],
+  ['playoffs', 2, 1, '準決勝', null, null, '2026-12-13T09:00'],
+  ['playoffs', 2, 2, '準決勝', null, null, '2026-12-13T12:00'],
+  ['playoffs', 3, 1, '決勝', null, null, '2026-12-14T10:00'],
+];
+
 function build(): LiveStore {
   const tournaments = [
     T({
@@ -89,6 +118,21 @@ function build(): LiveStore {
       tier: 'qualifier', start_date: '2026-11-22', end_date: '2026-12-12', status: 'live', location: 'Playoffs：オンライン / Finals：シアターGロッソ(東京)',
       summary: '優勝した1チームだけが、1月のPacific Kickoff(バンコク)に出場できます。',
       stages: [{ key: 'playoffs', label: 'Playoffs・Finals', format: 'double_elim' }], stream_urls: STREAMS, display_order: 10, is_featured: true,
+    }),
+    T({
+      id: 3, slug: 'red-bull-home-ground-2026', name: 'Red Bull Home Ground 2026', name_ja: 'Red Bull Home Ground 2026', short_name: 'Home Ground',
+      region: 'International', tier: 'offseason', start_date: '2026-12-11', end_date: '2026-12-14', status: 'live', location: 'ロサンゼルス(アメリカ)',
+      summary: 'Red Bull主催の招待制オフシーズン大会。世界の10チームが参加し、日本からはZETA DIVISIONが出場します。',
+      stages: [
+        { key: 'group-sage', label: 'Group Sage', format: 'group' },
+        { key: 'group-brimstone', label: 'Group Brimstone', format: 'group' },
+        { key: 'playoffs', label: 'プレーオフ', format: 'single_elim' },
+      ],
+      stream_urls: [
+        { name: 'Red Bull Gaming JP (Twitch)', platform: 'twitch', url: 'https://www.twitch.tv/redbulljp' },
+        { name: 'Red Bull Gaming JP (YouTube)', platform: 'youtube', url: 'https://www.youtube.com/@RedBullPlay283' },
+      ],
+      display_order: 5, is_featured: true,
     }),
     T({
       id: 2, slug: 'vct-2027-pacific-kickoff', name: 'VCT 2027: Pacific Kickoff', name_ja: 'Pacific Kickoff', short_name: 'Kickoff', region: 'Pacific', tier: 'vct',
@@ -109,6 +153,19 @@ function build(): LiveStore {
       best_of: 3, team1_slug: t1, team2_slug: t2, team1_name: null, team2_name: null, score1: null, score2: null, status: 'upcoming',
       start_time: new Date(start).toISOString(), time_tbd: false, stream_urls: [], vod_urls: [], next_match_id: null, next_match_slot: null,
       loser_next_match_id: null, loser_next_match_slot: null, note: 'サンプル', source: 'manual', source_id: `fixture-${id}`, updated_at: null,
+    });
+  }
+  // Red Bull Home Ground 2026 — same rows as supabase/seed/seed-redbull-home-ground-2026.sql (schedule only, no results)
+  for (const [i, [stage, rnd, slot, label, t1, t2, jst]] of RBHG.entries()) {
+    const slug = (n: string | null) => (n === 'ZETA DIVISION' ? 'zeta-division' : n === 'T1' ? 't1' : null);
+    const po = stage === 'playoffs';
+    const nx = po ? ({ 0: [323, 2], 1: [324, 2], 2: [325, 1], 3: [325, 2] } as Record<number, [number, number]>)[i - 20] : undefined;
+    matches.push({
+      id: 301 + i, tournament_id: 3, stage, round_label: label, bracket_side: po ? 'upper' : null, bracket_round: rnd, bracket_slot: slot, match_number: null,
+      best_of: po ? null : 3, team1_slug: slug(t1), team2_slug: slug(t2), team1_name: t1, team2_name: t2, score1: null, score2: null, status: 'upcoming',
+      start_time: new Date(`${jst}:00+09:00`).toISOString(), time_tbd: false, stream_urls: [], vod_urls: [], next_match_id: nx ? nx[0] : null,
+      next_match_slot: nx ? nx[1] : null, loser_next_match_id: null, loser_next_match_slot: null, note: po ? '対戦カード・形式は未定' : null,
+      source: 'manual', source_id: `fixture-rbhg-${i}`, updated_at: null,
     });
   }
   const mapRows = MAPS.map((r) => [...r] as (typeof MAPS)[number]);

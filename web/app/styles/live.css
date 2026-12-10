@@ -955,3 +955,51 @@ a.mt-name:hover{text-decoration:underline;text-decoration-color:var(--red);text-
   .mt-table thead .mt-ag{font-size:10px;letter-spacing:0}
   .mt-p{min-width:104px;padding-left:10px!important}
 }
+
+/* ---- tournament page: logo, 出場チーム, extra info (data/tournaments.json) ---- */
+.tp-head--logo .wrap{position:relative}
+.tp-logo{position:absolute;right:var(--gutter);bottom:-6px;width:clamp(104px,16vw,188px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.tp-head--logo .tp-title,.tp-head--logo .tp-facts-line,.tp-head--logo .tp-kicker{padding-right:clamp(112px,18vw,210px)}
+.tp-kicker{margin-top:14px;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--red)}
+.tp-kicker + .tp-title{margin-top:4px}
+@media (max-width:767px){
+  .tp-logo{position:static;display:block;width:120px;margin:14px 0 2px}
+  .tp-head--logo .tp-title,.tp-head--logo .tp-facts-line,.tp-head--logo .tp-kicker{padding-right:0}
+}
+.tt-logo{position:absolute;right:16px;top:46px;width:64px;height:auto;opacity:.95;pointer-events:none}
+.tt:has(.tt-logo) .tt-name,.tt:has(.tt-logo) .tt-en{padding-right:72px}
+
+.tpt-blocks{display:grid;gap:40px}
+@media (min-width:1024px){.tpt-blocks{grid-template-columns:1fr 1fr;gap:32px}}
+.tpt-h{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--rule-strong)}
+.tpt-h .en{font-size:clamp(22px,3vw,30px);letter-spacing:.04em}
+.tpt-h small{font-size:12px;font-weight:700;color:var(--sub)}
+.tpt-list{display:grid;gap:8px}
+.tpt{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;min-height:72px;padding:10px 16px 10px 14px;
+  background:rgba(236,232,225,.04);box-shadow:inset 3px 0 0 var(--tc,#8B978F),inset 0 0 0 1px var(--rule);color:var(--cream);text-decoration:none;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);transition:background .2s}
+a.tpt:hover{background:rgba(236,232,225,.09)}
+.tpt.is-jp{background:linear-gradient(90deg,rgba(255,70,85,.16),rgba(255,70,85,.03) 70%);box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 1px rgba(255,70,85,.45)}
+.tpt-main{display:grid;gap:2px;min-width:0}
+.tpt-name{font-size:16px;font-weight:900;line-height:1.35}
+.tpt-reg{font-size:12px;color:var(--sub);letter-spacing:.04em}
+.tpt-note{font-size:12px;line-height:1.5;color:#C9CFCB}
+.tpt-entry{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.tpt-entry::before{content:"";display:none}
+.tpt-entry.is-q{color:#F5C76B}
+.tp-facts > div{grid-template-columns:9.5em 1fr}
+@media (max-width:767px){.tp-facts > div{grid-template-columns:1fr;gap:4px}}
+.tp-facts dd a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.tp-phases{display:grid;gap:0;margin-top:28px;border-top:1px solid var(--rule)}
+.tp-phases li{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.tp-ph-n{font-family:var(--f-display);font-size:22px;line-height:1;color:var(--red)}
+.tp-ph-main b{font-size:15px}
+.tp-ph-main small{margin-left:10px;font-size:12px;color:var(--sub);font-weight:700}
+.tp-ph-t{display:block;margin-top:4px;font-size:14px;line-height:1.7;color:#C9CFCB}
+.tp-notes{display:grid;gap:10px;margin-top:24px;padding:16px 18px;background:rgba(236,232,225,.04);box-shadow:inset 0 0 0 1px var(--rule)}
+.tp-notes li{font-size:13px;line-height:1.75;color:#C9CFCB}
+.tp-notes .status{margin-right:8px}
+.tp-src{margin-top:28px}
+.tp-src ul{display:grid;gap:6px}
+.tp-src a{font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.tp-src a:hover{color:var(--cream)}

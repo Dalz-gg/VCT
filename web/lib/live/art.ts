@@ -17,6 +17,8 @@ const find = (dir: string, name: string | null | undefined): string | null => {
 };
 /** URL of the map image, or null */
 export const mapArt = (name: string | null | undefined) => find('maps', name);
+/** URL of the tournament logo (assets/img/tournaments/<slug letters+digits>.webp|png…), or null */
+export const tournamentArt = (slug: string | null | undefined) => find('tournaments', slug);
 /** URL of the agent icon, or null */
 export const agentArt = (name: string | null | undefined) => find('agents', name);
 /** three letters for the placeholder tile: Sage → SAG, KAY/O → KAY */

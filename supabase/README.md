@@ -16,6 +16,7 @@ setup-0006.sql / setup-0007.sql / setup-0008.sql  それぞれ単独で当てる
 setup-all.sql                         0001〜0008 をまとめたもの(新規プロジェクト用)
 updates/2026-12-08-match-details.sql  0008 + 日本予選 Playoffs 11試合のラウンド経緯・選手スタッツ(出典 Negitaku.org・VLR.gg)
 seed/seed-live.sql                    日本予選 Playoffs・Finals のトーナメント表(14試合、12/2〜12/3 の結果)
+seed/seed-redbull-home-ground-2026.sql  Red Bull Home Ground 2026(グループ2組・プレーオフ、全25試合の日程。結果なし)
 seed/seed.mjs                         data/*.json → teams / news / x_posts に投入
 tests/                                ローカル PostgreSQL での動作テスト(本番では実行しない)
 ```
@@ -77,3 +78,10 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co node scripts/import-negit
 ```
 K/D/A・ラウンド経緯は Negitaku、Rating 以下は VLR.gg。Negitaku の記録が途中までのマップは、VLR の記録が最終スコアと合えばそちらを使います。
 チーム名・マップ名・マップのスコアがこちらのデータと一致しないマップは入れません(警告を表示)。マップ画像・エージェントのアイコンは `assets/img/maps/<名前>.webp`・`assets/img/agents/<名前>.webp`(小文字英数字のみ。例 `sunset.webp`・`kayo.webp`)に置くと自動で使われます。今入っている画像は `node web/scripts/fetch-valorant-art.mjs && node web/scripts/sync-static.mjs` で valorant-api.com から取り込んだもので、新しいエージェント・マップが出たら同じコマンドで追加できます。
+
+### 追加: Red Bull Home Ground 2026
+
+**`seed/seed-redbull-home-ground-2026.sql` を SQL Editor で Run**(何度実行しても大丈夫。管理ページで直した内容は上書きしません)。
+グループ(Group Sage / Group Brimstone)20試合の日本時間の日程と、プレーオフ5試合の枠(準々決勝2・準決勝2・決勝、対戦カード未定)が入ります。
+出場チームの内訳・大会の基本情報・未定事項・出典は `data/tournaments.json`、ロゴは `assets/img/tournaments/redbullhomeground2026.webp` です。
+プレーオフの形式は未発表です。公式の表が出たら /admin/live で対戦カードを入れてください(4チーム制なら準々決勝の2試合を削除)。

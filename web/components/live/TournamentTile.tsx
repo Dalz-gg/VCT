@@ -6,6 +6,7 @@ import type { TournamentSummary } from '@/lib/live/group';
 import { dateRange, shortWhen } from '@/lib/live/time';
 import type { Match, Tournament } from '@/lib/live/types';
 import { tournamentName } from '@/lib/live/view';
+import { tournamentArt } from '@/lib/live/art';
 import { Go } from '../ui/primitives';
 
 const ST: Record<Tournament['status'], string> = { upcoming: '開催前', live: '開催中', finished: '終了' };
@@ -40,6 +41,7 @@ export function MiniBracket({ matches }: { matches: Match[] }) {
 export function TournamentTile({ t, matches, sum, d = 0, big = false }: { t: Tournament; matches: Match[]; sum: TournamentSummary; d?: number; big?: boolean }) {
   const stage = bracketStage(t, matches);
   const name = tournamentName(t);
+  const logo = tournamentArt(t.slug);
   const progress = sum.total ? Math.round((sum.finished / sum.total) * 100) : 0;
   return (
     <Link className={`card tt tt--${t.status}${big ? ' tt--big' : ''} rv`} href={`/live/${t.slug}`} style={{ ['--d' as string]: d }}>
@@ -50,8 +52,9 @@ export function TournamentTile({ t, matches, sum, d = 0, big = false }: { t: Tou
         </span>
         <span className="tt-dates">{dateRange(t.start_date, t.end_date)}</span>
       </span>
+      {logo ? <img className="tt-logo" src={logo} alt="" width={600} height={571} loading="lazy" /> : null}
       <span className="tt-name">{name}</span>
-      {t.name_ja ? <span className="tt-en">{t.name}</span> : null}
+      {t.name_ja && t.name_ja !== t.name ? <span className="tt-en">{t.name}</span> : null}
       {stage ? (
         <span className="tt-mb">
           <MiniBracket matches={stage.matches} />
