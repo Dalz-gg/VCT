@@ -20,6 +20,9 @@ import { ShareButton } from '@/components/ui/ShareButton';
 
 export const dynamicParams = false;
 
+/** Tournament-only team pages are not tinted with a team colour. */
+const NEUTRAL = '#8B978F';
+
 // News comes from Supabase when configured: regenerate at most every 5 minutes (+ revalidatePath from /admin).
 export const revalidate = 300;
 
@@ -342,7 +345,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
 
   const parent = t.event ? t.event.href : isJapan ? '/teams/japan' : pacificOrder(site).some((x) => x.team.slug === t.slug) ? '/teams/pacific' : '/teams';
   return (
-    <SiteShell ctx={ctx} current="teams" parent={parent} leaf={t.name} teamColor={t.team_color ?? ''}>
+    <SiteShell ctx={ctx} current="teams" parent={parent} leaf={t.name} teamColor={t.event ? NEUTRAL : t.team_color ?? ''}>
       {heroHtml}
       {tabsSec}
       {back}
