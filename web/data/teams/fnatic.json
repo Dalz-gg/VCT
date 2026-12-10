@@ -1,0 +1,137 @@
+{
+  "slug": "fnatic",
+  "name": "FNATIC",
+  "name_kana": "フナティック",
+  "short": "FNC",
+  "region": "EMEA",
+  "country": "イギリス",
+  "base": {
+    "text": "イギリス",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/2593/fnatic"
+    ]
+  },
+  "team_color": "#FF5900",
+  "event": {
+    "href": "/live/red-bull-home-ground-2026",
+    "label": "Red Bull Home Ground 2026"
+  },
+  "history": {
+    "text": "FNATICは、イギリス・ロンドンを拠点とする老舗のeスポーツ組織です。VALORANTでもヨーロッパを代表するチームで、2023年からVCT EMEAのパートナーチームです。",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/2593/fnatic"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VCT LOCK//IN São Paulo 2023 優勝",
+      "status": "confirmed",
+      "sources": [
+        "https://liquipedia.net/valorant/FNATIC"
+      ]
+    },
+    {
+      "text": "VALORANT Masters Tokyo 2023 優勝",
+      "status": "confirmed",
+      "sources": [
+        "https://liquipedia.net/valorant/FNATIC"
+      ]
+    },
+    {
+      "text": "Shanghai Esports Masters 2026 優勝(決勝で Bilibili Gaming に 3-2)",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/2593/fnatic"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-12-10",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/2593/fnatic"
+    ],
+    "note": "Red Bull Home Ground 2026 時点の VLR.gg の掲載にもとづきます。選手の国籍・担当ロールはまだ調べていません。",
+    "players": [
+      {
+        "ign": "valyn",
+        "name": "Jacob Batio",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "marteen",
+        "name": "Martin Pátek",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "kaajak",
+        "name": "Kajetan Haremski",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Cloud",
+        "name": "Kirill Nehozhin",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Minny",
+        "name": "Patrik Hušek",
+        "country": null,
+        "role": null,
+        "photo": null
+      }
+    ],
+    "staff": [
+      {
+        "ign": "ANGE1",
+        "name": "Kyrylo Karasov",
+        "role": "ヘッドコーチ(2026年12月就任)"
+      },
+      {
+        "ign": "ShadoW",
+        "name": "Tobias Flodström",
+        "role": "アシスタントコーチ"
+      },
+      {
+        "ign": "CoJo",
+        "name": "Colin Johnson",
+        "role": "マネージャー"
+      }
+    ]
+  },
+  "beginner_tip": {
+    "text": "ヨーロッパの名門。12月の Shanghai Esports Masters を制した勢いのまま参戦します。"
+  },
+  "links": {
+    "official": "https://fnatic.com/",
+    "x": "https://x.com/FNATIC"
+  },
+  "images": {
+    "hero": null,
+    "logo": "assets/img/teams/fnatic/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/fnatic/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "Red Bull Home Ground 2026 に出場するチームとして作成したページです(チーム一覧には載せていません)。"
+  ],
+  "researched_at": "2026-12-10"
+}

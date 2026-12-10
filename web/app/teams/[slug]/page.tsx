@@ -330,13 +330,17 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const back = (
     <Section id="more-teams" tone="dark" cls="sec--tight">
       <div className="btns">
-        <Link className="btn" href={isJapan ? '/teams/japan' : '/teams/pacific'}>← {isJapan ? '日本チーム' : 'Pacific'} 一覧</Link>
+        {t.event ? (
+          <Link className="btn" href={t.event.href}>← {t.event.label}</Link>
+        ) : (
+          <Link className="btn" href={isJapan ? '/teams/japan' : '/teams/pacific'}>← {isJapan ? '日本チーム' : 'Pacific'} 一覧</Link>
+        )}
         <Link className="btn" href="/teams">チームトップ</Link>
       </div>
     </Section>
   );
 
-  const parent = isJapan ? '/teams/japan' : pacificOrder(site).some((x) => x.team.slug === t.slug) ? '/teams/pacific' : '/teams';
+  const parent = t.event ? t.event.href : isJapan ? '/teams/japan' : pacificOrder(site).some((x) => x.team.slug === t.slug) ? '/teams/pacific' : '/teams';
   return (
     <SiteShell ctx={ctx} current="teams" parent={parent} leaf={t.name} teamColor={t.team_color ?? ''}>
       {heroHtml}

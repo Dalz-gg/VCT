@@ -1,0 +1,126 @@
+{
+  "slug": "shopify-rebellion-black",
+  "name": "Shopify Rebellion Black",
+  "name_kana": "ショッピファイ・レベリオン・ブラック",
+  "short": "SRB",
+  "region": "Americas",
+  "country": "アメリカ",
+  "base": {
+    "text": "アメリカ",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/9353/shopify-rebellion-black"
+    ]
+  },
+  "team_color": "#2FD12A",
+  "event": {
+    "href": "/live/red-bull-home-ground-2026",
+    "label": "Red Bull Home Ground 2026"
+  },
+  "history": {
+    "text": "Shopify Rebellion は、カナダのEC企業 Shopify が支援する北米のeスポーツ組織です。Shopify Rebellion Black は北米の Challengers で戦うチームで、2026年12月の北米予選を勝ち抜いてこの大会に出場します。",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/9353/shopify-rebellion-black",
+      "https://en.wikipedia.org/wiki/Shopify_Rebellion"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VCT 2027 Americas Kickoff 北米予選 優勝(決勝で YFP に 3-1、2026年12月6日)",
+      "status": "reported",
+      "sources": [
+        "https://www.vlr.gg/team/9353/shopify-rebellion-black"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-12-10",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/9353/shopify-rebellion-black"
+    ],
+    "note": "Red Bull Home Ground 2026 時点の VLR.gg の掲載にもとづきます。選手の国籍・担当ロールはまだ調べていません。",
+    "players": [
+      {
+        "ign": "Smoke",
+        "name": null,
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "zander",
+        "name": "Alexander Dituri",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Kyu",
+        "name": "Mirel Braco Hrustemovic",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "NiSMO",
+        "name": "Marc-Andre Tayar",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Boni",
+        "name": null,
+        "country": null,
+        "role": null,
+        "photo": null
+      }
+    ],
+    "staff": [
+      {
+        "ign": "effys",
+        "name": "Loic Sauvageau",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "oderus",
+        "name": "Chad Miller",
+        "role": "アシスタントコーチ"
+      },
+      {
+        "ign": "lyka",
+        "name": "Angelika Alda",
+        "role": "マネージャー"
+      }
+    ]
+  },
+  "beginner_tip": {
+    "text": "北米予選の優勝チーム。ZETA とは 12/11(金)12:00 に対戦します。"
+  },
+  "links": {
+    "official": "https://shopifyrebellion.gg/",
+    "x": "https://x.com/SRVAL"
+  },
+  "images": {
+    "hero": null,
+    "logo": "assets/img/teams/shopify-rebellion-black/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/shopify-rebellion-black/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "Red Bull Home Ground 2026 に出場するチームとして作成したページです(チーム一覧には載せていません)。",
+    "ロスターは情報源によって食い違いがあります(NaturE・satellite・exa を挙げるサイトもあります)。ここでは北米予選の時点の VLR.gg の掲載に合わせています。",
+    "Smoke・Boni の本名は確認できていません。"
+  ],
+  "researched_at": "2026-12-10"
+}

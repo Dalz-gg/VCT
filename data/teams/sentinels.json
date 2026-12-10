@@ -1,0 +1,138 @@
+{
+  "slug": "sentinels",
+  "name": "Sentinels",
+  "name_kana": "センチネルズ",
+  "short": "SEN",
+  "region": "Americas",
+  "country": "アメリカ",
+  "base": {
+    "text": "アメリカ",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/2/sentinels"
+    ]
+  },
+  "team_color": "#CE0037",
+  "event": {
+    "href": "/live/red-bull-home-ground-2026",
+    "label": "Red Bull Home Ground 2026"
+  },
+  "history": {
+    "text": "Sentinelsは、アメリカ・ロサンゼルスを拠点とするチームです。VALORANTの初期から北米を代表する人気チームで、2023年からVCT Americasのパートナーチームです。",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/2/sentinels"
+    ]
+  },
+  "achievements": [
+    {
+      "text": "VALORANT Masters Reykjavík 2021 優勝",
+      "status": "confirmed",
+      "sources": [
+        "https://liquipedia.net/valorant/Sentinels"
+      ]
+    },
+    {
+      "text": "VALORANT Masters Madrid 2024 優勝",
+      "status": "confirmed",
+      "sources": [
+        "https://liquipedia.net/valorant/Sentinels"
+      ]
+    }
+  ],
+  "roster": {
+    "as_of": "2026-12-10",
+    "status": "reported",
+    "sources": [
+      "https://www.vlr.gg/team/2/sentinels"
+    ],
+    "note": "Red Bull Home Ground 2026 時点の VLR.gg の掲載にもとづきます。選手の国籍・担当ロールはまだ調べていません。",
+    "players": [
+      {
+        "ign": "johnqt",
+        "name": "Mohamed Amine Ouarid",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "keiko",
+        "name": "Georgio Sanassy",
+        "country": null,
+        "role": null,
+        "photo": null,
+        "note": "2026年11月に加入"
+      },
+      {
+        "ign": "OXY",
+        "name": "Francis Hoang",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "brawk",
+        "name": "Brock Somerhalder",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "canezerra",
+        "name": "Alex Banyasz",
+        "country": null,
+        "role": null,
+        "photo": null
+      },
+      {
+        "ign": "Zellsis",
+        "name": "Jordan Montemurro",
+        "country": null,
+        "role": "控え(Sub)",
+        "photo": null
+      }
+    ],
+    "staff": [
+      {
+        "ign": "Ewok",
+        "name": "Marthinus Jacobus Van Der Walt",
+        "role": "ヘッドコーチ"
+      },
+      {
+        "ign": "GUNTER",
+        "name": "Luke Clives",
+        "role": "アシスタントコーチ"
+      },
+      {
+        "ign": "Zyto",
+        "name": "Bryan Ybanez",
+        "role": "マネージャー"
+      }
+    ]
+  },
+  "beginner_tip": {
+    "text": "Masters を2度制した北米の人気チーム。ZETA の初戦の相手です(12/11 6:00)。"
+  },
+  "links": {
+    "official": "https://sentinels.gg/",
+    "x": "https://x.com/Sentinels"
+  },
+  "images": {
+    "hero": null,
+    "logo": "assets/img/teams/sentinels/logo.png"
+  },
+  "image_credits": [
+    {
+      "file": "assets/img/teams/sentinels/logo.png",
+      "source_url": null,
+      "author": "",
+      "license": "運営提供",
+      "license_url": null,
+      "provided_by_owner": true
+    }
+  ],
+  "open_questions": [
+    "Red Bull Home Ground 2026 に出場するチームとして作成したページです(チーム一覧には載せていません)。"
+  ],
+  "researched_at": "2026-12-10"
+}
