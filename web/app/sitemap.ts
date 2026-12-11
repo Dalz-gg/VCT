@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     u('/teams/pacific', { changeFrequency: 'weekly', priority: 0.7 }),
     u('/teams/japan', { changeFrequency: 'weekly', priority: 0.7 }),
     u('/champions', { changeFrequency: 'monthly', priority: 0.6 }),
+    u('/community', { changeFrequency: 'hourly', priority: 0.5 }),
     u('/terms', { changeFrequency: 'yearly', priority: 0.2 }),
     u('/privacy', { changeFrequency: 'yearly', priority: 0.2 }),
   ];

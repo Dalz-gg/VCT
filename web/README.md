@@ -95,6 +95,9 @@ mounted would duplicate in-page anchor ids. Revisit when Supabase data becomes d
 | `NEXT_PUBLIC_OPERATOR_DISCORD` | optional | operator's Discord shown on /privacy, /terms | generic 「運営者の Discord」 |
 | `DEV_ADMIN_BYPASS=1`, `DEV_ENGAGEMENT_FIXTURE=1`, `DEV_LIVE_FIXTURE=1` | `next dev` only | fake admin / sample comments / sample LIVE data (lib/live/fixture.ts) for local work & screenshots; ignored when `NODE_ENV=production` | — |
 | `INGEST_ENABLED=1` | server | turns on `POST /api/ingest/upsert` (also needs `CRON_SECRET`) | the route answers 404 |
+| `COMMUNITY_SYNC_SECRET` | server | bearer token the Discord bot sends to `POST /api/v1/community/snapshot` (16+ characters; the bot's `VCTFAN_SYNC_SECRET`) | the route answers 503 and writes nothing |
+| `COMMUNITY_GUILD_ID` | server, optional | which synced Discord server /community and /me show | the most recently synced one |
+| `DEV_COMMUNITY_FIXTURE=1` (`hidden` / `outside` / `empty` / `missing`) | `next dev` only | sample community ranking / my page (lib/community/fixture.ts); ignored when `NODE_ENV=production` | — |
 
 ## Supabase (P0 step 2 + P1)
 
@@ -195,6 +198,17 @@ app/admin/live/**        admin (actions.ts = Server Actions)
 app/api/live/status      { live: n } for the red dot (CDN cache 20 s)
 app/api/ingest/upsert    POST, Bearer CRON_SECRET, INGEST_ENABLED=1 only
 app/styles/live.css      LIVE + admin LIVE styles (site.css tokens)
+```
+
+Community (Discord bot stats, supabase/migrations/0009_community.sql):
+
+```
+app/api/v1/community/snapshot  POST, Bearer COMMUNITY_SYNC_SECRET: the bot's full snapshot of one server → community_guilds /
+                               community_members (service role; members missing from the snapshot are deleted)
+lib/community/validate.ts      pure: snapshot validation (the API contract) + row mapping
+lib/community/auth.ts          pure: constant-time bearer check     lib/community/ranking.ts  pure: boards, ranks, thresholds
+lib/community/data.ts          reads (public view community_ranking for /community, own row via RLS for /me); never throws
+app/community                  ranking (ISR 60 s + revalidatePath after each sync)    app/me  my page + ランキングに表示する
 ```
 
 | route | rendering | refresh |

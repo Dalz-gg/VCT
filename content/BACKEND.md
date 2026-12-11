@@ -22,6 +22,7 @@ data/ content/      既存の静的サイトのデータ・原稿(移行元。�
 - `ADMIN_DISCORD_IDS`(カンマ区切り。管理ページに入れる Discord ユーザーID)
 - `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`(ログインなしコメントのボット判定)
 - `CRON_SECRET`(定期実行エンドポイントの保護)
+- `COMMUNITY_SYNC_SECRET`(Discord BOT → `POST /api/v1/community/snapshot` の Bearer トークン。BOT 側は `VCTFAN_SYNC_SECRET`)。任意: `COMMUNITY_GUILD_ID`
 - `IP_HASH_SALT`
 - 任意: `NG_WORDS`(追加のNGワード、カンマ区切り)、`NEXT_PUBLIC_OPERATOR_DISCORD`(プライバシーポリシーに出す運営者の連絡先)
 環境変数が無いときもビルドと表示は通ること(ログイン・コメント等は「準備中」表示にフォールバック)。

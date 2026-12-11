@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Contact, LegalPage } from '@/components/legal/LegalPage';
 
 export const metadata: Metadata = { title: 'プライバシーポリシー', description: 'VCT FAN が保存する情報と、その使い道・保存期間・削除の依頼方法。' };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage path="/privacy" en="Privacy" title="プライバシーポリシー" updated="2026年12月4日">
-      <p className="lead">VCT FAN(以下「本サイト」)は、ログイン・いいね・コメントのために、必要な情報だけを保存します。</p>
+    <LegalPage path="/privacy" en="Privacy" title="プライバシーポリシー" updated="2026年12月11日">
+      <p className="lead">VCT FAN(以下「本サイト」)は、ログイン・いいね・コメントと、Discord サーバーのコミュニティ機能のために、必要な情報だけを保存します。</p>
 
       <h2>保存する情報</h2>
       <dl className="legal-dl">
@@ -18,13 +19,23 @@ export default function PrivacyPage() {
         <dd>連続投稿や荒らしを防ぐため、コメント投稿時の IP アドレスを、元に戻せない形(秘密の値を加えた SHA-256 ハッシュ)にして保存します。IP アドレスそのものは保存しません。<b>ハッシュ値は30日後に自動で消去</b>します。</dd>
         <dt>Cookie</dt>
         <dd>ログイン状態を保つための Cookie と、ログインなしのいいね・グッド・通報を「1つの端末で1回」にするためのランダムな文字列(端末キー)を保存します。端末キーから個人はわかりません。</dd>
+        <dt>Discord サーバーのコミュニティ成績</dt>
+        <dd>VCT FAN の Discord サーバーのボットから、メンバーの Discord ユーザーID・サーバーでの表示名・アイコン画像のURL・レベル・XP・DP(サーバー内のポイント)・メッセージ数・ボイスの時間・実績・試合予想の成績を、約10分ごとに受け取って保存します。</dd>
         <dt>ボット判定</dt>
         <dd>ログインなしのコメントでは、Cloudflare Turnstile によるボット判定を行うことがあります。その際、判定に必要な情報が Cloudflare に送られます。</dd>
       </dl>
 
+      <h2>コミュニティランキングでの公開</h2>
+      <p>
+        <Link href="/community">コミュニティランキング</Link>に名前・アイコン・成績が載るのは、<b>本サイトに Discord でログインし、マイページの「ランキングに表示する」がオンの人だけ</b>です(ログインすると最初はオンになっています)。
+        オフにするとランキングから外れ、マイページで自分の成績だけを見られます。サーバーに参加しているだけでログインしていない人の名前・アイコン・成績は、どのページにも公開しません。
+        ボットから届くデータに含まれなくなった人(サーバーを抜けた人など)の成績は、次の同期で消去します。
+      </p>
+
       <h2>使い道</h2>
       <ul>
         <li>ログイン、コメント・いいねの表示と管理のため</li>
+        <li>マイページとコミュニティランキングで、Discord サーバーでの成績を表示するため</li>
         <li>荒らし・スパム・なりすましを防ぐため</li>
       </ul>
       <p>法令にもとづく場合を除き、保存した情報を第三者に売ったり渡したりしません。データは Supabase(データベース・ログイン)と Vercel(サイトの配信)に保存・処理を委託しています。ニュースに埋め込む X(旧Twitter)の投稿は、X のサーバーから読み込まれます。</p>
@@ -33,6 +44,7 @@ export default function PrivacyPage() {
       <ul>
         <li>IP アドレスのハッシュ値：30日(毎晩、30日を過ぎたものを消去)</li>
         <li>コメント・いいね・プロフィール：削除の依頼があるまで、またはサイトの運営を終えるまで</li>
+        <li>コミュニティの成績：ボットのデータに含まれているあいだ(含まれなくなった次の同期で消去)</li>
       </ul>
 
       <h2>削除・確認の依頼</h2>

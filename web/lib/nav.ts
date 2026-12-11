@@ -5,7 +5,7 @@
 
 export type NavItem = [href: string, label: string, short: string, desc: string];
 export type Chapter = [id: string, label: string, desc: string, en: string];
-export type SectionKey = 'home' | 'format' | 'live' | 'teams' | 'japan' | 'news';
+export type SectionKey = 'home' | 'format' | 'live' | 'teams' | 'japan' | 'news' | 'community';
 export interface NavGroup {
   key: SectionKey;
   en: string;
@@ -58,6 +58,13 @@ export const MENU: NavGroup[] = [
     ],
   },
   { key: 'news', en: 'News', jp: 'ニュース', href: '/news', items: [['/news', 'ニュース一覧', '一覧', '公式発表・移籍・大会のニュース']] },
+  {
+    key: 'community', en: 'Community', jp: 'コミュニティ', href: '/community',
+    items: [
+      ['/community', 'コミュニティランキング', 'ランキング', 'Discord サーバーのレベル・DP・試合予想の順位'],
+      ['/me', 'マイページ', 'マイページ', '自分のレベル・実績・予想成績と、表示の設定'],
+    ],
+  },
 ];
 
 export const HEAD_LINKS: [string, string, SectionKey][] = [
@@ -66,6 +73,7 @@ export const HEAD_LINKS: [string, string, SectionKey][] = [
   ['/teams', 'チーム', 'teams'],
   ['/japan', '日本', 'japan'],
   ['/news', 'ニュース', 'news'],
+  ['/community', 'ランキング', 'community'],
 ];
 
 // Mobile tab bar: 5 items max. 日本 moved to the menu / header (P3): LIVE is what people open during events,

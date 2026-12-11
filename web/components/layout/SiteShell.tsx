@@ -165,6 +165,12 @@ const TAB_ICONS: Record<SectionKey, ReactNode> = {
       <circle cx="12" cy="12" r="3.3" />
     </>
   ),
+  community: (
+    <>
+      <path d="M3.5 20.5h17" />
+      <path d="M9 20.5V9h6v11.5M4.5 20.5V13.5H9M15 20.5v-9h4.5v9" />
+    </>
+  ),
   news: (
     <>
       <path d="M4 5h12.5v15H6.5A2.5 2.5 0 0 1 4 17.5z" />

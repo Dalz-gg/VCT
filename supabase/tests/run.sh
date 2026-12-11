@@ -32,3 +32,10 @@ createdb "$DB"
 for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
 "${PSQL[@]}" -d "$DB" -f "$DIR/tests/live_test.sql"
 dropdb "$DB"
+
+# Fourth run: community stats (0009) — re-runnable migration, ranking privacy (view), RLS / grants.
+createdb "$DB"
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/stubs.sql"
+for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/community_test.sql"
+dropdb "$DB"
