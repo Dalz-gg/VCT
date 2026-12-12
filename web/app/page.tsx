@@ -1,4 +1,4 @@
-// HOME — hero (NEXT / LIVE status + link to the featured bracket), 4 entrances, matches strip, world champion, latest news,
+// HOME — hero (copy + image editable in /admin/site, NEXT / LIVE status, featured bracket, マイページ card), 4 entrances, matches strip, world champion, latest news,
 // team logo marquee, key dates, community band. Data: site JSON / Supabase news + the LIVE layer
 // (Supabase or nothing). ISR every 60 s so the LIVE / next-match bits stay fresh.
 /* eslint-disable @next/next/no-img-element */
@@ -14,7 +14,10 @@ import { newsCard } from '@/components/ui/cards';
 import { IconDiscord, IconYouTube } from '@/components/ui/icons';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
-import { getFormat, getSiteData, getSiteSettings } from '@/lib/data';
+import { HeroCopy } from '@/components/home/HeroCopy';
+import { HomeMeCard } from '@/components/home/HomeMeCard';
+import { getFormat, getHomeTop, getSiteData } from '@/lib/data';
+import { HERO_ASSETS } from '@/lib/site-settings';
 import { storagePublicUrl } from '@/lib/supabase/env';
 import { japanTeams, pacificOrder, teamLogoFile } from '@/lib/derive';
 import { HOME_IMG, JAPAN_IMG, keyDates, nextKeyDate, shortRange, type HomeImage, type KeyDate } from '@/lib/home';
@@ -61,7 +64,7 @@ const SITE_LD = {
 };
 
 export default async function HomePage() {
-  const [site, fmt, ov, settings] = await Promise.all([getSiteData(), getFormat(), getLiveOverview(), getSiteSettings()]);
+  const [site, fmt, ov, { top }] = await Promise.all([getSiteData(), getFormat(), getLiveOverview(), getHomeTop()]);
   const ctx = new PageCtx('/', site);
   const now = Date.now();
   ctx.src(site.partners?.sources);
@@ -146,17 +149,29 @@ export default async function HomePage() {
       </Link>
     ) : null;
 
-  // top image: the one set in /admin/site, else the built-in trophy photo (portrait crop on phones)
-  const custom = settings.home_hero;
-  if (custom) ctx.credit(custom.credit);
-  const heroMedia = custom ? (
-    <img src={storagePublicUrl(custom.path) || undefined} alt={custom.alt} fetchPriority="high" style={{ objectPosition: `${custom.focus_x}% ${custom.focus_y}%` }} />
-  ) : (
-    <picture className="h-hero-trophy">
-      <source media="(max-width: 767px)" srcSet={HOME_IMG.trophy.portrait.src} width={HOME_IMG.trophy.portrait.w} height={HOME_IMG.trophy.portrait.h} />
-      {homeImg(ctx, HOME_IMG.trophy, { eager: true, sizes: '100vw' })}
-    </picture>
-  );
+  // top image + copy: set in /admin/site (lib/site-settings.ts), else the built-in trophy photo (portrait crop on phones)
+  const im = top.image;
+  let heroMedia: ReactNode;
+  if (im.kind === 'upload') {
+    ctx.credit(im.credit);
+    heroMedia = <img src={storagePublicUrl(im.path) || undefined} alt={im.alt} fetchPriority="high" style={{ objectPosition: `${im.focus_x}% ${im.focus_y}%` }} />;
+  } else if (im.id === 'trophy') {
+    heroMedia = (
+      <picture className="h-hero-trophy">
+        <source media="(max-width: 767px)" srcSet={HOME_IMG.trophy.portrait.src} width={HOME_IMG.trophy.portrait.w} height={HOME_IMG.trophy.portrait.h} />
+        {homeImg(ctx, HOME_IMG.trophy, { eager: true, sizes: '100vw' })}
+      </picture>
+    );
+  } else {
+    const a = HERO_ASSETS[im.id].img;
+    ctx.credit(a.credit);
+    heroMedia = (
+      <img
+        src={a.src} srcSet={a.srcSet} sizes={a.srcSet ? '100vw' : undefined} width={a.w} height={a.h} alt={a.alt}
+        fetchPriority="high" style={{ objectPosition: `${im.focus_x}% ${im.focus_y}%` }}
+      />
+    );
+  }
   const hero = (
     <section className="h-hero" aria-labelledby="h-hero-t">
       <div className="h-hero-media">
@@ -166,29 +181,11 @@ export default async function HomePage() {
       </div>
       <div className="h-hero-slash" aria-hidden="true" />
       <div className="wrap h-hero-inner">
-        <div className="h-hero-copy">
-          <p className="h-hero-kicker ld" style={sv({ '--i': 0 })}>
-            {vMark('h-v')}
-            <span>Unofficial Fan Guide</span>
-            <span className="h-hero-season">VCT 2027</span>
-          </p>
-          <h1 className="h-hero-title" id="h-hero-t">
-            <span className="h-line"><span className="ld-rise" style={sv({ '--i': 1 })}>VCTを</span></span>
-            <span className="h-line"><span className="ld-rise" style={sv({ '--i': 2 })}>もっと気軽に。</span></span>
-            <span className="h-line"><span className="ld-rise r" style={sv({ '--i': 3 })}>もっと楽しく。</span></span>
-          </h1>
-          <p className="h-hero-lead ld" style={sv({ '--i': 4 })}><span className="nw">VALORANTの世界大会を、</span><span className="nw">はじめての人にもひと目で。</span></p>
-          <div className="btns ld" style={sv({ '--i': 5 })}>
-            <Link className="btn btn--solid" href="/format">VCTのしくみ <Arrow /></Link>
-            <a className="btn btn--discord" href={COMMUNITY.discord} target="_blank" rel="noopener">
-              <IconDiscord size={20} />
-              Discordに参加
-            </a>
-          </div>
-        </div>
+        <HeroCopy top={top} mark={vMark('h-v')} />
         <div className="h-side">
           {nextCard}
           {bracketLink}
+          <HomeMeCard style={sv({ '--i': 8 })} />
         </div>
       </div>
       <a className="h-scroll" href="#explore" aria-label="4つの入口へ">

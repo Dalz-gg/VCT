@@ -100,6 +100,7 @@ mounted would duplicate in-page anchor ids. Revisit when Supabase data becomes d
 | `DEV_COMMUNITY_FIXTURE=1` (`hidden` / `outside` / `empty` / `missing`) | `next dev` only | sample community ranking / my page (lib/community/fixture.ts); ignored when `NODE_ENV=production` | — |
 | `BOT_API_URL`, `BOT_API_SECRET` | server only | the community bot's member API (`/api/site/v1/*`, lib/bot/client.ts): profile card, daily reward, shop, customize, my data on /me…; the secret is the bot's `SITE_API_SECRET` (16+ characters) | those parts show a 「準備中」 / offline notice; /me still shows the synced snapshot |
 | `DEV_BOT_FIXTURE=1` (`fresh` / `offline`) | `next dev` only | sample bot member API (lib/bot/fixture.ts) for the member pages; ignored when `NODE_ENV=production` | — |
+| `DEV_SITE_FIXTURE=1` | `next dev` only | /admin/site (トップ画面) saves into the dev server's memory instead of Supabase (lib/data/settings.ts); ignored when `NODE_ENV=production` | — |
 
 ## Supabase (P0 step 2 + P1)
 
