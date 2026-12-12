@@ -7,6 +7,11 @@ import { relTime } from '@/lib/time';
 
 export const n = (x: number) => x.toLocaleString('ja-JP');
 
+/** FAN Point(FP)のコイン。Discord ボットの絵文字と同じ絵柄 */
+export function FpCoin() {
+  return <img className="cm-fp" src="/assets/img/community/fp-coin.png" alt="" width={128} height={128} />;
+}
+
 export const BOARDS: { key: BoardKey; en: string; jp: string; lead: string }[] = [
   { key: 'level', en: 'Level', jp: 'レベル', lead: 'チャットとボイスで貯まる XP のレベル順。' },
   { key: 'dp', en: 'FP', jp: 'FP', lead: 'FAN Point(サーバー内のポイント)の多い順。' },
@@ -20,7 +25,7 @@ export function boardValue(m: RankMember, key: BoardKey): { main: ReactNode; sub
     case 'level':
       return { main: <><small>LV</small>{m.level}</>, sub: `${n(m.xp)} XP` };
     case 'dp':
-      return { main: <>{n(m.dp)}<small>FP</small></>, sub: `LV ${m.level}` };
+      return { main: <><FpCoin />{n(m.dp)}<small>FP</small></>, sub: `LV ${m.level}` };
     case 'accuracy':
       return { main: pct(accuracy(m)), sub: `${n(m.pred_correct)} / ${n(m.pred_total)} 的中` };
     case 'streak':

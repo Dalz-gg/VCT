@@ -3,7 +3,7 @@
 // Below: settings — 「ランキングに表示する」, 推しチーム, いいねした記事, admin link, logout. Dynamic (cookies).
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatDuration, n, signed, Stat, SyncTime, XpBar } from '@/components/community/bits';
+import { formatDuration, FpCoin, n, signed, Stat, SyncTime, XpBar } from '@/components/community/bits';
 import { FavTeamForm } from '@/components/account/FavTeamForm';
 import { LoginButton } from '@/components/account/LoginButton';
 import { RankingSwitch } from '@/components/account/RankingSwitch';
@@ -131,7 +131,7 @@ function CommunityProfile({ c, self }: { c: MyCommunity; self: MemberRow }) {
           <XpBar level={self.level} xpInLevel={self.xp_in_level} xpNeeded={self.xp_needed} xp={self.xp} />
         </div>
         <dl className="cm-stats cm-card">
-          <Stat label="FP" value={n(self.dp)} note="FAN Point" />
+          <Stat label="FP" value={<><FpCoin />{n(self.dp)}</>} note="FAN Point" />
           <Stat label="メッセージ" value={n(self.messages)} unit="件" />
           <Stat label="ボイス" value={n(Math.floor(self.vc_seconds / 3600))} unit={`時間${Math.floor(self.vc_seconds / 60) % 60 ? ` ${Math.floor(self.vc_seconds / 60) % 60}分` : ''}`} note={self.vc_seconds < 3600 ? formatDuration(self.vc_seconds) : undefined} />
           <Stat label="デイリー連続" value={n(self.daily_streak)} unit="日" />
