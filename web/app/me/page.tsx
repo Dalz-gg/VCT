@@ -1,177 +1,30 @@
-// /me — my page. Top: the viewer's community profile from the Discord bot (level / XP, FP, ranks, prediction record,
-// achievements, title, last sync) when their Discord account is in the synced data; otherwise how to get there.
+// /me — my page. Top: the viewer's community profile. When the bot's member API answers (lib/bot/client.ts): the
+// profile card, FP balance, daily reward and links to ショップ / 着せ替え / マイデータ, with live stats. Otherwise a
+// notice and the last synced snapshot (level / XP, FP, ranks, prediction record, achievements), or how to get there.
 // Below: settings — 「ランキングに表示する」, 推しチーム, いいねした記事, admin link, logout. Dynamic (cookies).
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatDuration, FpCoin, n, signed, Stat, SyncTime, XpBar } from '@/components/community/bits';
+import { SyncTime } from '@/components/community/bits';
 import { FavTeamForm } from '@/components/account/FavTeamForm';
 import { LoginButton } from '@/components/account/LoginButton';
 import { RankingSwitch } from '@/components/account/RankingSwitch';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { DailyPanel } from '@/components/member/DailyPanel';
+import { BotNotice, loadBotMe, MeQuick, memberRowFromBot } from '@/components/member/frame';
+import { ProfileCard } from '@/components/member/ProfileCard';
+import { CommunityProfile, NotInCommunity } from '@/components/member/Snapshot';
+import { WalletBalance, WalletFp, WalletProvider } from '@/components/member/wallet';
 import { Avatar } from '@/components/ui/Avatar';
-import { IconCheck, IconDiscord } from '@/components/ui/icons';
-import { getViewer, type Viewer } from '@/lib/auth';
-import { getMyCommunity, selfRankMember, type MyCommunity } from '@/lib/community/data';
-import { accuracy, boardSize, groupAchievements, MIN_PICKS, pct, rankOf, type BoardKey } from '@/lib/community/ranking';
-import type { MemberRow } from '@/lib/community/types';
+import { getViewer } from '@/lib/auth';
+import { getMyCommunity } from '@/lib/community/data';
 import { getSiteData } from '@/lib/data';
 import { PageCtx } from '@/lib/page';
-import { COMMUNITY, dotDate } from '@/lib/site';
+import { dotDate } from '@/lib/site';
 import { devAdminBypass, hasSupabase } from '@/lib/supabase/env';
 import { createServerSupabase } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'マイページ', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
-
-const RANKS: { key: BoardKey; label: string }[] = [
-  { key: 'level', label: 'レベル' },
-  { key: 'dp', label: 'FP' },
-  { key: 'accuracy', label: '予想的中率' },
-  { key: 'streak', label: '連続的中' },
-];
-
-function Ranks({ c, self }: { c: MyCommunity; self: MemberRow }) {
-  const me = selfRankMember(self, c.selfKey || 'self');
-  return (
-    <div className="cm-block">
-      <div className="cm-block-head">
-        <h3><span className="en">Rank</span>順位</h3>
-        <Link className="link-arrow" href="/community">ランキングを見る <span className="arrow" aria-hidden="true">→</span></Link>
-      </div>
-      <ul className="cm-ranks">
-        {RANKS.map(({ key, label }) => {
-          const r = rankOf(c.members, me, key);
-          return (
-            <li key={key} className="cm-rk">
-              <span className="cm-rk-l">{label}</span>
-              {r ? (
-                <>
-                  <b className="cm-rk-n"><small>#</small>{r}</b>
-                  <span className="cm-rk-of">{n(boardSize(c.members, me, key))}人中</span>
-                </>
-              ) : (
-                <>
-                  <b className="cm-rk-n cm-rk-n--none">–</b>
-                  <span className="cm-rk-of">{key === 'accuracy' ? `予想${MIN_PICKS}回から` : '的中すると対象'}</span>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {c.visible === false ? (
-        <p className="cm-note">いまはランキングに表示していません。ここの順位は、表示した場合の順位です。</p>
-      ) : null}
-    </div>
-  );
-}
-
-function Predictions({ self }: { self: MemberRow }) {
-  const has = self.pred_total > 0;
-  return (
-    <div className="cm-block">
-      <div className="cm-block-head">
-        <h3><span className="en">Predictions</span>試合予想</h3>
-      </div>
-      {has ? (
-        <div className="cm-pred">
-          <div className="cm-pred-main">
-            <span className="cm-pred-l">的中率</span>
-            <b>{pct(accuracy(self))}</b>
-            <span className="cm-pred-sub">{n(self.pred_correct)} / {n(self.pred_total)} 的中</span>
-          </div>
-          <dl className="cm-stats cm-stats--pred">
-            <Stat label="いまの連続的中" value={self.pred_current_streak} unit="連続" />
-            <Stat label="最高連続的中" value={self.pred_best_streak} unit="連続" />
-            <Stat label="予想の収支" value={signed(self.pred_profit)} unit="FP" />
-          </dl>
-        </div>
-      ) : (
-        <p className="cm-empty">まだ予想の記録がありません。Discord サーバーの試合予想に参加すると、ここに成績が出ます。</p>
-      )}
-    </div>
-  );
-}
-
-function Achievements({ self }: { self: MemberRow }) {
-  const groups = groupAchievements(self.achievements);
-  return (
-    <div className="cm-block">
-      <div className="cm-block-head">
-        <h3><span className="en">Achievements</span>実績<span className="cm-block-count">{self.achievements.length}</span></h3>
-      </div>
-      {groups.length ? (
-        <div className="cm-ach">
-          {groups.map((g) => (
-            <section key={g.category} className="cm-ach-g" aria-label={g.category}>
-              <h4>{g.category}<span>{g.items.length}</span></h4>
-              <ul>
-                {g.items.map((a) => (
-                  <li key={a.id}>
-                    <IconCheck size={14} />
-                    {a.name}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <p className="cm-empty">まだ実績はありません。</p>
-      )}
-    </div>
-  );
-}
-
-function CommunityProfile({ c, self }: { c: MyCommunity; self: MemberRow }) {
-  return (
-    <>
-      <div className="cm-dash">
-        <div className="cm-card cm-card--level">
-          <XpBar level={self.level} xpInLevel={self.xp_in_level} xpNeeded={self.xp_needed} xp={self.xp} />
-        </div>
-        <dl className="cm-stats cm-card">
-          <Stat label="FP" value={<><FpCoin />{n(self.dp)}</>} note="FAN Point" />
-          <Stat label="メッセージ" value={n(self.messages)} unit="件" />
-          <Stat label="ボイス" value={n(Math.floor(self.vc_seconds / 3600))} unit={`時間${Math.floor(self.vc_seconds / 60) % 60 ? ` ${Math.floor(self.vc_seconds / 60) % 60}分` : ''}`} note={self.vc_seconds < 3600 ? formatDuration(self.vc_seconds) : undefined} />
-          <Stat label="デイリー連続" value={n(self.daily_streak)} unit="日" />
-        </dl>
-      </div>
-      <Ranks c={c} self={self} />
-      <Predictions self={self} />
-      <Achievements self={self} />
-    </>
-  );
-}
-
-function NotInCommunity({ c, v }: { c: MyCommunity; v: Viewer }) {
-  const soon = c.state === 'off' || c.state === 'missing';
-  return (
-    <div className="cm-join">
-      <p className="cm-join-en en" aria-hidden="true">Community</p>
-      <h3>{soon ? 'コミュニティの成績は準備中です' : 'コミュニティの成績はまだありません'}</h3>
-      {soon ? (
-        <p>VCT FAN の Discord サーバーでのレベル・FP・実績・試合予想の成績が、ここに表示されるようになります。</p>
-      ) : c.state === 'error' ? (
-        <p>読み込めませんでした。しばらくしてから開き直してください。</p>
-      ) : !v.discordId && !v.dev ? (
-        <p>Discord アカウントを確認できませんでした。いちどログアウトして、Discord でログインし直してください。</p>
-      ) : (
-        <p>
-          VCT FAN の Discord サーバーに参加して、チャット・ボイス・試合予想をすると、ここにレベル・FP・実績・予想の成績が表示されます。
-          反映はおよそ10分ごとです。
-        </p>
-      )}
-      <div className="btns">
-        <a className="btn btn--sm btn--solid" href={COMMUNITY.discord} rel="noopener">
-          <IconDiscord size={16} />
-          Discord サーバーに参加
-        </a>
-        <Link className="btn btn--sm" href="/community">ランキングを見る <span className="arrow" aria-hidden="true">→</span></Link>
-      </div>
-    </div>
-  );
-}
 
 export default async function MePage() {
   const site = await getSiteData();
@@ -210,8 +63,9 @@ export default async function MePage() {
     );
   } else {
     let liked: { id: string; title: string; date: string }[] = [];
-    const [c] = await Promise.all([
+    const [c, bot] = await Promise.all([
       getMyCommunity(v),
+      loadBotMe(v),
       (async () => {
         if (!v.id) return;
         const sb = await createServerSupabase();
@@ -220,30 +74,56 @@ export default async function MePage() {
         liked = ((data || []) as { news_id: string }[]).map((r) => byId.get(r.news_id)).filter((x) => !!x).map((x) => ({ id: x!.id, title: x!.title, date: x!.date }));
       })(),
     ]);
-    const self = c.self;
+    // live data from the bot when it answers, else the last synced snapshot
+    const live = bot.ok ? bot.me : null;
+    const self = live ? memberRowFromBot(live) : c.self;
+    const showNotice = !bot.ok && (bot.kind !== 'off' || bot.code === 'no_discord' || bot.code === 'not_configured' || bot.code === 'no_guild');
+    const inner = (
+      <>
+        {c.fixture ? <p className="fixture-note">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
+        {bot.ok && bot.ctx.fixture ? <p className="fixture-note">DEV_BOT_FIXTURE：BOT の応答は開発用のサンプルです(本番ビルドでは無効)。</p> : null}
+        <div className="me-id">
+          <Avatar src={self?.avatar_url || v.avatarUrl} name={self?.name || v.name} size={80} />
+          <div className="me-id-t">
+            <p className="me-name">{self?.name || v.name}</p>
+            <p className="me-sub">
+              <span className="cmt-badge">Discord</span>
+              {self?.title ? <span className="cm-title-tag">{self.title}</span> : null}
+              {v.isAdmin ? <span className="acct-role">{v.dev ? 'DEV ADMIN' : 'ADMIN'}</span> : null}
+            </p>
+          </div>
+          {live ? (
+            <p className="me-id-sync">
+              {live.guild.name ? <span className="cm-guild">{live.guild.name}</span> : null}
+              <span className="cm-sync"><span className="cm-sync-l">Live</span>BOT から最新のデータ</span>
+            </p>
+          ) : self ? (
+            <p className="me-id-sync">
+              {c.guild ? <span className="cm-guild">{c.guild.name}</span> : null}
+              <SyncTime iso={self.synced_at} rel />
+            </p>
+          ) : null}
+        </div>
+        {live ? (
+          <div className="mb-stage">
+            <div className="mb-stage-card">
+              <ProfileCard src="/api/me/card" />
+            </div>
+            <div className="mb-side">
+              <WalletBalance wallet={live.member.wallet} />
+              <DailyPanel claimed={live.member.daily_claimed_today} streak={live.member.daily_streak} nextAt={live.member.daily_next_at} />
+              <MeQuick />
+            </div>
+          </div>
+        ) : showNotice && !bot.ok ? (
+          <BotNotice fail={bot} snapshot={!!self} />
+        ) : null}
+        {self ? <CommunityProfile c={c} self={self} fp={live ? <WalletFp /> : undefined} /> : !showNotice || (!bot.ok && bot.kind === 'off') ? <NotInCommunity c={c} v={v} /> : null}
+      </>
+    );
     top = (
       <section className="sec sec--dark sec--tight me-top" aria-label="コミュニティの成績">
-        <div className="wrap">
-          {c.fixture ? <p className="fixture-note">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
-          <div className="me-id">
-            <Avatar src={self?.avatar_url || v.avatarUrl} name={self?.name || v.name} size={80} />
-            <div className="me-id-t">
-              <p className="me-name">{self?.name || v.name}</p>
-              <p className="me-sub">
-                <span className="cmt-badge">Discord</span>
-                {self?.title ? <span className="cm-title-tag">{self.title}</span> : null}
-                {v.isAdmin ? <span className="acct-role">{v.dev ? 'DEV ADMIN' : 'ADMIN'}</span> : null}
-              </p>
-            </div>
-            {self ? (
-              <p className="me-id-sync">
-                {c.guild ? <span className="cm-guild">{c.guild.name}</span> : null}
-                <SyncTime iso={self.synced_at} rel />
-              </p>
-            ) : null}
-          </div>
-          {self ? <CommunityProfile c={c} self={self} /> : <NotInCommunity c={c} v={v} />}
-        </div>
+        <div className="wrap">{live ? <WalletProvider initial={live.member.dp}>{inner}</WalletProvider> : inner}</div>
       </section>
     );
     body = (
