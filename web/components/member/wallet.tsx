@@ -89,13 +89,17 @@ export function WalletBalance({ label = 'FP 残高', wallet = true }: { label?: 
   );
 }
 
-/** inline animated balance for stat tiles (inside WalletProvider) */
-export function WalletFp() {
+/** compact 「FP 残高 [coin] 4,820 FP」 for toolbars (shop) */
+export function WalletChip({ wallet = true }: { wallet?: boolean }) {
   const { dp } = useWallet();
   return (
-    <>
-      <Coin />
-      <FpCounter value={dp} />
-    </>
+    <span className="mb-chip">
+      <span className="mb-chip-l">{wallet ? 'FP 残高' : 'まだ財布がありません'}</span>
+      <span className="mb-chip-v">
+        <Coin />
+        <FpCounter value={dp} />
+        <small>FP</small>
+      </span>
+    </span>
   );
 }

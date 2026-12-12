@@ -32,7 +32,7 @@ export default async function CustomizePage() {
   return (
     <SiteShell ctx={ctx} current="community" solidHead drawers={false}>
       <MeHero en="Customize" jp="着せ替え" lead="持っているアイテムを選ぶと、すぐにプロフィールカードに反映されます。" />
-      <section className="sec sec--dark sec--tight mb-sec">
+      <section className="sec sec--dark mb-sec">
         <div className="wrap">{body}</div>
       </section>
     </SiteShell>

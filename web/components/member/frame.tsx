@@ -18,15 +18,32 @@ export async function memberBase(path: string) {
   return { site, ctx: new PageCtx(path, site), v };
 }
 
-export function MeHero({ en, jp, lead }: { en: string; jp: string; lead?: string }) {
+/** Compact page head of the member pages: 「← マイページ」 back link (sub-pages), kicker, title, lead, optional aside. */
+export function MeHero({ en, jp, lead, back = true, aside }: { en: string; jp: string; lead?: string; back?: boolean; aside?: ReactNode }) {
   return (
-    <section className="hero hero--plain mb-hero">
-      <div className="wrap hero-inner">
-        <span className="kicker ld">{en}</span>
-        <h1 className="ld legal-title">{jp}</h1>
-        {lead ? <p className="mb-hero-lead ld">{lead}</p> : null}
+    <section className="mb-head">
+      <div className="wrap">
+        {back ? <MeBack /> : null}
+        <div className="mb-head-row">
+          <div className="mb-head-t">
+            <span className="kicker ld">{en}</span>
+            <h1 className="mb-head-h ld" style={{ ['--i' as string]: 1 }}>{jp}</h1>
+            {lead ? <p className="mb-head-lead ld" style={{ ['--i' as string]: 2 }}>{lead}</p> : null}
+          </div>
+          {aside ? <div className="mb-head-aside">{aside}</div> : null}
+        </div>
       </div>
     </section>
+  );
+}
+
+/** 「← マイページ」 back link (top-left of the sub-pages) */
+export function MeBack() {
+  return (
+    <Link className="mb-back" href="/me">
+      <span className="mb-back-ar" aria-hidden="true">←</span>
+      マイページ
+    </Link>
   );
 }
 

@@ -7,7 +7,7 @@ import { buyItem, equipItem } from '@/app/me/bot-actions';
 import { ITEM_KINDS, KIND_EN, KIND_LABELS, type ItemKind, type ShopItem } from '@/lib/bot/types';
 import { ItemArt } from './ItemArt';
 import { ProfileCard } from './ProfileCard';
-import { Coin, useWallet, WalletBalance } from './wallet';
+import { Coin, useWallet, WalletChip } from './wallet';
 
 type Msg = { ok: boolean; text: string } | null;
 
@@ -74,20 +74,25 @@ export function ShopView({ items: initial, kinds, wallet }: { items: ShopItem[];
   return (
     <div className="mb-shop">
       <div className="mb-shop-main">
-        <div className="mb-shop-top">
-          <WalletBalance wallet={wallet} />
-          <p className="mb-shop-own">所持 <b>{items.filter((i) => i.owned).length}</b> / {items.length}</p>
-        </div>
-        <div className="mb-kinds" role="tablist" aria-label="アイテムの種類">
-          {present.map((k) => (
-            <button key={k} type="button" role="tab" aria-selected={k === kind} className="mb-kind" onClick={() => setKind(k)}>
-              <span className="en">{KIND_EN[k]}</span>
-              <span className="mb-kind-l">
-                {label(k)}
-                <span className="mb-kind-n">{items.filter((i) => i.kind === k).length}</span>
-              </span>
-            </button>
-          ))}
+        <div className="mb-shop-bar">
+          <div className="mb-kinds" role="tablist" aria-label="アイテムの種類">
+            {present.map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={k === kind} className="mb-kind" onClick={() => setKind(k)}>
+                <span className="en">{KIND_EN[k]}</span>
+                <span className="mb-kind-l">
+                  {label(k)}
+                  <span className="mb-kind-n">{items.filter((i) => i.kind === k).length}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="mb-shop-meta">
+            <WalletChip wallet={wallet} />
+            <p className="mb-shop-own">
+              <span>所持</span>
+              <span className="mb-shop-own-v"><b>{items.filter((i) => i.owned).length}</b> / {items.length}</span>
+            </p>
+          </div>
         </div>
         <ul className="mb-items" role="tabpanel" aria-label={label(kind)} key={kind}>
           {list.map((i, n) => (
@@ -95,7 +100,7 @@ export function ShopView({ items: initial, kinds, wallet }: { items: ShopItem[];
               <button type="button" className={`mb-item${i.id === sel ? ' is-sel' : ''}${i.owned ? ' is-owned' : ''}`} onClick={() => pick(i.id)} aria-pressed={i.id === sel}>
                 <span className="mb-item-art"><ItemArt item={i} /></span>
                 <span className="mb-item-b">
-                  <span className="mb-item-name">{i.name}</span>
+                  <span className="mb-item-name" title={i.name}>{i.name}</span>
                   {i.equipped ? (
                     <span className="mb-tag mb-tag--on">装備中</span>
                   ) : i.owned ? (

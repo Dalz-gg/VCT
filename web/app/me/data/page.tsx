@@ -83,7 +83,7 @@ export default async function DataPage() {
   return (
     <SiteShell ctx={ctx} current="community" solidHead drawers={false}>
       <MeHero en="My Data" jp="マイデータ" lead="Discord サーバーでの活動を、グラフと記録で振り返れます。" />
-      <section className="sec sec--dark sec--tight mb-sec">
+      <section className="sec sec--dark mb-sec">
         <div className="wrap">{body}</div>
       </section>
     </SiteShell>

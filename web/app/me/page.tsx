@@ -4,16 +4,17 @@
 // Below: settings — 「ランキングに表示する」, 推しチーム, いいねした記事, admin link, logout. Dynamic (cookies).
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { SyncTime } from '@/components/community/bits';
 import { FavTeamForm } from '@/components/account/FavTeamForm';
 import { LoginButton } from '@/components/account/LoginButton';
 import { RankingSwitch } from '@/components/account/RankingSwitch';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { DailyPanel } from '@/components/member/DailyPanel';
-import { BotNotice, loadBotMe, MeQuick, memberRowFromBot } from '@/components/member/frame';
+import { BotNotice, loadBotMe, MeHero, MeQuick, memberRowFromBot } from '@/components/member/frame';
 import { ProfileCard } from '@/components/member/ProfileCard';
 import { CommunityProfile, NotInCommunity } from '@/components/member/Snapshot';
-import { WalletBalance, WalletFp, WalletProvider } from '@/components/member/wallet';
+import { WalletBalance, WalletProvider } from '@/components/member/wallet';
 import { Avatar } from '@/components/ui/Avatar';
 import { getViewer } from '@/lib/auth';
 import { getMyCommunity } from '@/lib/community/data';
@@ -38,6 +39,7 @@ export default async function MePage() {
   }));
 
   let top = null;
+  let head: ReactNode = <MeHero en="My Page" jp="マイページ" back={false} />;
   let body;
   if (!hasSupabase() && !devAdminBypass()) {
     body = (
@@ -80,49 +82,58 @@ export default async function MePage() {
     const showNotice = !bot.ok && (bot.kind !== 'off' || bot.code === 'no_discord' || bot.code === 'not_configured' || bot.code === 'no_guild');
     const inner = (
       <>
-        {c.fixture ? <p className="fixture-note">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
-        {bot.ok && bot.ctx.fixture ? <p className="fixture-note">DEV_BOT_FIXTURE：BOT の応答は開発用のサンプルです(本番ビルドでは無効)。</p> : null}
-        <div className="me-id">
-          <Avatar src={self?.avatar_url || v.avatarUrl} name={self?.name || v.name} size={80} />
-          <div className="me-id-t">
-            <p className="me-name">{self?.name || v.name}</p>
-            <p className="me-sub">
-              <span className="cmt-badge">Discord</span>
-              {self?.title ? <span className="cm-title-tag">{self.title}</span> : null}
-              {v.isAdmin ? <span className="acct-role">{v.dev ? 'DEV ADMIN' : 'ADMIN'}</span> : null}
-            </p>
-          </div>
-          {live ? (
-            <p className="me-id-sync">
-              {live.guild.name ? <span className="cm-guild">{live.guild.name}</span> : null}
-              <span className="cm-sync"><span className="cm-sync-l">Live</span>BOT から最新のデータ</span>
-            </p>
-          ) : self ? (
-            <p className="me-id-sync">
-              {c.guild ? <span className="cm-guild">{c.guild.name}</span> : null}
-              <SyncTime iso={self.synced_at} rel />
-            </p>
-          ) : null}
-        </div>
+        {c.fixture ? <p className="fixture-note mb-fx">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
+        {bot.ok && bot.ctx.fixture ? <p className="fixture-note mb-fx">DEV_BOT_FIXTURE：BOT の応答は開発用のサンプルです(本番ビルドでは無効)。</p> : null}
         {live ? (
-          <div className="mb-stage">
-            <div className="mb-stage-card">
-              <ProfileCard src="/api/me/card" />
+          <>
+            <div className="mb-stage">
+              <div className="mb-stage-card">
+                <ProfileCard src="/api/me/card" />
+              </div>
+              <div className="mb-side">
+                <WalletBalance wallet={live.member.wallet} />
+                <DailyPanel claimed={live.member.daily_claimed_today} streak={live.member.daily_streak} nextAt={live.member.daily_next_at} />
+              </div>
             </div>
-            <div className="mb-side">
-              <WalletBalance wallet={live.member.wallet} />
-              <DailyPanel claimed={live.member.daily_claimed_today} streak={live.member.daily_streak} nextAt={live.member.daily_next_at} />
-              <MeQuick />
-            </div>
-          </div>
+            <MeQuick />
+          </>
         ) : showNotice && !bot.ok ? (
           <BotNotice fail={bot} snapshot={!!self} />
         ) : null}
-        {self ? <CommunityProfile c={c} self={self} fp={live ? <WalletFp /> : undefined} /> : !showNotice || (!bot.ok && bot.kind === 'off') ? <NotInCommunity c={c} v={v} /> : null}
+        {self ? <CommunityProfile c={c} self={self} live={!!live} /> : !showNotice || (!bot.ok && bot.kind === 'off') ? <NotInCommunity c={c} v={v} /> : null}
       </>
     );
+    head = (
+      <section className="mb-head mb-head--me">
+        <div className="wrap">
+          <div className="me-id">
+            <Avatar src={self?.avatar_url || v.avatarUrl} name={self?.name || v.name} size={72} />
+            <div className="me-id-t">
+              <span className="kicker ld">My Page</span>
+              <h1 className="me-name ld" style={{ ['--i' as string]: 1 }}>{self?.name || v.name}</h1>
+              <p className="me-sub">
+                <span className="cmt-badge">Discord</span>
+                {self?.title ? <span className="cm-title-tag">{self.title}</span> : null}
+                {v.isAdmin ? <span className="acct-role">{v.dev ? 'DEV ADMIN' : 'ADMIN'}</span> : null}
+              </p>
+            </div>
+            {live ? (
+              <p className="me-id-sync">
+                {live.guild.name ? <span className="cm-guild">{live.guild.name}</span> : null}
+                <span className="cm-sync"><span className="cm-sync-l">Live</span>BOT から最新のデータ</span>
+              </p>
+            ) : self ? (
+              <p className="me-id-sync">
+                {c.guild ? <span className="cm-guild">{c.guild.name}</span> : null}
+                <SyncTime iso={self.synced_at} rel />
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
     top = (
-      <section className="sec sec--dark sec--tight me-top" aria-label="コミュニティの成績">
+      <section className="sec sec--dark mb-sec me-top" aria-label="コミュニティの成績">
         <div className="wrap">{live ? <WalletProvider initial={live.member.dp}>{inner}</WalletProvider> : inner}</div>
       </section>
     );
@@ -173,12 +184,7 @@ export default async function MePage() {
 
   return (
     <SiteShell ctx={ctx} current="community" solidHead drawers={false}>
-      <section className="hero hero--plain">
-        <div className="wrap hero-inner">
-          <span className="kicker ld">My Page</span>
-          <h1 className="ld legal-title">マイページ</h1>
-        </div>
-      </section>
+      {head}
       {top}
       <section className="sec sec--cream sec--tight" aria-label={v ? '設定' : undefined}>
         <div className="wrap">
