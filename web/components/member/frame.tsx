@@ -177,3 +177,36 @@ export function MeQuick({ meta = {}, layout = 'grid' }: { meta?: MeQuickMeta; la
     </nav>
   );
 }
+
+/** a face-up card for decorations (same look as the blackjack table) */
+function DecoCard({ label, pip, red }: { label: string; pip: string; red?: boolean }) {
+  return (
+    <span className="bj-card" aria-hidden="true">
+      <span className="bj-card-in">
+        <span className={`bj-face bj-front${red ? ' is-red' : ''}`}>
+          <span className="bj-ix"><b>{label}</b><i>{pip}</i></span>
+          <span className="bj-pip">{pip}</span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/** /me: the game banner under the menu cards */
+export function MeGames() {
+  return (
+    <Link href="/me/blackjack" className="mb-game">
+      <span className="mb-game-cards">
+        <DecoCard label="A" pip="♠" />
+        <DecoCard label="K" pip="♥" red />
+      </span>
+      <span className="mb-game-t">
+        <span className="kicker">Game</span>
+        <b>ブラックジャック</b>
+        <span>FP を賭けてディーラーと勝負。Discord の /blackjack と同じゲームです。</span>
+      </span>
+      <span className="mb-game-en en" aria-hidden="true">Blackjack</span>
+      <span className="go" aria-hidden="true">→</span>
+    </Link>
+  );
+}

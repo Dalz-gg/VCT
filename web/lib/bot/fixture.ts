@@ -8,6 +8,7 @@
 import type {
   BotAchievement, BotCatalog, BotHistory, BotInventory, BotMe, BotShop, DailyActivity, Equipped, HistoryEvent, ItemKind, LedgerEntry, ShopItem,
 } from './types.ts';
+import { allowed, apply, BJ_LIMITS, BJ_MESSAGES, extraCost, isBjAction, newDeck, newState, overall, toPublic, totals, type BjRecent, type BjState, type BjTable } from './blackjack.ts';
 
 const MODES = ['1', 'fresh', 'offline'] as const;
 export type BotFixtureMode = (typeof MODES)[number];
@@ -254,6 +255,79 @@ export function fixtureDaily(): FixtureMutation {
   s.xpInLevel += xp;
   s.ledger.unshift({ at: new Date().toISOString(), amount: dp, reason: 'daily', label: 'デイリー報酬' });
   return { ok: true, data: { ok: true, xp, dp, streak: s.streak, level_up: null, message: `デイリー報酬：${xp} XP と ${dp} FP を受け取りました。` } };
+}
+
+// ---------- blackjack (same rules as the bot; DEV_BJ_SEED=<n> deals the same shoe order every run) ----------
+interface BjFixture { game: { id: string; bet: number; createdAt: string; s: BjState } | null; recent: BjRecent[]; dealt: number }
+const B = globalThis as typeof globalThis & { __vctBjFixture?: BjFixture };
+const bj = () => (B.__vctBjFixture ??= { game: null, recent: [], dealt: 0 });
+
+function bjTable(): BjTable {
+  const s = state();
+  const b = bj();
+  const g = b.game ? toPublic(b.game.id, b.game.bet, b.game.createdAt, b.game.s, s.dp) : null;
+  const games = b.recent.length;
+  return {
+    game: g, balance: s.dp, limits: BJ_LIMITS,
+    summary: {
+      games, wins: b.recent.filter((r) => r.net > 0).length, net: b.recent.reduce((a, r) => a + r.net, 0),
+      best: Math.max(0, ...b.recent.map((r) => r.net)), recent: b.recent.slice(0, 10),
+    },
+  };
+}
+
+/** pays out the finished game, files it under the recent results and returns the table showing it */
+function bjSettle(): BjTable {
+  const s = state();
+  const b = bj();
+  const g = b.game!;
+  const t = totals(g.s);
+  if (t.payout) {
+    s.dp += t.payout;
+    s.ledger.unshift({ at: new Date().toISOString(), amount: t.payout, reason: 'blackjack_payout', label: 'ブラックジャックの払い戻し' });
+  }
+  b.recent.unshift({ id: g.id, bet_total: t.bet, net: t.payout - t.bet, result: overall(g.s.hands.map((h) => h.result)), at: new Date().toISOString() });
+  b.game = null;
+  return { ...bjTable(), game: toPublic(g.id, g.bet, g.createdAt, g.s, s.dp) };
+}
+
+export function fixtureBlackjack(): BjTable {
+  return bjTable();
+}
+
+export function fixtureBjStart(bet: number): FixtureMutation {
+  const s = state();
+  const b = bj();
+  if (!Number.isInteger(bet) || bet < BJ_LIMITS.min || bet > BJ_LIMITS.max) return { ok: false, code: 'bad_bet', message: BJ_MESSAGES.bad_bet };
+  if (b.game) return { ok: false, code: 'game_in_progress', message: BJ_MESSAGES.game_in_progress };
+  if (s.dp < bet) return { ok: false, code: 'insufficient_fp', message: BJ_MESSAGES.insufficient_fp };
+  const seed = Number(process.env.DEV_BJ_SEED);
+  const deck = Number.isFinite(seed) && process.env.DEV_BJ_SEED ? newDeck(rng(seed + b.dealt)) : newDeck();
+  b.dealt++;
+  const id = Array.from({ length: 16 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+  s.dp -= bet;
+  s.ledger.unshift({ at: new Date().toISOString(), amount: -bet, reason: 'blackjack_bet', label: 'ブラックジャックにベット' });
+  b.game = { id, bet, createdAt: new Date().toISOString(), s: newState(bet, deck) };
+  return { ok: true, data: b.game.s.finished ? bjSettle() : bjTable() };
+}
+
+export function fixtureBjAction(gameId: string, action: string): FixtureMutation {
+  const s = state();
+  const b = bj();
+  if (!isBjAction(action)) return { ok: false, code: 'bad_action', message: BJ_MESSAGES.bad_action };
+  if (!b.game || b.game.id !== gameId) return { ok: false, code: 'no_game', message: BJ_MESSAGES.no_game };
+  const g = b.game;
+  if (!allowed(g.s, s.dp).includes(action)) {
+    const short = (action === 'double' || action === 'split') && extraCost(g.s, action) > s.dp;
+    return { ok: false, code: short ? 'insufficient_fp' : 'bad_action', message: BJ_MESSAGES[short ? 'insufficient_fp' : 'bad_action'] };
+  }
+  const cost = extraCost(g.s, action);
+  if (cost) {
+    s.dp -= cost;
+    s.ledger.unshift({ at: new Date().toISOString(), amount: -cost, reason: 'blackjack_bet', label: 'ブラックジャックにベット' });
+  }
+  apply(g.s, action);
+  return { ok: true, data: g.s.finished ? bjSettle() : bjTable() };
 }
 
 // ---------- placeholder images (SVG; the real bot sends PNG) ----------
