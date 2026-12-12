@@ -1,7 +1,7 @@
 // /admin/site home first screen (lib/site-settings.ts): validation, link rules, fallback. Fictional values only.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { checkHomeTop, checkHref, defaultHomeTop, isDiscordHref, readHomeTop, sameHomeTop, withLegacyImage } from '../lib/site-settings.ts';
+import { checkHomeTop, checkHref, defaultHomeTop, isDiscordHref, readHomeTop, sameHomeTop, themeClass, visibleSide, withLegacyImage } from '../lib/site-settings.ts';
 
 const D = defaultHomeTop('https://discord.gg/example');
 const form = (o: Record<string, unknown> = {}) => ({ ...D, title: D.title.join('\n'), lead: D.lead.join('\n'), ...o });
@@ -80,5 +80,47 @@ describe('readHomeTop / legacy image', () => {
   it('detects Discord invite links for the Discord-style button', () => {
     assert.ok(isDiscordHref('https://discord.gg/example'));
     assert.equal(isDiscordHref('https://example.com/discord.gg/x'), false);
+  });
+});
+
+describe('side cards + theme', () => {
+  it('old saved values (no side / theme) get the built-in cards and colors', () => {
+    const { side: _s, theme: _t, ...old } = D;
+    const r = readHomeTop(old, D);
+    assert.deepEqual(r.side, D.side);
+    assert.deepEqual(r.theme, { card: 'glass', accent: 'red' });
+    assert.deepEqual(visibleSide(r.side), ['next', 'bracket', 'me']);
+  });
+  it('cleans the order (unknown / duplicate ids dropped, missing ones appended) and hidden list', () => {
+    const r = checkHomeTop(form({ side: { ...D.side, order: ['me', 'x', 'me', 'next'], hidden: ['bracket', 'nope'] } }));
+    assert.ok(r.ok);
+    if (r.ok) {
+      assert.deepEqual(r.value.side.order, ['me', 'next', 'bracket', 'custom']);
+      assert.deepEqual(r.value.side.hidden, ['bracket']);
+      assert.deepEqual(visibleSide(r.value.side), ['me', 'next']);
+    }
+  });
+  it('custom card: needs a title and a safe link; shown only when set', () => {
+    const c = { kicker: 'Event', title: '観戦会のお知らせ', sub: '', href: '/live' };
+    const r = checkHomeTop(form({ side: { ...D.side, custom: c, order: ['custom', 'next', 'bracket', 'me'] } }));
+    assert.ok(r.ok);
+    if (r.ok) assert.deepEqual(visibleSide(r.value.side), ['custom', 'next', 'bracket', 'me']);
+    assert.equal(checkHomeTop(form({ side: { ...D.side, custom: { ...c, title: '' } } })).ok, false);
+    assert.equal(checkHomeTop(form({ side: { ...D.side, custom: { ...c, href: 'javascript:alert(1)' } } })).ok, false);
+    assert.equal(checkHomeTop(form({ side: { ...D.side, custom: { ...c, title: 'あ'.repeat(25) } } })).ok, false);
+  });
+  it('texts: bracket label and マイページ title are required, lengths are limited', () => {
+    assert.equal(checkHomeTop(form({ side: { ...D.side, bracket_label: ' ' } })).ok, false);
+    assert.equal(checkHomeTop(form({ side: { ...D.side, me_title: '' } })).ok, false);
+    assert.equal(checkHomeTop(form({ side: { ...D.side, me_sub: 'あ'.repeat(33) } })).ok, false);
+    assert.ok(checkHomeTop(form({ side: { ...D.side, me_sub: '' } })).ok);
+  });
+  it('unknown theme values fall back; known ones give class names', () => {
+    const r = checkHomeTop(form({ theme: { card: 'pink', accent: 'outline' } }));
+    assert.ok(r.ok);
+    if (r.ok) {
+      assert.deepEqual(r.value.theme, { card: 'glass', accent: 'outline' });
+      assert.equal(themeClass(r.value.theme), 'ht-c-glass ht-a-outline');
+    }
   });
 });
