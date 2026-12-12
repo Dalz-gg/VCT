@@ -106,8 +106,8 @@ export function BotNotice({ fail, snapshot = false }: { fail: BotFail; snapshot?
     body = 'ショップ・着せ替え・デイリー報酬は、まだサイトからは使えません。Discord サーバーではいつもどおり使えます。';
   } else if (fail.kind === 'not_member') {
     en = 'Join';
-    title = 'Discord サーバーに参加すると使えます';
-    body = 'ショップ・着せ替え・デイリー報酬は、VCT FAN の Discord サーバーのメンバー向けの機能です。';
+    title = 'VCT FAN の Discord サーバーに参加しよう';
+    body = 'マイページのレベル・FP・実績、ショップと着せ替え、デイリー報酬、試合予想は、Discord サーバーのメンバー向けの機能です。参加は無料で、参加するとすぐに使えるようになります。';
     join = true;
   } else if (fail.kind === 'error') {
     title = 'BOT から読み込めませんでした';
@@ -122,8 +122,11 @@ export function BotNotice({ fail, snapshot = false }: { fail: BotFail; snapshot?
         {snapshot && fail.kind !== 'not_member' ? <p className="mb-off-sub">下のレベル・FP・実績などは、最後に同期したときのデータです。</p> : null}
         {join ? (
           <div className="btns">
-            <a className="btn btn--sm btn--solid" href={COMMUNITY.discord} rel="noopener"><IconDiscord size={16} />Discord サーバーに参加</a>
+            <a className="btn btn--sm btn--solid" href={COMMUNITY.discord} target="_blank" rel="noopener"><IconDiscord size={16} />Discord サーバーに参加</a>
           </div>
+        ) : null}
+        {join ? (
+          <p className="mb-off-sub">参加したら、このページを開き直してください。</p>
         ) : null}
       </div>
     </div>
