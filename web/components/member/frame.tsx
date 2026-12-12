@@ -1,0 +1,137 @@
+// Shared frame of the member pages (/me, /me/shop, /me/customize, /me/data): hero, login gate, the bot notice shown
+// instead of the interactive parts while the bot is offline / not set up, and helpers to read the bot for the viewer.
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { LoginButton } from '@/components/account/LoginButton';
+import { IconDiscord } from '@/components/ui/icons';
+import { getViewer, type Viewer } from '@/lib/auth';
+import { botContext, botMe, isBotFail, type BotCtx } from '@/lib/bot/client';
+import type { BotFail, BotMe } from '@/lib/bot/types';
+import type { MemberRow } from '@/lib/community/types';
+import { getSiteData } from '@/lib/data';
+import { PageCtx } from '@/lib/page';
+import { COMMUNITY } from '@/lib/site';
+import { devAdminBypass, hasSupabase } from '@/lib/supabase/env';
+
+export async function memberBase(path: string) {
+  const [site, v] = await Promise.all([getSiteData(), getViewer()]);
+  return { site, ctx: new PageCtx(path, site), v };
+}
+
+export function MeHero({ en, jp, lead }: { en: string; jp: string; lead?: string }) {
+  return (
+    <section className="hero hero--plain mb-hero">
+      <div className="wrap hero-inner">
+        <span className="kicker ld">{en}</span>
+        <h1 className="ld legal-title">{jp}</h1>
+        {lead ? <p className="mb-hero-lead ld">{lead}</p> : null}
+      </div>
+    </section>
+  );
+}
+
+/** Body for visitors who are not signed in (or when login is not set up). null = signed in. */
+export function MeGate({ v, next, what }: { v: Viewer | null; next: string; what: string }): ReactNode {
+  if (!hasSupabase() && !devAdminBypass()) {
+    return (
+      <div className="eng-soon">
+        <span className="en">Coming Soon</span>
+        <p>ログイン機能は準備中です。</p>
+      </div>
+    );
+  }
+  if (v) return null;
+  return (
+    <div className="mb-login">
+      <p>Discord でログインすると、{what}</p>
+      <div className="btns">
+        <LoginButton next={next} />
+      </div>
+    </div>
+  );
+}
+
+export type BotMeLoad = { ok: true; ctx: BotCtx; me: BotMe } | BotFail;
+
+export async function loadBotMe(v: Viewer | null): Promise<BotMeLoad> {
+  const ctx = await botContext(v);
+  if (isBotFail(ctx)) return ctx;
+  const r = await botMe(ctx);
+  return r.ok ? { ok: true, ctx, me: r.data } : r;
+}
+
+/** The bot's live member data in the shape of the synced community_members row (for the shared stat blocks). */
+export function memberRowFromBot(me: BotMe): MemberRow {
+  const m = me.member;
+  return {
+    guild_id: me.guild.id, discord_id: m.discord_id, name: m.name, avatar_url: m.avatar, level: m.level, xp: m.xp,
+    xp_in_level: m.xp_in_level, xp_needed: m.xp_needed, dp: m.dp, messages: m.messages || 0, vc_seconds: m.vc_seconds || 0,
+    daily_streak: m.daily_streak, title: m.title,
+    achievements: me.achievements.filter((a) => a.unlocked).map((a) => ({ id: a.id, name: a.name, category: me.categories.find((c) => c.key === a.category)?.name || a.category })),
+    pred_total: me.predictions.total, pred_correct: me.predictions.correct, pred_current_streak: me.predictions.current_streak,
+    pred_best_streak: me.predictions.best_streak, pred_profit: me.predictions.profit, synced_at: new Date().toISOString(),
+  };
+}
+
+/** Shown instead of the shop / customize / daily parts when the bot cannot be used. */
+export function BotNotice({ fail, snapshot = false }: { fail: BotFail; snapshot?: boolean }) {
+  let en = 'Offline';
+  let title = 'BOT がオフラインのため、ショップ・着せ替えは今使えません';
+  let body: ReactNode = 'デイリー報酬の受け取りやプロフィールカードの表示も、BOT が動いているときだけ使えます。しばらくしてから開き直してください。';
+  let join = false;
+  if (fail.kind === 'off' && fail.code === 'no_discord') {
+    en = 'Discord';
+    title = 'Discord アカウントを確認できませんでした';
+    body = 'いちどログアウトして、Discord でログインし直してください。';
+  } else if (fail.kind === 'off') {
+    en = 'Coming Soon';
+    title = 'BOT との連携は準備中です';
+    body = 'ショップ・着せ替え・デイリー報酬は、まだサイトからは使えません。Discord サーバーではいつもどおり使えます。';
+  } else if (fail.kind === 'not_member') {
+    en = 'Join';
+    title = 'Discord サーバーに参加すると使えます';
+    body = 'ショップ・着せ替え・デイリー報酬は、VCT FAN の Discord サーバーのメンバー向けの機能です。';
+    join = true;
+  } else if (fail.kind === 'error') {
+    title = 'BOT から読み込めませんでした';
+    body = 'しばらくしてから開き直してください。';
+  }
+  return (
+    <div className={`mb-off mb-off--${fail.kind}`} role="status">
+      <p className="mb-off-en en" aria-hidden="true">{en}</p>
+      <div className="mb-off-t">
+        <h2>{title}</h2>
+        <p>{body}</p>
+        {snapshot && fail.kind !== 'not_member' ? <p className="mb-off-sub">下のレベル・FP・実績などは、最後に同期したときのデータです。</p> : null}
+        {join ? (
+          <div className="btns">
+            <a className="btn btn--sm btn--solid" href={COMMUNITY.discord} rel="noopener"><IconDiscord size={16} />Discord サーバーに参加</a>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Links to the member sub-pages (on /me). */
+export function MeQuick() {
+  const items: [string, string, string, string][] = [
+    ['/me/shop', 'Shop', 'ショップ', '背景・称号などを試着して買う'],
+    ['/me/customize', 'Customize', '着せ替え', 'カードの着せ替えと自己紹介'],
+    ['/me/data', 'Data', 'マイデータ', 'FP の履歴・活動グラフ・実績'],
+  ];
+  return (
+    <nav className="mb-quick" aria-label="マイページのメニュー">
+      {items.map(([h, en, jp, d]) => (
+        <Link key={h} href={h} className="mb-quick-a">
+          <span className="mb-quick-t">
+            <span className="en">{en}</span>
+            <b>{jp}</b>
+            <span className="mb-quick-d">{d}</span>
+          </span>
+          <span className="go" aria-hidden="true">→</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}

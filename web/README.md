@@ -98,6 +98,8 @@ mounted would duplicate in-page anchor ids. Revisit when Supabase data becomes d
 | `COMMUNITY_SYNC_SECRET` | server | bearer token the Discord bot sends to `POST /api/v1/community/snapshot` (16+ characters; the bot's `VCTFAN_SYNC_SECRET`) | the route answers 503 and writes nothing |
 | `COMMUNITY_GUILD_ID` | server, optional | which synced Discord server /community and /me show | the most recently synced one |
 | `DEV_COMMUNITY_FIXTURE=1` (`hidden` / `outside` / `empty` / `missing`) | `next dev` only | sample community ranking / my page (lib/community/fixture.ts); ignored when `NODE_ENV=production` | — |
+| `BOT_API_URL`, `BOT_API_SECRET` | server only | the community bot's member API (`/api/site/v1/*`, lib/bot/client.ts): profile card, daily reward, shop, customize, my data on /me…; the secret is the bot's `SITE_API_SECRET` (16+ characters) | those parts show a 「準備中」 / offline notice; /me still shows the synced snapshot |
+| `DEV_BOT_FIXTURE=1` (`fresh` / `offline`) | `next dev` only | sample bot member API (lib/bot/fixture.ts) for the member pages; ignored when `NODE_ENV=production` | — |
 
 ## Supabase (P0 step 2 + P1)
 
@@ -209,6 +211,18 @@ lib/community/validate.ts      pure: snapshot validation (the API contract) + ro
 lib/community/auth.ts          pure: constant-time bearer check     lib/community/ranking.ts  pure: boards, ranks, thresholds
 lib/community/data.ts          reads (public view community_ranking for /community, own row via RLS for /me); never throws
 app/community                  ranking (ISR 60 s + revalidatePath after each sync)    app/me  my page + ランキングに表示する
+
+Member pages (live from the community bot's member API, /api/site/v1/* on the bot; the bot is the source of truth):
+
+```
+lib/bot/client.ts              server only: BOT_API_URL / BOT_API_SECRET, 5 s (images 8 s) timeouts, typed results
+                               (ok / off / offline / not_member / conflict / error); X-Discord-User = the viewer's own
+                               Discord ID from the session, never from the browser. Guild: COMMUNITY_GUILD_ID or latest synced
+lib/bot/types.ts               pure: response types, id / kind checks      lib/bot/fixture.ts  DEV_BOT_FIXTURE sample (dev only)
+app/me/bot-actions.ts          Server Actions: buyItem / equipItem / saveBio / claimDaily (viewer-bound, inputs validated)
+app/api/me/card                GET the viewer's card PNG (?try_kind=&try_item= try-on)   app/api/me/thumb/[id]  item thumbnail
+app/me (card + daily), app/me/shop, app/me/customize, app/me/data   components/member/*   app/styles/member.css
+Bot offline / not set up → notice instead of the interactive parts; /me and /me/data fall back to the synced snapshot.
 ```
 
 | route | rendering | refresh |
