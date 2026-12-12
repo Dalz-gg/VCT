@@ -152,3 +152,41 @@ html.js:not(.rv-open) .mseal.is-sealed:not(.is-open) .rs-hide > .rs-cover{positi
 .ld-screen-t i:nth-child(2){animation-delay:.2s}
 .ld-screen-t i:nth-child(3){animation-delay:.4s}
 @keyframes ldDot{0%{opacity:.2}30%{opacity:1}}
+
+/* =====================================================================
+   D. FIRST-VISIT INTRO (components/layout/Intro.tsx). Only while html.has-intro is set by the inline head script
+   (once per tab session, JS only, not for reduced motion / crawlers). Fixed overlay: no layout shift, no clicks.
+   ===================================================================== */
+.intro{display:none}
+html.has-intro .intro{position:fixed;inset:0;z-index:10001;display:block;overflow:hidden;pointer-events:none;color:var(--cream);
+  animation:introSafety 0s linear 2.4s forwards}
+@keyframes introSafety{to{visibility:hidden}}
+.intro-bg{position:absolute;inset:0;background:
+  repeating-linear-gradient(-74deg,rgba(236,232,225,.035) 0 1px,transparent 1px 72px),
+  radial-gradient(ellipse 70% 55% at 50% 50%,#1A2733,var(--navy) 70%)}
+.intro-slash{position:absolute;top:-10%;bottom:-10%;left:0;width:min(34vw,420px);background:var(--red);transform:skewX(-16deg) translateX(-130%);
+  animation:introSlash .62s cubic-bezier(.75,0,.2,1) .04s forwards}
+.intro-slash::after{content:"";position:absolute;inset:0 auto 0 100%;width:18%;margin-left:14px;background:var(--cream);opacity:.9}
+@keyframes introSlash{to{transform:skewX(-16deg) translateX(calc(100vw + 40%))}}
+.intro-corner{position:absolute;width:26px;height:26px;border:0 solid rgba(236,232,225,.45);opacity:0;animation:introFade .3s ease .2s forwards}
+.intro-corner--tl{left:max(20px,4vw);top:max(20px,4vh);border-width:2px 0 0 2px}
+.intro-corner--br{right:max(20px,4vw);bottom:max(20px,4vh);border-width:0 2px 2px 0}
+.intro-core{position:absolute;left:50%;top:50%;display:grid;justify-items:center;gap:14px;transform:translate(-50%,-50%);width:min(240px,64vw)}
+.intro-logo{display:block;width:100%;height:auto;clip-path:inset(0 100% 0 0);animation:introReveal .4s cubic-bezier(.6,0,.2,1) .18s forwards}
+.intro-logo--text{font-family:var(--f-display);font-size:44px;line-height:1;letter-spacing:.06em;text-align:center}
+.intro-logo--text b{font-weight:400;color:var(--red)}
+@keyframes introReveal{to{clip-path:inset(0 0 0 0)}}
+.intro-bar{position:relative;display:block;width:100%;height:3px;background:rgba(236,232,225,.14);overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.intro-bar i{position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:left;animation:introBar .6s cubic-bezier(.4,0,.2,1) .2s forwards}
+@keyframes introBar{60%{transform:scaleX(.82)}to{transform:none}}
+.intro-t{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(236,232,225,.6);white-space:nowrap}
+@keyframes introFade{to{opacity:1}}
+/* exit: the panel is cut away upwards on a slant, the logo lifts off */
+html.intro-leave .intro-bg{animation:introWipe .42s cubic-bezier(.7,0,.25,1) forwards}
+@keyframes introWipe{from{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% -12%,0 0)}}
+html.intro-leave .intro-core,html.intro-leave .intro-corner{opacity:0;transform:translate(-50%,calc(-50% - 18px));transition:opacity .22s ease,transform .3s ease}
+html.intro-leave .intro-corner{transform:none}
+html.intro-leave .intro-slash{opacity:0;transition:opacity .15s}
+/* Note: the page's own entrance animations are NOT paused underneath — content stays paintable, so first
+   contentful paint / LCP are measured as without the intro. The caption is visible from the first frame for the same reason. */
+@media (prefers-reduced-motion:reduce){html.has-intro .intro{display:none}}

@@ -6,11 +6,10 @@
 // State comes from /api/me (the pages themselves are static).
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { fetchMe, type Me } from '@/lib/me-client';
 import { loginWithDiscord } from '@/lib/supabase/login';
 import { Avatar } from '../ui/Avatar';
 import { IconDiscord } from '../ui/icons';
-
-type Me = { configured: boolean; user: { name: string; avatar: string | null; isAdmin: boolean; dev?: boolean } | null };
 
 export function AccountSlot() {
   const [me, setMe] = useState<Me | null>(null);
@@ -20,10 +19,7 @@ export function AccountSlot() {
 
   useEffect(() => {
     let live = true;
-    fetch('/api/me', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { configured: false, user: null }))
-      .then((j: Me) => live && setMe(j))
-      .catch(() => live && setMe({ configured: false, user: null }));
+    fetchMe().then((j) => live && setMe(j));
     return () => {
       live = false;
     };

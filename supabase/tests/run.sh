@@ -39,3 +39,10 @@ createdb "$DB"
 for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
 "${PSQL[@]}" -d "$DB" -f "$DIR/tests/community_test.sql"
 dropdb "$DB"
+
+# Fifth run: site settings (0010) — re-runnable migration, public read / admin-only write.
+createdb "$DB"
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/stubs.sql"
+for f in "$DIR"/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
+"${PSQL[@]}" -d "$DB" -f "$DIR/tests/site_settings_test.sql"
+dropdb "$DB"

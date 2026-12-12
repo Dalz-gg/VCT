@@ -5,6 +5,7 @@ import { SiteShell } from '@/components/layout/SiteShell';
 import { adminCounts, readOnly } from '@/lib/admin/data';
 import type { Viewer } from '@/lib/auth';
 import { getSiteData } from '@/lib/data';
+import { siteFixture } from '@/lib/data/settings';
 import { PageCtx } from '@/lib/page';
 
 export type AdminTile = [label: string, n: number, href: string, alert: boolean];
@@ -19,7 +20,7 @@ export async function AdminFrame({ viewer, tab, path, tiles: custom, children }:
 }) {
   const [site, counts] = await Promise.all([getSiteData(), custom ? Promise.resolve(null) : adminCounts()]);
   const ctx = new PageCtx(path, site);
-  const ro = readOnly();
+  const ro = readOnly() && !(tab === 'site' && siteFixture());
   const tiles: AdminTile[] = custom || !counts ? custom || [] : [
     ['下書き', counts.draft, '/admin?status=draft', counts.draft > 0],
     ['予約', counts.scheduled, '/admin?status=scheduled', false],
@@ -56,7 +57,7 @@ export async function AdminFrame({ viewer, tab, path, tiles: custom, children }:
             <Link className="chip" href="/admin/comments" aria-current={tab === 'comments' ? 'page' : undefined}>コメント</Link>
             <Link className="chip" href="/admin/live" aria-current={tab === 'live' ? 'page' : undefined}>LIVE・試合</Link>
             <Link className="chip" href="/admin/teams" aria-current={tab === 'teams' ? 'page' : undefined}>チーム</Link>
-            <Link className="chip" href="/admin/site" aria-current={tab === 'site' ? 'page' : undefined}>トップ画像</Link>
+            <Link className="chip" href="/admin/site" aria-current={tab === 'site' ? 'page' : undefined}>トップ画面</Link>
           </nav>
         </div>
       </section>
@@ -64,7 +65,7 @@ export async function AdminFrame({ viewer, tab, path, tiles: custom, children }:
         <div className="wrap">
           {ro ? (
             <p className="adm-banner" role="note">
-              {tab === 'live'
+              {tab === 'live' || tab === 'site'
                 ? 'Supabase(NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)が未設定のため読み取り専用です。保存はできません。'
                 : 'Supabase(NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)が未設定のため、JSON の記事を読み取り専用で表示しています。保存・公開・削除はできません。'}
             </p>

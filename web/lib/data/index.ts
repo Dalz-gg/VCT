@@ -7,4 +7,4 @@ export { getJapan, getJapanHistory } from './japan';
 export { getFormat, getCredits } from './format';
 export { getTournamentExtra, type TournamentExtra, type TournamentTeam } from './tournaments';
 export { getSiteData, type SiteData } from './site';
-export { getSiteSettings } from './settings';
+export { getHomeTop, getSiteSettings, type HomeTopState } from './settings';

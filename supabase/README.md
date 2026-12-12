@@ -13,8 +13,9 @@ migrations/0006_grants.sql            API ロールへの権限(新しいプロ�
 migrations/0007_live.sql              LIVE:トーナメント表の位置・勝ち上がり、配信/VOD、大会のステージ・既定配信、選手の写真/ロール、player_teams、Realtime
 migrations/0008_match_details.sql     試合後の詳細:ラウンド経緯(match_maps.rounds)、マップごとのVOD、攻守別 K/D/A(player_map_stats.sides)、出典
 migrations/0009_community.sql         Discord BOT のコミュニティ成績(レベル・DP・実績・予想)、ランキング公開ビュー、profiles.show_in_ranking
-setup-0006.sql / setup-0007.sql / setup-0008.sql / setup-0009.sql  それぞれ単独で当てるためのファイル(何度実行しても大丈夫)
-setup-all.sql                         0001〜0009 をまとめたもの(新規プロジェクト用)
+migrations/0010_site_settings.sql     サイト設定 site_settings(管理ページ「トップ画面」:トップの見出し・説明文・ボタン・画像)
+setup-0006.sql / setup-0007.sql / setup-0008.sql / setup-0009.sql / setup-0010.sql  それぞれ単独で当てるためのファイル(何度実行しても大丈夫)
+setup-all.sql                         0001〜0010 をまとめたもの(新規プロジェクト用)
 updates/2026-12-08-match-details.sql  0008 + 日本予選 Playoffs 11試合のラウンド経緯・選手スタッツ(出典 Negitaku.org・VLR.gg)
 seed/seed-live.sql                    日本予選 Playoffs・Finals のトーナメント表(14試合、12/2〜12/3 の結果)
 seed/seed-redbull-home-ground-2026.sql  Red Bull Home Ground 2026(グループ2組・プレーオフ、全25試合の日程。結果なし)
@@ -24,7 +25,7 @@ tests/                                ローカル PostgreSQL での動作テス
 
 ## 1. マイグレーションを当てる
 
-新しいプロジェクトなら **`setup-all.sql`(0001〜0009)を SQL Editor で1回 Run** するのがいちばん簡単です。個別に当てる場合は **0001 → 0002 → … → 0007 の順**に実行します。
+新しいプロジェクトなら **`setup-all.sql`(0001〜0010)を SQL Editor で1回 Run** するのがいちばん簡単です。個別に当てる場合は **0001 → 0002 → … → 0007 の順**に実行します。
 
 **A. ダッシュボードの SQL Editor(いちばん簡単)**
 Supabase ダッシュボード → SQL Editor → New query に各ファイルの中身を貼って Run。4回くり返します。
@@ -94,6 +95,14 @@ K/D/A・ラウンド経緯は Negitaku、Rating 以下は VLR.gg。Negitaku の�
 データは BOT が `POST /api/v1/community/snapshot` に送ります(`Authorization: Bearer <COMMUNITY_SYNC_SECRET>`、Vercel の環境変数)。
 1回の送信がそのサーバーの全メンバーで、送信に含まれないメンバーの行は削除されます。古い `generated_at` の送信は 409 で拒否します。
 本文の形式は `web/lib/community/validate.ts` が正です。表示するサーバーは `COMMUNITY_GUILD_ID`(任意)、無ければ最後に同期したサーバーです。
+
+### 追加: 0010(サイト設定:トップ画面)
+
+**`setup-0010.sql` を SQL Editor に貼って Run** してください(何度実行しても大丈夫)。
+管理ページの「トップ画面」(/admin/site)で、トップページの最初の画面(小見出し・見出し・説明文・ボタン2つ・画像)を保存できるようになります。
+未適用でもサイトは動き、トップは最初から入っている内容(または以前に保存したトップ画像)のまま表示されます。保存しようとすると案内が出ます。
+
+- `site_settings` … key → JSON(`home_top` がトップ画面)。**誰でも読める・書けるのは管理者だけ**(RLS `is_admin()`)。値の形式と検証は `web/lib/site-settings.ts` が正です
 
 ### 追加: Red Bull Home Ground 2026
 
