@@ -5,6 +5,8 @@
 //        --sql out.sql   write an SQL file for the Supabase SQL Editor (needs 0008 / setup-0008.sql, included at the top)
 //        --write         write through the REST API (only where a proxy adds the key, e.g. Claude's cloud session)
 //        --vlr 7=<VLR.gg の試合ページ|HTMLファイル>  (repeatable) adds Rating / ACS / KAST / ADR / HS% / FK / FD, all and per side
+//   20=vlr:<VLR.gg の試合ページ|HTMLファイル>   VLR.gg only (events without Negitaku match pages, e.g. Red Bull Home Ground).
+//        Only when the operator asks for it by hand — never scheduled / automated (VLR.gg terms).
 //        (neither)       dry run: print what would be written
 //   SOURCE may also be a saved HTML file. Matches / maps are read from Supabase (NEXT_PUBLIC_SUPABASE_URL or SUPABASE_URL).
 //
@@ -12,7 +14,7 @@
 // missing round(s) filled in (marked est) with a note. Requests to Negitaku are 3 s apart.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildImport, parseNegitaku, type ImportPlan, type OurMap, type OurMatch } from '../lib/live/negitaku.ts';
-import { mergeVlr, parseVlr } from '../lib/live/vlr.ts';
+import { buildImportFromVlr, mergeVlr, parseVlr } from '../lib/live/vlr.ts';
 
 const SB = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const args = process.argv.slice(2);
@@ -44,7 +46,7 @@ async function source(src: string): Promise<string> {
   return r.text();
 }
 
-const sourceOf = (p: ImportPlan) => (p.maps.some((m) => m.stats.some((s) => s.acs != null)) ? 'Negitaku.org・VLR.gg' : 'Negitaku.org');
+const sourceOf = (p: ImportPlan) => p.from === 'vlr' ? 'VLR.gg' : (p.maps.some((m) => m.stats.some((s) => s.acs != null)) ? 'Negitaku.org・VLR.gg' : 'Negitaku.org');
 const q = (s: string | null | undefined) => (s == null ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
 const j = (x: unknown) => `${q(JSON.stringify(x))}::jsonb`;
 
@@ -135,7 +137,9 @@ for (const job of jobs) {
     continue;
   }
   const maps = await rest<OurMap[]>(`match_maps?match_id=eq.${job.id}&select=map_order,map_name,score1,score2&order=map_order`);
-  let plan = buildImport(parseNegitaku(await source(job.src)), m, maps);
+  let plan = job.src.startsWith('vlr:')
+    ? buildImportFromVlr(parseVlr(await source(job.src.slice(4))), m, maps)
+    : buildImport(parseNegitaku(await source(job.src)), m, maps);
   const vs = vlrArgs.get(job.id);
   if (vs) plan = mergeVlr(plan, parseVlr(await source(vs)));
   console.log(`○ 試合 ${job.id} ${m.team1_name} 対 ${m.team2_name}: ${plan.maps.map((x) => `${x.map_name} ${x.rounds.length}R/${x.stats.length}人`).join('、') || 'なし'}`);

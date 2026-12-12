@@ -1,8 +1,9 @@
 // Parse a finished VLR.gg match page (per-map player stats with attack / defence splits) — used by
-// scripts/import-negitaku.ts --vlr to add Rating / ACS / KAST / ADR / HS% / FK / FD to the Negitaku import.
+// scripts/import-negitaku.ts --vlr to add Rating / ACS / KAST / ADR / HS% / FK / FD to the Negitaku import, and
+// (buildImportFromVlr, `<id>=vlr:<page>`) as the only source for events Negitaku has no match pages for.
 // Pure (no DOM, unit-tested). Never used at request time.
-import { decode } from './negitaku.ts';
-import type { ImportPlan } from './negitaku.ts';
+import { decode, norm, playerSrc } from './negitaku.ts';
+import type { ImportMap, ImportPlan, ImportStat, OurMap, OurMatch } from './negitaku.ts';
 import type { Round, RoundHow, SideLine } from './types.ts';
 
 export interface VlrPlayer {
@@ -166,4 +167,52 @@ export function mergeVlr(plan: ImportPlan, vlr: VlrMap[]): ImportPlan {
     };
   });
   return { ...plan, maps, warnings };
+}
+
+// ------------------------------------------------------------------ plan from VLR alone
+
+/**
+ * Import plan from a VLR.gg match page only (rounds, K/D/A, rate stats, per side, agent). Teams are matched by name
+ * (either order); a map is used when its name matches ours, and its rounds only when they add up to our map score.
+ */
+export function buildImportFromVlr(vlr: VlrMap[], m: OurMatch, maps: OurMap[]): ImportPlan {
+  const warnings: string[] = [];
+  const n1 = norm(m.team1_name || m.team1_slug);
+  const n2 = norm(m.team2_name || m.team2_slug);
+  const first = vlr[0]?.teams.map((t) => norm(t.name)) || [];
+  let flipped = false;
+  if (first[0] === n1 && first[1] === n2) flipped = false;
+  else if (first[0] === n2 && first[1] === n1) flipped = true;
+  else {
+    warnings.push(`チームが一致しません: VLR「${vlr[0]?.teams.map((t) => t.name).join(' / ') || 'なし'}」・こちら「${m.team1_name} / ${m.team2_name}」`);
+    return { match_id: m.id, team1_slug: m.team1_slug, flipped, maps: [], warnings, from: 'vlr' };
+  }
+  const out: ImportMap[] = [];
+  for (const v of vlr) {
+    const ours = maps.find((x) => norm(x.map_name) === norm(v.name));
+    if (!ours) {
+      warnings.push(`VLR: マップ「${v.name}」がこちらにありません(スキップ)`);
+      continue;
+    }
+    let rounds: Round[] = v.rounds.map((r) => ({ ...r, w: ((r.w === 1) !== flipped ? 1 : 2) as 1 | 2 }));
+    const s1 = rounds.filter((r) => r.w === 1).length;
+    const s2 = rounds.length - s1;
+    if (ours.score1 != null && ours.score2 != null && (ours.score1 !== s1 || ours.score2 !== s2)) {
+      warnings.push(`${v.name}: スコアが違います(VLR ${s1}-${s2}・こちら ${ours.score1}-${ours.score2})。ラウンドは入れません`);
+      rounds = [];
+    }
+    const stats: ImportStat[] = [];
+    v.teams.forEach((t, ti) => {
+      const slug = (ti === 0) !== flipped ? m.team1_slug : m.team2_slug;
+      for (const p of t.players) {
+        stats.push({
+          src: playerSrc(p.ign), ign: p.ign, country: p.country, team_slug: slug, agent: p.agents[0] ?? null,
+          kills: p.all.k, deaths: p.all.d, assists: p.all.a, ...rate(p.all),
+          sides: { atk: p.atk ? { ...p.atk } : null, def: p.def ? { ...p.def } : null },
+        });
+      }
+    });
+    out.push({ map_order: ours.map_order, map_name: ours.map_name || v.name, rounds, vod_url: null, detail_note: null, stats });
+  }
+  return { match_id: m.id, team1_slug: m.team1_slug, flipped, maps: out, warnings, from: 'vlr' };
 }
