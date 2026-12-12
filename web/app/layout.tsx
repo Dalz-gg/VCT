@@ -8,6 +8,7 @@ import './styles/live.css';
 import './styles/home.css';
 import './styles/format.css';
 import './styles/spike.css';
+import './styles/community.css';
 import { NavSpike } from '@/components/spike/NavSpike';
 
 // Same families as the static site (Google Fonts: Anton + Noto Sans JP 400/700/900), self-hosted by next/font.

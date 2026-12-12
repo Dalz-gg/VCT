@@ -540,3 +540,7 @@ a.jw-v-link:hover .go{background:var(--red);color:#fff}
 .share-msg{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .share-row{margin-top:20px}
 .share--dark .share-btn{color:var(--cream)}
+
+/* ---------- header links: 6 links (ランキング added) fit from 960px without wrapping ---------- */
+@media (min-width:960px){.head-links{flex:none}.head-links a{white-space:nowrap}}
+@media (min-width:960px) and (max-width:1199px){.head-links{gap:0}.head-links a{padding:8px 9px;letter-spacing:.04em}.head-links a::after{left:9px;right:9px}}

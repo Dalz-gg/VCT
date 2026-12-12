@@ -12,8 +12,9 @@ setup-0005.sql                        0005 だけを SQL Editor で当てるた�
 migrations/0006_grants.sql            API ロールへの権限(新しいプロジェクトは自動で付かない)
 migrations/0007_live.sql              LIVE:トーナメント表の位置・勝ち上がり、配信/VOD、大会のステージ・既定配信、選手の写真/ロール、player_teams、Realtime
 migrations/0008_match_details.sql     試合後の詳細:ラウンド経緯(match_maps.rounds)、マップごとのVOD、攻守別 K/D/A(player_map_stats.sides)、出典
-setup-0006.sql / setup-0007.sql / setup-0008.sql  それぞれ単独で当てるためのファイル(何度実行しても大丈夫)
-setup-all.sql                         0001〜0008 をまとめたもの(新規プロジェクト用)
+migrations/0009_community.sql         Discord BOT のコミュニティ成績(レベル・DP・実績・予想)、ランキング公開ビュー、profiles.show_in_ranking
+setup-0006.sql / setup-0007.sql / setup-0008.sql / setup-0009.sql  それぞれ単独で当てるためのファイル(何度実行しても大丈夫)
+setup-all.sql                         0001〜0009 をまとめたもの(新規プロジェクト用)
 updates/2026-12-08-match-details.sql  0008 + 日本予選 Playoffs 11試合のラウンド経緯・選手スタッツ(出典 Negitaku.org・VLR.gg)
 seed/seed-live.sql                    日本予選 Playoffs・Finals のトーナメント表(14試合、12/2〜12/3 の結果)
 seed/seed-redbull-home-ground-2026.sql  Red Bull Home Ground 2026(グループ2組・プレーオフ、全25試合の日程。結果なし)
@@ -23,7 +24,7 @@ tests/                                ローカル PostgreSQL での動作テス
 
 ## 1. マイグレーションを当てる
 
-新しいプロジェクトなら **`setup-all.sql`(0001〜0008)を SQL Editor で1回 Run** するのがいちばん簡単です。個別に当てる場合は **0001 → 0002 → … → 0007 の順**に実行します。
+新しいプロジェクトなら **`setup-all.sql`(0001〜0009)を SQL Editor で1回 Run** するのがいちばん簡単です。個別に当てる場合は **0001 → 0002 → … → 0007 の順**に実行します。
 
 **A. ダッシュボードの SQL Editor(いちばん簡単)**
 Supabase ダッシュボード → SQL Editor → New query に各ファイルの中身を貼って Run。4回くり返します。
@@ -78,6 +79,21 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co node scripts/import-negit
 ```
 K/D/A・ラウンド経緯は Negitaku、Rating 以下は VLR.gg。Negitaku の記録が途中までのマップは、VLR の記録が最終スコアと合えばそちらを使います。
 チーム名・マップ名・マップのスコアがこちらのデータと一致しないマップは入れません(警告を表示)。マップ画像・エージェントのアイコンは `assets/img/maps/<名前>.webp`・`assets/img/agents/<名前>.webp`(小文字英数字のみ。例 `sunset.webp`・`kayo.webp`)に置くと自動で使われます。今入っている画像は `node web/scripts/fetch-valorant-art.mjs && node web/scripts/sync-static.mjs` で valorant-api.com から取り込んだもので、新しいエージェント・マップが出たら同じコマンドで追加できます。
+
+### 追加: 0009(コミュニティ:Discord BOT のレベル・DP・実績・予想成績)
+
+**`setup-0009.sql` を SQL Editor に貼って Run** してください(何度実行しても大丈夫)。
+未適用でもサイトは動き、/community と /me のコミュニティ欄に「準備中」が出ます。
+
+- `community_guilds` … BOT が同期するサーバー(名前・アイコン・最終同期 `synced_at`)。誰でも読める
+- `community_members` … (guild_id, discord_id) ごとのレベル・XP・DP・メッセージ数・VC 時間・デイリー連続・称号・実績(jsonb)・予想成績。
+  **書けるのはサイトのサーバー(service role)だけ**。anon は読めず、ログイン中の人は自分の行だけ読めます(マイページ用)
+- `profiles.show_in_ranking` … マイページの「ランキングに表示する」(既定 true)
+- `community_ranking`(ビュー)… 公開ランキング。**VCT FAN に Discord でログインし、`show_in_ranking` がオンの人だけ**。discord_id と実績の一覧は出しません
+
+データは BOT が `POST /api/v1/community/snapshot` に送ります(`Authorization: Bearer <COMMUNITY_SYNC_SECRET>`、Vercel の環境変数)。
+1回の送信がそのサーバーの全メンバーで、送信に含まれないメンバーの行は削除されます。古い `generated_at` の送信は 409 で拒否します。
+本文の形式は `web/lib/community/validate.ts` が正です。表示するサーバーは `COMMUNITY_GUILD_ID`(任意)、無ければ最後に同期したサーバーです。
 
 ### 追加: Red Bull Home Ground 2026
 

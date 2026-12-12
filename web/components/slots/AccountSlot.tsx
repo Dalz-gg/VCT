@@ -87,7 +87,7 @@ export function AccountSlot() {
             {u.isAdmin ? <span className="acct-role">{u.dev ? 'DEV ADMIN' : 'ADMIN'}</span> : null}
           </p>
           <Link role="menuitem" className="acct-item" href="/me" onClick={() => setOpen(false)}>
-            プロフィール<span className="arrow" aria-hidden="true">→</span>
+            マイページ<span className="arrow" aria-hidden="true">→</span>
           </Link>
           {u.isAdmin ? (
             <Link role="menuitem" className="acct-item" href="/admin" onClick={() => setOpen(false)}>
