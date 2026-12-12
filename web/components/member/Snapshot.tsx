@@ -1,7 +1,6 @@
 // /me (snapshot parts): the viewer's community stats as last synced by the bot (community_members) — level / XP,
 // FP, ranks, prediction record, achievements. Shown on /me, and as the fallback on /me/data while the bot is offline.
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { formatDuration, FpCoin, n, signed, Stat, XpBar } from '@/components/community/bits';
 import { IconCheck, IconDiscord } from '@/components/ui/icons';
 import type { Viewer } from '@/lib/auth';
@@ -111,23 +110,59 @@ export function Achievements({ self, more = true }: { self: MemberRow; more?: bo
   );
 }
 
-export function CommunityProfile({ c, self, fp }: { c: MyCommunity; self: MemberRow; fp?: ReactNode }) {
+/** /me: achievements per category as compact tiles (count + names), details on /me/data */
+export function AchievementSummary({ self }: { self: MemberRow }) {
+  const groups = groupAchievements(self.achievements);
+  return (
+    <div className="cm-block">
+      <div className="cm-block-head">
+        <h3><span className="en">Achievements</span>実績<span className="cm-block-count">{self.achievements.length}</span></h3>
+        <Link className="link-arrow" href="/me/data#achievements">進み具合を見る <span className="arrow" aria-hidden="true">→</span></Link>
+      </div>
+      {groups.length ? (
+        <ul className="mb-achs">
+          {groups.map((g) => (
+            <li key={g.category} className="mb-achs-t">
+              <span className="mb-achs-c">{g.category}</span>
+              <b className="mb-achs-n">{g.items.length}</b>
+              <span className="mb-achs-l">{g.items.map((a) => a.name).join(' ・ ')}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="cm-empty">まだ実績はありません。</p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * /me: level / stats, ranks, prediction record, achievements. `live`: the FP balance and daily streak are already shown
+ * above (wallet / daily panel), so the stat tiles leave them out.
+ */
+export function CommunityProfile({ c, self, live = false }: { c: MyCommunity; self: MemberRow; live?: boolean }) {
+  const vcMin = Math.floor(self.vc_seconds / 60) % 60;
   return (
     <>
-      <div className="cm-dash">
-        <div className="cm-card cm-card--level">
-          <XpBar level={self.level} xpInLevel={self.xp_in_level} xpNeeded={self.xp_needed} xp={self.xp} />
+      <div className="cm-block">
+        <div className="cm-block-head">
+          <h3><span className="en">Status</span>ステータス</h3>
         </div>
-        <dl className="cm-stats cm-card">
-          <Stat label="FP" value={fp ?? <><FpCoin />{n(self.dp)}</>} note="FAN Point" />
-          <Stat label="メッセージ" value={n(self.messages)} unit="件" />
-          <Stat label="ボイス" value={n(Math.floor(self.vc_seconds / 3600))} unit={`時間${Math.floor(self.vc_seconds / 60) % 60 ? ` ${Math.floor(self.vc_seconds / 60) % 60}分` : ''}`} note={self.vc_seconds < 3600 ? formatDuration(self.vc_seconds) : undefined} />
-          <Stat label="デイリー連続" value={n(self.daily_streak)} unit="日" />
-        </dl>
+        <div className={`cm-dash${live ? ' cm-dash--live' : ''}`}>
+          <div className="cm-card cm-card--level">
+            <XpBar level={self.level} xpInLevel={self.xp_in_level} xpNeeded={self.xp_needed} xp={self.xp} />
+          </div>
+          <dl className="cm-stats cm-card">
+            {live ? null : <Stat label="FP" value={<><FpCoin />{n(self.dp)}</>} note="FAN Point" />}
+            <Stat label="メッセージ" value={n(self.messages)} unit="件" />
+            <Stat label="ボイス" value={n(Math.floor(self.vc_seconds / 3600))} unit={`時間${vcMin ? ` ${vcMin}分` : ''}`} note={self.vc_seconds < 3600 ? formatDuration(self.vc_seconds) : undefined} />
+            {live ? null : <Stat label="デイリー連続" value={n(self.daily_streak)} unit="日" />}
+          </dl>
+        </div>
       </div>
       <Ranks c={c} self={self} />
       <Predictions self={self} />
-      <Achievements self={self} />
+      <AchievementSummary self={self} />
     </>
   );
 }

@@ -32,7 +32,7 @@ export default async function ShopPage() {
   return (
     <SiteShell ctx={ctx} current="community" solidHead drawers={false}>
       <MeHero en="Shop" jp="ショップ" lead="FAN Point(FP)でプロフィールカードのアイテムを買えます。選ぶと試着できます。" />
-      <section className="sec sec--dark sec--tight mb-sec">
+      <section className="sec sec--dark mb-sec">
         <div className="wrap">{body}</div>
       </section>
     </SiteShell>

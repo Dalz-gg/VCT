@@ -63,6 +63,7 @@ export function CustomizeView({ items, equipped: initial, bio: initialBio }: { i
         <p className="mb-cz-live" role="status" aria-live="polite">
           {msg ? <span className={msg.ok ? 'form-ok' : 'cmt-err'}>{msg.text}</span> : <span>アイテムを選ぶと、すぐにカードに反映されます。</span>}
         </p>
+        <Link className="link-arrow mb-cz-more" href="/me/shop">ショップでアイテムを探す <span className="arrow" aria-hidden="true">→</span></Link>
       </div>
       <div className="mb-cz-side">
         {ITEM_KINDS.map((k) => {
@@ -78,7 +79,7 @@ export function CustomizeView({ items, equipped: initial, bio: initialBio }: { i
                 <ul className="mb-owned">
                   <li>
                     <button type="button" className={`mb-own mb-own--none${!equipped[k] ? ' is-on' : ''}`} onClick={() => equip(k, null)} disabled={pending} aria-pressed={!equipped[k]}>
-                      <span className="mb-own-art"><span className="mb-art mb-art--none mb-art--off" aria-hidden="true" /></span>
+                      <span className="mb-own-art"><span className="mb-art mb-art--off" aria-hidden="true"><span className="en">Off</span></span></span>
                       <span className="mb-own-name">{busy === `${k}:` ? '外しています…' : 'なし'}</span>
                     </button>
                   </li>
@@ -88,7 +89,7 @@ export function CustomizeView({ items, equipped: initial, bio: initialBio }: { i
                       <li key={i.id}>
                         <button type="button" className={`mb-own${on ? ' is-on' : ''}${busy === `${k}:${i.id}` ? ' is-busy' : ''}`} onClick={() => equip(k, i.id)} disabled={pending} aria-pressed={on}>
                           <span className="mb-own-art"><ItemArt item={i} /></span>
-                          <span className="mb-own-name">{i.name}</span>
+                          <span className="mb-own-name" title={i.name}>{i.name}</span>
                           {on ? <span className="mb-own-on">装備中</span> : null}
                         </button>
                       </li>
