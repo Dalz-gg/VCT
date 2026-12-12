@@ -128,7 +128,7 @@ async function request(user: string | null, method: 'GET' | 'POST', path: string
 
 async function callJson<T>(ctx: BotCtx | null, method: 'GET' | 'POST', path: string, opts: { query?: Record<string, string>; body?: Record<string, unknown>; timeout?: number } = {}): Promise<BotResult<T>> {
   const res = await request(ctx ? ctx.userId : null, method, path, { ...opts, timeout: opts.timeout || JSON_TIMEOUT });
-  if ('ok' in res && res.ok === false) return res as BotFail;
+  if (!(res instanceof Response)) return res;
   const r = res as Response;
   if (!r.ok) {
     const e = await readErr(r);
@@ -260,7 +260,7 @@ export interface BotImage {
 
 async function callImage(ctx: BotCtx | null, path: string, query: Record<string, string>, cacheControl: string): Promise<BotResult<BotImage>> {
   const res = await request(ctx ? ctx.userId : null, 'GET', path, { query, timeout: IMAGE_TIMEOUT });
-  if ('ok' in res && res.ok === false) return res as BotFail;
+  if (!(res instanceof Response)) return res;
   const r = res as Response;
   if (!r.ok) {
     const e = await readErr(r);
