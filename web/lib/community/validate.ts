@@ -25,7 +25,7 @@ const ACH_ID = /^[A-Za-z0-9_.:-]{1,64}$/;
 const DISCORD_CDN = /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\/[^\s"'<>\\]+$/;
 // control characters, bidi overrides / isolates, zero-width (no-break) spaces
 const STRIP = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁩﻿]/g;
-/** a little over 2^53 is unsafe in JS; DP / XP stay far below this */
+/** a little over 2^53 is unsafe in JS; FP / XP stay far below this */
 const BIG = 1_000_000_000_000;
 
 export type SnapshotResult = { ok: true; snapshot: Snapshot } | { ok: false; error: string; path: string };

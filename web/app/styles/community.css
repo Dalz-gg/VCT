@@ -30,6 +30,7 @@
 .cm-val{display:grid;justify-items:end;gap:1px;text-align:right;font-variant-numeric:tabular-nums}
 .cm-val b{font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.05;letter-spacing:.02em}
 .cm-val b small{margin:0 3px;font-size:13px;letter-spacing:.08em;color:var(--sub)}
+.cm-fp{display:inline-block;width:.8em;height:.8em;margin-right:.22em;vertical-align:-.06em}
 .cm-val > span{font-size:11px;color:var(--sub);white-space:nowrap}
 @media (max-width:599px){
   .cm-row{grid-template-columns:30px 40px minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 6px}

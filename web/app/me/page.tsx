@@ -1,9 +1,9 @@
-// /me — my page. Top: the viewer's community profile from the Discord bot (level / XP, DP, ranks, prediction record,
+// /me — my page. Top: the viewer's community profile from the Discord bot (level / XP, FP, ranks, prediction record,
 // achievements, title, last sync) when their Discord account is in the synced data; otherwise how to get there.
 // Below: settings — 「ランキングに表示する」, 推しチーム, いいねした記事, admin link, logout. Dynamic (cookies).
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatDuration, n, signed, Stat, SyncTime, XpBar } from '@/components/community/bits';
+import { formatDuration, FpCoin, n, signed, Stat, SyncTime, XpBar } from '@/components/community/bits';
 import { FavTeamForm } from '@/components/account/FavTeamForm';
 import { LoginButton } from '@/components/account/LoginButton';
 import { RankingSwitch } from '@/components/account/RankingSwitch';
@@ -25,7 +25,7 @@ export const dynamic = 'force-dynamic';
 
 const RANKS: { key: BoardKey; label: string }[] = [
   { key: 'level', label: 'レベル' },
-  { key: 'dp', label: 'DP' },
+  { key: 'dp', label: 'FP' },
   { key: 'accuracy', label: '予想的中率' },
   { key: 'streak', label: '連続的中' },
 ];
@@ -83,7 +83,7 @@ function Predictions({ self }: { self: MemberRow }) {
           <dl className="cm-stats cm-stats--pred">
             <Stat label="いまの連続的中" value={self.pred_current_streak} unit="連続" />
             <Stat label="最高連続的中" value={self.pred_best_streak} unit="連続" />
-            <Stat label="予想の収支" value={signed(self.pred_profit)} unit="DP" />
+            <Stat label="予想の収支" value={signed(self.pred_profit)} unit="FP" />
           </dl>
         </div>
       ) : (
@@ -131,7 +131,7 @@ function CommunityProfile({ c, self }: { c: MyCommunity; self: MemberRow }) {
           <XpBar level={self.level} xpInLevel={self.xp_in_level} xpNeeded={self.xp_needed} xp={self.xp} />
         </div>
         <dl className="cm-stats cm-card">
-          <Stat label="DP" value={n(self.dp)} note="Dalz Points" />
+          <Stat label="FP" value={<><FpCoin />{n(self.dp)}</>} note="FAN Point" />
           <Stat label="メッセージ" value={n(self.messages)} unit="件" />
           <Stat label="ボイス" value={n(Math.floor(self.vc_seconds / 3600))} unit={`時間${Math.floor(self.vc_seconds / 60) % 60 ? ` ${Math.floor(self.vc_seconds / 60) % 60}分` : ''}`} note={self.vc_seconds < 3600 ? formatDuration(self.vc_seconds) : undefined} />
           <Stat label="デイリー連続" value={n(self.daily_streak)} unit="日" />
@@ -151,14 +151,14 @@ function NotInCommunity({ c, v }: { c: MyCommunity; v: Viewer }) {
       <p className="cm-join-en en" aria-hidden="true">Community</p>
       <h3>{soon ? 'コミュニティの成績は準備中です' : 'コミュニティの成績はまだありません'}</h3>
       {soon ? (
-        <p>VCT FAN の Discord サーバーでのレベル・DP・実績・試合予想の成績が、ここに表示されるようになります。</p>
+        <p>VCT FAN の Discord サーバーでのレベル・FP・実績・試合予想の成績が、ここに表示されるようになります。</p>
       ) : c.state === 'error' ? (
         <p>読み込めませんでした。しばらくしてから開き直してください。</p>
       ) : !v.discordId && !v.dev ? (
         <p>Discord アカウントを確認できませんでした。いちどログアウトして、Discord でログインし直してください。</p>
       ) : (
         <p>
-          VCT FAN の Discord サーバーに参加して、チャット・ボイス・試合予想をすると、ここにレベル・DP・実績・予想の成績が表示されます。
+          VCT FAN の Discord サーバーに参加して、チャット・ボイス・試合予想をすると、ここにレベル・FP・実績・予想の成績が表示されます。
           反映はおよそ10分ごとです。
         </p>
       )}
@@ -197,7 +197,7 @@ export default async function MePage() {
     body = (
       <div className="me-login">
         <p className="lead">
-          Discord でログインすると、Discord サーバーでのレベル・DP・実績・試合予想の成績を見られます。
+          Discord でログインすると、Discord サーバーでのレベル・FP・実績・試合予想の成績を見られます。
           コメントに Discord の名前とアイコンが表示され、推しチームも登録できます。
         </p>
         <div className="btns" style={{ marginTop: 24 }}>

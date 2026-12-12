@@ -61,7 +61,7 @@ export const MENU: NavGroup[] = [
   {
     key: 'community', en: 'Community', jp: 'コミュニティ', href: '/community',
     items: [
-      ['/community', 'コミュニティランキング', 'ランキング', 'Discord サーバーのレベル・DP・試合予想の順位'],
+      ['/community', 'コミュニティランキング', 'ランキング', 'Discord サーバーのレベル・FP・試合予想の順位'],
       ['/me', 'マイページ', 'マイページ', '自分のレベル・実績・予想成績と、表示の設定'],
     ],
   },
