@@ -12,7 +12,7 @@ import { LoginButton } from '@/components/account/LoginButton';
 import { RankingSwitch } from '@/components/account/RankingSwitch';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { DailyPanel } from '@/components/member/DailyPanel';
-import { BotNotice, loadBotMe, MeHero, MeQuick, memberRowFromBot } from '@/components/member/frame';
+import { BotNotice, loadBotMe, MeGames, MeHero, MeQuick, memberRowFromBot } from '@/components/member/frame';
 import { ProfileCard } from '@/components/member/ProfileCard';
 import { CommunityProfile, NotInCommunity } from '@/components/member/Snapshot';
 import { WalletInline, WalletProvider, WalletStat } from '@/components/member/wallet';
@@ -89,12 +89,15 @@ export default async function MePage() {
         {c.fixture ? <p className="fixture-note mb-fx">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
         {bot.ok && bot.ctx.fixture ? <p className="fixture-note mb-fx">DEV_BOT_FIXTURE：BOT の応答は開発用のサンプルです(本番ビルドでは無効)。</p> : null}
         {live ? (
-          <div className="mb-top">
-            <div className="mb-stage-card">
-              <ProfileCard src="/api/me/card" />
+          <>
+            <div className="mb-top">
+              <div className="mb-stage-card">
+                <ProfileCard src="/api/me/card" />
+              </div>
+              <MeQuick meta={{ fp: <WalletInline />, ach: achCount }} />
             </div>
-            <MeQuick meta={{ fp: <WalletInline />, ach: achCount }} />
-          </div>
+            <MeGames />
+          </>
         ) : (
           <>
             {showNotice && !bot.ok ? <BotNotice fail={bot} snapshot={!!self} /> : null}

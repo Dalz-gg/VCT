@@ -1,8 +1,9 @@
 'use server';
-// Member actions against the community bot (buy / equip / bio / daily). Each one is bound to the signed-in viewer's
+// Member actions against the community bot (buy / equip / bio / daily / blackjack). Each one is bound to the signed-in viewer's
 // own Discord ID through botContext(); the browser only says WHICH item, never WHO. Inputs are validated here too.
 import { getViewer } from '@/lib/auth';
-import { botBio, botBuy, botContext, botDaily, botEquip, isBotFail } from '@/lib/bot/client';
+import { isBjAction, isBjGameId, type BjTable } from '@/lib/bot/blackjack';
+import { botBio, botBlackjack, botBlackjackAction, botBlackjackStart, botBuy, botContext, botDaily, botEquip, isBotFail } from '@/lib/bot/client';
 import {
   BIO_MAX, isItemId, isItemKind, type BioResult, type BotFail, type BuyResult, type DailyResult, type EquipResult,
 } from '@/lib/bot/types';
@@ -55,5 +56,29 @@ export async function claimDaily(): Promise<ActionResult<DailyResult>> {
   const c = await ctx();
   if (isBotFail(c)) return toFail(c);
   const r = await botDaily(c);
+  return r.ok ? { ok: true, data: r.data } : toFail(r);
+}
+
+/** the table as it is now (used to resync after an error) */
+export async function bjLoad(): Promise<ActionResult<BjTable>> {
+  const c = await ctx();
+  if (isBotFail(c)) return toFail(c);
+  const r = await botBlackjack(c);
+  return r.ok ? { ok: true, data: r.data } : toFail(r);
+}
+
+export async function bjStart(bet: unknown): Promise<ActionResult<BjTable>> {
+  if (typeof bet !== 'number' || !Number.isInteger(bet) || bet < 1 || bet > 1_000_000) return bad('ベットを確認してください。');
+  const c = await ctx();
+  if (isBotFail(c)) return toFail(c);
+  const r = await botBlackjackStart(c, bet);
+  return r.ok ? { ok: true, data: r.data } : toFail(r);
+}
+
+export async function bjAct(gameId: unknown, action: unknown): Promise<ActionResult<BjTable>> {
+  if (!isBjGameId(gameId) || !isBjAction(action)) return bad();
+  const c = await ctx();
+  if (isBotFail(c)) return toFail(c);
+  const r = await botBlackjackAction(c, gameId, action);
   return r.ok ? { ok: true, data: r.data } : toFail(r);
 }

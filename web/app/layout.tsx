@@ -10,6 +10,7 @@ import './styles/format.css';
 import './styles/spike.css';
 import './styles/community.css';
 import './styles/member.css';
+import './styles/blackjack.css';
 import { Intro, INTRO_SCRIPT } from '@/components/layout/Intro';
 import { NavSpike } from '@/components/spike/NavSpike';
 

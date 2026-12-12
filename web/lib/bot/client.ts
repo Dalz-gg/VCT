@@ -15,12 +15,13 @@ import { GUILD_COLS, type GuildRow } from '../community/types';
 import { createPublicSupabase } from '../supabase/server';
 import {
   botFixtureMode, FIXTURE_DISCORD_ID, FIXTURE_GUILD_ID, fixtureBio, fixtureBuy, fixtureCardSvg, fixtureDaily, fixtureEquip, fixtureHistory,
-  fixtureCatalog, fixtureInventory, fixtureMe, fixtureMemberCardSvg, fixtureShop, fixtureThumbSvg, type FixtureMutation,
+  fixtureBjAction, fixtureBjStart, fixtureBlackjack, fixtureCatalog, fixtureInventory, fixtureMe, fixtureMemberCardSvg, fixtureShop, fixtureThumbSvg, type FixtureMutation,
 } from './fixture';
 import {
   CONFLICT_MESSAGES, idOf, ITEM_KINDS, isItemKind, toEquipped, type BioResult, type BotCatalog, type BotFail, type BotHistory, type BotInventory, type BotMe,
   type BotResult, type BotShop, type BuyResult, type DailyResult, type EquipResult, type ItemKind, type ShopItem,
 } from './types';
+import { normTable, type BjAction, type BjTable } from './blackjack';
 
 const JSON_TIMEOUT = 5000;
 /** the catalog is only a nicety on public pages: give up sooner */
@@ -249,6 +250,22 @@ export async function botBio(ctx: BotCtx, bio: string | null): Promise<BotResult
 export async function botDaily(ctx: BotCtx): Promise<BotResult<DailyResult>> {
   if (ctx.fixture) return (await pause(500), fromFixture(fixtureDaily()));
   return callJson<DailyResult>(ctx, 'POST', '/me/daily', { body: { guild_id: ctx.guildId } });
+}
+
+// ---------- blackjack (the bot deals and settles; FP moves on the bot) ----------
+export async function botBlackjack(ctx: BotCtx): Promise<BotResult<BjTable>> {
+  if (ctx.fixture) return { ok: true, data: fixtureBlackjack() };
+  return map(await callJson<unknown>(ctx, 'GET', '/games/blackjack', { query: { guild_id: ctx.guildId } }), normTable);
+}
+
+export async function botBlackjackStart(ctx: BotCtx, bet: number): Promise<BotResult<BjTable>> {
+  if (ctx.fixture) return (await pause(200), map(fromFixture<unknown>(fixtureBjStart(bet)), normTable));
+  return map(await callJson<unknown>(ctx, 'POST', '/games/blackjack/start', { body: { guild_id: ctx.guildId, bet } }), normTable);
+}
+
+export async function botBlackjackAction(ctx: BotCtx, gameId: string, action: BjAction): Promise<BotResult<BjTable>> {
+  if (ctx.fixture) return (await pause(150), map(fromFixture<unknown>(fixtureBjAction(gameId, action)), normTable));
+  return map(await callJson<unknown>(ctx, 'POST', '/games/blackjack/action', { body: { guild_id: ctx.guildId, game_id: gameId, action } }), normTable);
 }
 
 // ---------- images ----------
