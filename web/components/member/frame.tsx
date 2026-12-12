@@ -1,5 +1,5 @@
-// Shared frame of the member pages (/me, /me/shop, /me/customize, /me/data): hero, login gate, the bot notice shown
-// instead of the interactive parts while the bot is offline / not set up, and helpers to read the bot for the viewer.
+// Shared frame of the member pages (/me, /me/shop, /me/customize, /me/achievements, /me/data): hero, login gate, the
+// bot notice shown instead of the interactive parts while the bot is offline / not set up, and helpers to read the bot for the viewer.
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LoginButton } from '@/components/account/LoginButton';
@@ -84,7 +84,7 @@ export function memberRowFromBot(me: BotMe): MemberRow {
     guild_id: me.guild.id, discord_id: m.discord_id, name: m.name, avatar_url: m.avatar, level: m.level, xp: m.xp,
     xp_in_level: m.xp_in_level, xp_needed: m.xp_needed, dp: m.dp, messages: m.messages || 0, vc_seconds: m.vc_seconds || 0,
     daily_streak: m.daily_streak, title: m.title,
-    achievements: me.achievements.filter((a) => a.unlocked).map((a) => ({ id: a.id, name: a.name, category: me.categories.find((c) => c.key === a.category)?.name || a.category })),
+    achievements: me.achievements.filter((a) => a.unlocked).map((a) => ({ id: a.id, name: a.name, category: a.category })),
     pred_total: me.predictions.total, pred_correct: me.predictions.correct, pred_current_streak: me.predictions.current_streak,
     pred_best_streak: me.predictions.best_streak, pred_profit: me.predictions.profit, synced_at: new Date().toISOString(),
   };
@@ -130,22 +130,44 @@ export function BotNotice({ fail, snapshot = false }: { fail: BotFail; snapshot?
   );
 }
 
-/** Links to the member sub-pages (on /me). */
-export function MeQuick() {
-  const items: [string, string, string, string][] = [
-    ['/me/shop', 'Shop', 'ショップ', '背景・称号などを試着して買う'],
-    ['/me/customize', 'Customize', '着せ替え', 'カードの着せ替えと自己紹介'],
-    ['/me/data', 'Data', 'マイデータ', 'FP の履歴・活動グラフ・実績'],
+export interface MeQuickMeta {
+  /** show the FP balance on the shop card (inside a WalletProvider only) */
+  fp?: ReactNode;
+  /** unlocked / total achievements (total null = unknown) */
+  ach?: { done: number; total: number | null } | null;
+}
+
+/** The four main menu cards of /me: ショップ / 着せ替え / 実績 / マイデータ. */
+export function MeQuick({ meta = {}, layout = 'grid' }: { meta?: MeQuickMeta; layout?: 'grid' | 'row' }) {
+  const ach = meta.ach;
+  const achP = ach && ach.total ? Math.max(0, Math.min(1, ach.done / ach.total)) : 0;
+  const items: { h: string; en: string; jp: string; d: string; extra?: ReactNode }[] = [
+    { h: '/me/shop', en: 'Shop', jp: 'ショップ', d: '背景・称号などを試着して買う', extra: meta.fp ? <span className="mb-nav-meta"><span className="mb-nav-ml">残高</span>{meta.fp}</span> : null },
+    { h: '/me/customize', en: 'Customize', jp: '着せ替え', d: 'カードの着せ替えと自己紹介' },
+    {
+      h: '/me/achievements', en: 'Achievements', jp: '実績', d: 'カテゴリーごとの実績と進み具合',
+      extra: ach ? (
+        <span className="mb-nav-meta">
+          <span className="mb-nav-ml">解除</span>
+          <b>{ach.done.toLocaleString('ja-JP')}</b>
+          {ach.total !== null ? <small>/ {ach.total.toLocaleString('ja-JP')}</small> : null}
+          {ach.total ? <span className="mb-pbar mb-nav-bar" aria-hidden="true"><i style={{ width: `${(achP * 100).toFixed(1)}%` }} /></span> : null}
+        </span>
+      ) : null,
+    },
+    { h: '/me/data', en: 'My Data', jp: 'マイデータ', d: 'FP の履歴・活動グラフ・試合予想' },
   ];
   return (
-    <nav className="mb-quick" aria-label="マイページのメニュー">
-      {items.map(([h, en, jp, d]) => (
-        <Link key={h} href={h} className="mb-quick-a">
-          <span className="mb-quick-t">
-            <span className="en">{en}</span>
-            <b>{jp}</b>
-            <span className="mb-quick-d">{d}</span>
+    <nav className={`mb-nav mb-nav--${layout}`} aria-label="マイページのメニュー">
+      {items.map((x, i) => (
+        <Link key={x.h} href={x.h} className="mb-nav-a">
+          <span className="mb-nav-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span className="mb-nav-en en" aria-hidden="true">{x.en}</span>
+          <span className="mb-nav-t">
+            <b>{x.jp}</b>
+            <span className="mb-nav-d">{x.d}</span>
           </span>
+          {x.extra}
           <span className="go" aria-hidden="true">→</span>
         </Link>
       ))}

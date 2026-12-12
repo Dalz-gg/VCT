@@ -45,11 +45,12 @@ export const FIXTURE_GUILD = (now: number): GuildRow => ({
 
 export const FIXTURE_DEV_PROFILE = '00000000-0000-0000-0000-00000000de01';
 
+// category = the bot's category key (as the real snapshot sends it); '' → その他
 const ACH = [
-  ['chat_1', 'はじめの一言', 'チャット'], ['chat_100', 'おしゃべり 100', 'チャット'], ['chat_1000', 'おしゃべり 1000', 'チャット'],
-  ['vc_1h', 'ボイス 1時間', 'ボイス'], ['vc_10h', 'ボイス 10時間', 'ボイス'],
-  ['pred_1', 'はじめての予想', '予想'], ['pred_hit5', '5連続的中', '予想'], ['pred_50', '予想 50回', '予想'],
-  ['daily_7', '7日連続ログイン', 'デイリー'], ['lv_10', 'レベル 10', 'レベル'], ['lv_20', 'レベル 20', 'レベル'],
+  ['chat_1', 'はじめの一言', 'chat'], ['chat_100', 'おしゃべり 100', 'chat'], ['chat_1000', 'おしゃべり 1000', 'chat'],
+  ['vc_1h', 'ボイス 1時間', 'voice'], ['vc_10h', 'ボイス 10時間', 'voice'],
+  ['pred_1', 'はじめての予想', 'economy'], ['pred_hit5', '5連続的中', 'economy'], ['pred_50', '予想 50回', 'economy'],
+  ['daily_7', '7日連続', 'daily'], ['lv_10', 'レベル 10', 'level'], ['lv_20', 'レベル 20', 'level'],
   ['event_1', 'イベント参加', ''],
 ] as const;
 
@@ -91,10 +92,12 @@ export interface CommunityFixture {
   self: MemberRow | null;
   /** the dev viewer's 「ランキングに表示する」 */
   selfVisible: boolean;
+  /** server rows of the public members by profile id (public profile /u/[id]) */
+  byProfile: Map<string, MemberRow>;
 }
 
 export function communityFixture(mode: CommunityFixtureMode, now = Date.now()): CommunityFixture {
-  if (mode === 'missing') return { missing: true, guild: null, ranking: [], self: null, selfVisible: true };
+  if (mode === 'missing') return { missing: true, guild: null, ranking: [], self: null, selfVisible: true, byProfile: new Map() };
   const guild = FIXTURE_GUILD(now);
   const all = members(now);
   const dev = all[all.length - 1];
@@ -102,12 +105,15 @@ export function communityFixture(mode: CommunityFixtureMode, now = Date.now()): 
   const selfVisible = mode !== 'hidden';
   const inData = mode !== 'outside';
   const pub = mode === 'empty' ? [] : [...others, ...(inData && selfVisible ? [dev] : [])];
-  const ranking: RankingRow[] = pub.map((m, i) => ({
-    guild_id: m.guild_id, profile_id: m === dev ? FIXTURE_DEV_PROFILE : `00000000-0000-0000-0000-${String(i + 1).padStart(12, '0')}`,
+  const pid = (m: MemberRow) => (m === dev ? FIXTURE_DEV_PROFILE : `00000000-0000-0000-0000-${String(others.indexOf(m) + 1).padStart(12, '0')}`);
+  const ranking: RankingRow[] = pub.map((m) => ({
+    guild_id: m.guild_id, profile_id: pid(m),
     name: m.name, avatar_url: m.avatar_url, level: m.level, xp: m.xp, xp_in_level: m.xp_in_level, xp_needed: m.xp_needed, dp: m.dp,
     messages: m.messages, vc_seconds: m.vc_seconds, daily_streak: m.daily_streak, title: m.title, achievement_count: m.achievements.length,
     pred_total: m.pred_total, pred_correct: m.pred_correct, pred_current_streak: m.pred_current_streak, pred_best_streak: m.pred_best_streak,
     pred_profit: m.pred_profit, synced_at: m.synced_at,
   }));
-  return { missing: false, guild, ranking, self: inData && mode !== 'empty' ? dev : null, selfVisible };
+  return {
+    missing: false, guild, ranking, self: inData && mode !== 'empty' ? dev : null, selfVisible, byProfile: new Map(pub.map((m) => [pid(m), m])),
+  };
 }

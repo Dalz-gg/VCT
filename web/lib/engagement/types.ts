@@ -4,6 +4,9 @@ export interface PublicComment {
   parent_id: string | null;
   /** true when written by a logged-in (Discord) user */
   member: boolean;
+  /** the author's VCT FAN profile id (member comments only) → public profile /u/[id] (shows 「非公開」 unless the
+   *  author keeps 「ランキングに表示する」 on) */
+  profile?: string | null;
   name: string;
   avatar: string | null;
   body: string;

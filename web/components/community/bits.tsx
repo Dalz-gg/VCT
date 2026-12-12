@@ -1,7 +1,8 @@
 // Community ranking / my page building blocks (server components).
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/ui/Avatar';
-import { accuracy, formatDuration, levelProgress, MIN_PICKS, pct, signed, type BoardKey, type RankMember, type Ranked } from '@/lib/community/ranking';
+import { accuracy, formatDuration, levelProgress, MIN_PICKS, pct, PROFILE_ID_RE, profileHref, signed, type BoardKey, type RankMember, type Ranked } from '@/lib/community/ranking';
 import { dayLabel, hm } from '@/lib/live/time';
 import { relTime } from '@/lib/time';
 
@@ -44,7 +45,10 @@ export function RankList({ rows, board, selfKey }: { rows: Ranked[]; board: Boar
             <span className="cm-rank" aria-label={`${rank}位`}>{rank}</span>
             <Avatar src={m.avatar_url} name={m.name} size={40} />
             <span className="cm-who">
-              <span className="cm-name">{m.name}{me ? <span className="cm-you">あなた</span> : null}</span>
+              <span className="cm-name">
+                {PROFILE_ID_RE.test(m.key) ? <Link className="cm-name-a" href={profileHref(m.key)}>{m.name}</Link> : m.name}
+                {me ? <span className="cm-you">あなた</span> : null}
+              </span>
               {m.title ? <span className="cm-title">{m.title}</span> : null}
             </span>
             <span className="cm-val">

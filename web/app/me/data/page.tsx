@@ -1,13 +1,13 @@
 // /me/data — the member's own data: 30-day activity (messages / voice / XP / FP per JST day), FP history, recent
-// events, achievements with progress, prediction record and pending picks — live from the community bot. While the
-// bot is offline: a notice plus the last synced snapshot (prediction record, unlocked achievements).
+// events, prediction record and pending picks — live from the community bot (achievements: /me/achievements). While
+// the bot is offline: a notice plus the last synced prediction record.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { ActivityChart } from '@/components/member/ActivityChart';
-import { AchievementBoard, Events, Ledger, PredictionsLive, Summary30 } from '@/components/member/DataBlocks';
+import { Events, Ledger, PredictionsLive, Summary30 } from '@/components/member/DataBlocks';
 import { BotNotice, loadBotMe, MeGate, MeHero, memberBase } from '@/components/member/frame';
-import { Achievements, Predictions } from '@/components/member/Snapshot';
+import { Predictions } from '@/components/member/Snapshot';
 import { botHistory } from '@/lib/bot/client';
 import { getMyCommunity } from '@/lib/community/data';
 
@@ -28,7 +28,7 @@ function Block({ id, en, jp, children, aside }: { id: string; en: string; jp: st
 
 export default async function DataPage() {
   const { ctx, v } = await memberBase('/me/data');
-  let body = MeGate({ v, next: '/me/data', what: 'FP の履歴、毎日の活動のグラフ、実績の進み具合、試合予想の成績を見られます。' });
+  let body = MeGate({ v, next: '/me/data', what: 'FP の履歴、毎日の活動のグラフ、試合予想の成績を見られます。' });
   if (!body && v) {
     const bot = await loadBotMe(v);
     const hist = bot.ok ? await botHistory(bot.ctx, 30) : null;
@@ -55,9 +55,6 @@ export default async function DataPage() {
           ) : hist && !hist.ok ? (
             <p className="cm-empty">活動の記録を読み込めませんでした。しばらくしてから開き直してください。</p>
           ) : null}
-          <Block id="achievements" en="Achievements" jp="実績">
-            <AchievementBoard list={me.achievements} categories={me.categories} />
-          </Block>
           <Block id="predictions" en="Predictions" jp="試合予想">
             <PredictionsLive p={me.predictions} picks={me.active_picks} />
           </Block>
@@ -71,7 +68,6 @@ export default async function DataPage() {
           {c.self ? (
             <>
               <Predictions self={c.self} />
-              <Achievements self={c.self} more={false} />
             </>
           ) : (
             <p className="cm-empty mb-gap">まだ表示できるデータがありません。<Link href="/me">マイページへ</Link></p>

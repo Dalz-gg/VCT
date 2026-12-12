@@ -1,11 +1,12 @@
-// /me (snapshot parts): the viewer's community stats as last synced by the bot (community_members) — level / XP,
-// FP, ranks, prediction record, achievements. Shown on /me, and as the fallback on /me/data while the bot is offline.
+// Community stat blocks (server components): status (level / XP, FP, messages, voice, daily), ranks and prediction
+// record. Used on /me (the viewer's live or synced data), /me/data (offline fallback) and public profiles (/u/[id]).
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { formatDuration, FpCoin, n, signed, Stat, XpBar } from '@/components/community/bits';
-import { IconCheck, IconDiscord } from '@/components/ui/icons';
+import { IconDiscord } from '@/components/ui/icons';
 import type { Viewer } from '@/lib/auth';
 import { selfRankMember, type MyCommunity } from '@/lib/community/data';
-import { accuracy, boardSize, groupAchievements, MIN_PICKS, pct, rankOf, type BoardKey } from '@/lib/community/ranking';
+import { accuracy, boardSize, MIN_PICKS, pct, rankOf, type BoardKey, type RankMember } from '@/lib/community/ranking';
 import type { MemberRow } from '@/lib/community/types';
 import { COMMUNITY } from '@/lib/site';
 
@@ -16,24 +17,27 @@ const RANKS: { key: BoardKey; label: string }[] = [
   { key: 'streak', label: '連続的中' },
 ];
 
-export function Ranks({ c, self }: { c: MyCommunity; self: MemberRow }) {
-  const me = selfRankMember(self, c.selfKey || 'self');
+type PredFields = Pick<MemberRow, 'pred_total' | 'pred_correct' | 'pred_current_streak' | 'pred_best_streak' | 'pred_profit'>;
+type StatusFields = Pick<MemberRow, 'level' | 'xp' | 'xp_in_level' | 'xp_needed' | 'dp' | 'messages' | 'vc_seconds' | 'daily_streak'>;
+
+/** 順位 on the four boards among the public members. `me` is matched by key and counted once. */
+export function Ranks({ members, me, note, heading = '順位' }: { members: RankMember[]; me: RankMember; note?: ReactNode; heading?: string }) {
   return (
     <div className="cm-block">
       <div className="cm-block-head">
-        <h3><span className="en">Rank</span>順位</h3>
+        <h3><span className="en">Rank</span>{heading}</h3>
         <Link className="link-arrow" href="/community">ランキングを見る <span className="arrow" aria-hidden="true">→</span></Link>
       </div>
       <ul className="cm-ranks">
         {RANKS.map(({ key, label }) => {
-          const r = rankOf(c.members, me, key);
+          const r = rankOf(members, me, key);
           return (
             <li key={key} className="cm-rk">
               <span className="cm-rk-l">{label}</span>
               {r ? (
                 <>
                   <b className="cm-rk-n"><small>#</small>{r}</b>
-                  <span className="cm-rk-of">{n(boardSize(c.members, me, key))}人中</span>
+                  <span className="cm-rk-of">{n(boardSize(members, me, key))}人中</span>
                 </>
               ) : (
                 <>
@@ -45,14 +49,12 @@ export function Ranks({ c, self }: { c: MyCommunity; self: MemberRow }) {
           );
         })}
       </ul>
-      {c.visible === false ? (
-        <p className="cm-note">いまはランキングに表示していません。ここの順位は、表示した場合の順位です。</p>
-      ) : null}
+      {note ? <p className="cm-note">{note}</p> : null}
     </div>
   );
 }
 
-export function Predictions({ self }: { self: MemberRow }) {
+export function Predictions({ self }: { self: PredFields }) {
   const has = self.pred_total > 0;
   return (
     <div className="cm-block">
@@ -79,90 +81,55 @@ export function Predictions({ self }: { self: MemberRow }) {
   );
 }
 
-export function Achievements({ self, more = true }: { self: MemberRow; more?: boolean }) {
-  const groups = groupAchievements(self.achievements);
-  return (
-    <div className="cm-block">
-      <div className="cm-block-head">
-        <h3><span className="en">Achievements</span>実績<span className="cm-block-count">{self.achievements.length}</span></h3>
-        {more ? <Link className="link-arrow" href="/me/data#achievements">進み具合を見る <span className="arrow" aria-hidden="true">→</span></Link> : null}
-      </div>
-      {groups.length ? (
-        <div className="cm-ach">
-          {groups.map((g) => (
-            <section key={g.category} className="cm-ach-g" aria-label={g.category}>
-              <h4>{g.category}<span>{g.items.length}</span></h4>
-              <ul>
-                {g.items.map((a) => (
-                  <li key={a.id}>
-                    <IconCheck size={14} />
-                    {a.name}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <p className="cm-empty">まだ実績はありません。</p>
-      )}
-    </div>
-  );
-}
-
-/** /me: achievements per category as compact tiles (count + names), details on /me/data */
-export function AchievementSummary({ self }: { self: MemberRow }) {
-  const groups = groupAchievements(self.achievements);
-  return (
-    <div className="cm-block">
-      <div className="cm-block-head">
-        <h3><span className="en">Achievements</span>実績<span className="cm-block-count">{self.achievements.length}</span></h3>
-        <Link className="link-arrow" href="/me/data#achievements">進み具合を見る <span className="arrow" aria-hidden="true">→</span></Link>
-      </div>
-      {groups.length ? (
-        <ul className="mb-achs">
-          {groups.map((g) => (
-            <li key={g.category} className="mb-achs-t">
-              <span className="mb-achs-c">{g.category}</span>
-              <b className="mb-achs-n">{g.items.length}</b>
-              <span className="mb-achs-l">{g.items.map((a) => a.name).join(' ・ ')}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="cm-empty">まだ実績はありません。</p>
-      )}
-    </div>
-  );
-}
-
 /**
- * /me: level / stats, ranks, prediction record, achievements. `live`: the FP balance and daily streak are already shown
- * above (wallet / daily panel), so the stat tiles leave them out.
+ * ステータス: level / XP, then FP, messages, voice and the daily reward. `live` (/me with the bot online): the FP tile
+ * and the daily reward panel (streak + claim) come from the page so they update after claiming.
  */
-export function CommunityProfile({ c, self, live = false }: { c: MyCommunity; self: MemberRow; live?: boolean }) {
-  const vcMin = Math.floor(self.vc_seconds / 60) % 60;
+export function StatusBlock({ m, live }: { m: StatusFields; live?: { fp: ReactNode; daily: ReactNode } }) {
+  const vcMin = Math.floor(m.vc_seconds / 60) % 60;
+  const voice = <Stat label="ボイス" value={n(Math.floor(m.vc_seconds / 3600))} unit={`時間${vcMin ? ` ${vcMin}分` : ''}`} note={m.vc_seconds < 3600 ? formatDuration(m.vc_seconds) : undefined} />;
+  return (
+    <div className="cm-block cm-block--status">
+      <div className="cm-block-head">
+        <h3><span className="en">Status</span>ステータス</h3>
+      </div>
+      <div className={`cm-dash${live ? ' cm-dash--live' : ''}`}>
+        <div className="cm-card cm-card--level">
+          <XpBar level={m.level} xpInLevel={m.xp_in_level} xpNeeded={m.xp_needed} xp={m.xp} />
+        </div>
+        {live ? (
+          <div className="cm-card cm-card--stats">
+            <dl className="cm-stats cm-stats--3">
+              {live.fp}
+              <Stat label="メッセージ" value={n(m.messages)} unit="件" />
+              {voice}
+            </dl>
+            {live.daily}
+          </div>
+        ) : (
+          <dl className="cm-stats cm-card">
+            <Stat label="FP" value={<><FpCoin />{n(m.dp)}</>} note="FAN Point" />
+            <Stat label="メッセージ" value={n(m.messages)} unit="件" />
+            {voice}
+            <Stat label="デイリー連続" value={n(m.daily_streak)} unit="日" />
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** /me: status, ranks and prediction record (achievements have their own page, /me/achievements). */
+export function CommunityProfile({ c, self, live }: { c: MyCommunity; self: MemberRow; live?: { fp: ReactNode; daily: ReactNode } }) {
   return (
     <>
-      <div className="cm-block">
-        <div className="cm-block-head">
-          <h3><span className="en">Status</span>ステータス</h3>
-        </div>
-        <div className={`cm-dash${live ? ' cm-dash--live' : ''}`}>
-          <div className="cm-card cm-card--level">
-            <XpBar level={self.level} xpInLevel={self.xp_in_level} xpNeeded={self.xp_needed} xp={self.xp} />
-          </div>
-          <dl className="cm-stats cm-card">
-            {live ? null : <Stat label="FP" value={<><FpCoin />{n(self.dp)}</>} note="FAN Point" />}
-            <Stat label="メッセージ" value={n(self.messages)} unit="件" />
-            <Stat label="ボイス" value={n(Math.floor(self.vc_seconds / 3600))} unit={`時間${vcMin ? ` ${vcMin}分` : ''}`} note={self.vc_seconds < 3600 ? formatDuration(self.vc_seconds) : undefined} />
-            {live ? null : <Stat label="デイリー連続" value={n(self.daily_streak)} unit="日" />}
-          </dl>
-        </div>
-      </div>
-      <Ranks c={c} self={self} />
+      <StatusBlock m={self} live={live} />
+      <Ranks
+        members={c.members}
+        me={selfRankMember(self, c.selfKey || 'self')}
+        note={c.visible === false ? 'いまはランキングに表示していません。ここの順位は、表示した場合の順位です。' : undefined}
+      />
       <Predictions self={self} />
-      <AchievementSummary self={self} />
     </>
   );
 }
