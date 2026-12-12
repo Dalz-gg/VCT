@@ -10,6 +10,7 @@ import './styles/format.css';
 import './styles/spike.css';
 import './styles/community.css';
 import './styles/member.css';
+import { Intro, INTRO_SCRIPT } from '@/components/layout/Intro';
 import { NavSpike } from '@/components/spike/NavSpike';
 
 // Same families as the static site (Google Fonts: Anton + Noto Sans JP 400/700/900), self-hosted by next/font.
@@ -38,13 +39,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // html.js is added before paint (like the static site) so .rv etc. start hidden only when JS runs.
+  // html.has-intro (first page of a tab session only) shows <Intro> over the page; see components/layout/Intro.tsx.
   // has-tabbar = mobile glass tab bar on. has-subnav is derived in CSS (styles/next.css).
   return (
     <html lang="ja" data-scroll-behavior="smooth" className={`has-tabbar ${anton.variable} ${noto.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{var m=/^\\/matches\\/([^/?#]+)/.exec(location.pathname);if(m&&JSON.parse(localStorage.getItem('vctfan:revealed')||'[]').indexOf(decodeURIComponent(m[1]))>-1)document.documentElement.classList.add('rv-open')}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body>
+        <Intro />
         {children}
         <NavSpike />
       </body>
