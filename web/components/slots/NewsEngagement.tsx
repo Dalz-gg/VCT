@@ -6,6 +6,7 @@
 // Without the env vars it renders a flat 「準備中」 panel.
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { PROFILE_ID_RE, profileHref } from '@/lib/community/ranking';
 import type { EngagementData, PublicComment } from '@/lib/engagement/types';
 import { DEFAULT_ANON_NAME, LIMITS, REPORT_REASONS, type ReportReason } from '@/lib/moderation/validate';
 import { loginWithDiscord } from '@/lib/supabase/login';
@@ -232,8 +233,17 @@ function Comment({
   return (
     <li className={`cmt${c.pending ? ' is-pending' : ''}`} id={c.pending ? undefined : `c-${c.id}`}>
       <div className="cmt-head">
-        <Avatar src={c.avatar} name={c.name} size={32} />
-        <span className="cmt-name">{c.name}</span>
+        {c.profile && PROFILE_ID_RE.test(c.profile) ? (
+          <Link className="cmt-who" href={profileHref(c.profile)} title={`${c.name} のプロフィール`}>
+            <Avatar src={c.avatar} name={c.name} size={32} />
+            <span className="cmt-name">{c.name}</span>
+          </Link>
+        ) : (
+          <>
+            <Avatar src={c.avatar} name={c.name} size={32} />
+            <span className="cmt-name">{c.name}</span>
+          </>
+        )}
         {c.member ? <span className="cmt-badge" title="Discordでログインして投稿">Discord</span> : null}
         <time className="cmt-time" dateTime={c.created_at} title={abs}>
           {c.pending ? '送信中…' : relTime(c.created_at, now)}

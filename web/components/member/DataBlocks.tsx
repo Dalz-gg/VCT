@@ -1,8 +1,7 @@
-// /me/data blocks from the bot's live data: 30-day summary, FP history, recent events, achievements with progress
-// (grouped by category, the category colour as a thin accent), prediction record and pending picks.
+// /me/data blocks from the bot's live data: 30-day summary, FP history, recent events, prediction record and pending
+// picks.
 import { formatDuration, n, signed } from '@/components/community/bits';
-import { IconCheck } from '@/components/ui/icons';
-import { safeHex, type BotAchievement, type BotCategory, type BotHistory, type BotPick, type BotPredictions, type HistoryEvent } from '@/lib/bot/types';
+import type { BotHistory, BotPick, BotPredictions, HistoryEvent } from '@/lib/bot/types';
 import { pct } from '@/lib/community/ranking';
 import { dayLabel, hm } from '@/lib/live/time';
 import { Coin } from './wallet';
@@ -77,62 +76,6 @@ export function Events({ events }: { events: HistoryEvent[] }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-export function AchievementBoard({ list, categories }: { list: BotAchievement[]; categories: BotCategory[] }) {
-  if (!list.length) return <p className="cm-empty">実績はまだありません。</p>;
-  const cats = [...categories];
-  for (const a of list) if (!cats.some((c) => c.key === a.category)) cats.push({ key: a.category, name: a.category || 'そのほか', color: '' });
-  const groups = cats.map((c) => ({ c, items: list.filter((a) => a.category === c.key) })).filter((g) => g.items.length);
-  const done = list.filter((a) => a.unlocked).length;
-  return (
-    <>
-      <div className="mb-ach-total">
-        <span><b>{done}</b> / {list.length} 解除</span>
-        <span className="mb-pbar mb-pbar--lg" aria-hidden="true"><i style={{ width: `${(done / list.length) * 100}%` }} /></span>
-      </div>
-      <div className="mb-ach">
-        {groups.map(({ c, items }) => {
-          const got = items.filter((a) => a.unlocked).length;
-          return (
-            <section key={c.key} className="mb-ach-g" style={{ ['--cat' as string]: safeHex(c.color) || 'var(--red)' }} aria-label={c.name}>
-              <h4>
-                <span className="mb-ach-dot" aria-hidden="true" />
-                {c.name}
-                <span className="mb-ach-n">{got}<small> / {items.length}</small></span>
-              </h4>
-              <ul>
-                {[...items].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || b.progress / Math.max(1, b.goal) - a.progress / Math.max(1, a.goal)).map((a) => {
-                  const p = a.unlocked ? 1 : Math.max(0, Math.min(1, a.progress / Math.max(1, a.goal)));
-                  const rewards = [a.reward_dp ? `${n(a.reward_dp)} FP` : '', a.reward_xp ? `${n(a.reward_xp)} XP` : '', a.reward_title ? `称号「${a.reward_title}」` : ''].filter(Boolean);
-                  return (
-                    <li key={a.id} className={`mb-a${a.unlocked ? ' is-done' : ''}${a.secret && !a.unlocked ? ' is-secret' : ''}`}>
-                      <span className="mb-a-ic" aria-hidden="true">{a.unlocked ? <IconCheck size={14} /> : null}</span>
-                      <span className="mb-a-b">
-                        <span className="mb-a-name">{a.name}{a.secret ? <span className="mb-a-sec">シークレット</span> : null}</span>
-                        <span className="mb-a-desc">{a.secret && !a.unlocked ? a.hint || a.description : a.description}</span>
-                        {a.unlocked ? (
-                          <span className="mb-a-when">{a.unlocked_at ? `${dayLabel(a.unlocked_at, true)} に解除` : '解除済み'}{rewards.length ? ` · 報酬 ${rewards.join(' / ')}` : ''}</span>
-                        ) : (
-                          <span className="mb-a-prog">
-                            <span className="mb-pbar" role="progressbar" aria-label={`${a.name}の進み具合`} aria-valuemin={0} aria-valuemax={a.goal} aria-valuenow={a.progress}>
-                              <i style={{ width: `${(p * 100).toFixed(1)}%` }} />
-                            </span>
-                            <span className="mb-a-num">{n(a.progress)} / {n(a.goal)}</span>
-                            {rewards.length ? <span className="mb-a-rw">報酬 {rewards.join(' / ')}</span> : null}
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
-    </>
   );
 }
 

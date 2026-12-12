@@ -13,7 +13,7 @@ export function RankingSwitch({ on, disabled = false }: { on: boolean; disabled?
       <div className="rk-row">
         <span className="rk-text" id="rk-label">
           <b>ランキングに表示する</b>
-          <span>オンのとき、Discord サーバーでの名前・アイコン・レベル・FP・予想成績が <Link href="/community">コミュニティランキング</Link> に載ります。</span>
+          <span>オンのとき、Discord サーバーでの名前・アイコン・レベル・FP・予想成績が <Link href="/community">コミュニティランキング</Link> に載り、プロフィールページ(実績・プロフィールカードを含む)も公開されます。</span>
         </span>
         <button type="submit" className={`rk-switch${cur ? ' is-on' : ''}`} role="switch" aria-checked={cur} aria-labelledby="rk-label" disabled={disabled || pending}>
           <span className="rk-track" aria-hidden="true"><span className="rk-knob" /></span>

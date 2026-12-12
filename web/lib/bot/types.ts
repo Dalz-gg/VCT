@@ -92,6 +92,21 @@ export interface BotMe {
   active_picks: BotPick[];
 }
 
+/** GET /achievements — the achievement list without anyone's progress (for public profiles). Secret ones come
+ *  with name 「？？？」 and the hint as the description. */
+export interface CatalogAchievement {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  secret: boolean;
+}
+
+export interface BotCatalog {
+  categories: BotCategory[];
+  achievements: CatalogAchievement[];
+}
+
 export interface ShopItem {
   id: string;
   kind: ItemKind;

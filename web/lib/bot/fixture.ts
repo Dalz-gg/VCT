@@ -6,7 +6,7 @@
 //   DEV_BOT_FIXTURE=fresh    → same, but the daily history has just started (all-zero chart, empty FP history)
 //   DEV_BOT_FIXTURE=offline  → the bot is unreachable (offline notices)
 import type {
-  BotAchievement, BotHistory, BotInventory, BotMe, BotShop, DailyActivity, Equipped, HistoryEvent, ItemKind, LedgerEntry, ShopItem,
+  BotAchievement, BotCatalog, BotHistory, BotInventory, BotMe, BotShop, DailyActivity, Equipped, HistoryEvent, ItemKind, LedgerEntry, ShopItem,
 } from './types.ts';
 
 const MODES = ['1', 'fresh', 'offline'] as const;
@@ -102,13 +102,14 @@ const def = (id: string | null | undefined) => (id ? ITEMS.find((i) => i.id === 
 const strip = ({ colors: _c, font: _f, ...rest }: Def) => rest;
 const toItem = (d: Def, s: FixtureState): ShopItem => ({ ...strip(d), owned: s.owned.has(d.id), equipped: s.equipped[d.kind] === d.id });
 
+// same keys as the real bot's categories (economy/achievements.py)
 const CATS = [
-  { key: 'chat', name: 'チャット', color: '#45D4E0' },
-  { key: 'vc', name: 'ボイス', color: '#A78BFA' },
-  { key: 'predict', name: '試合予想', color: '#FF4655' },
-  { key: 'daily', name: 'デイリー', color: '#F2B84B' },
-  { key: 'shop', name: 'ショップ', color: '#5BD69A' },
-  { key: 'secret', name: 'シークレット', color: '#8B978F' },
+  { key: 'chat', name: 'チャット', color: '#5DE2FF' },
+  { key: 'voice', name: 'ボイス', color: '#B6FF6B' },
+  { key: 'level', name: 'レベル', color: '#C77DFF' },
+  { key: 'daily', name: 'デイリー', color: '#FFC94A' },
+  { key: 'economy', name: 'エコノミー', color: '#2ECC71' },
+  { key: 'secret', name: 'シークレット', color: '#9AA3B2' },
 ];
 
 function achievements(now: number, s: FixtureState): BotAchievement[] {
@@ -124,16 +125,18 @@ function achievements(now: number, s: FixtureState): BotAchievement[] {
     a('chat_100', 'おしゃべり 100', 'メッセージを100回送る', 'chat', 2381, 100, 200),
     a('chat_1000', 'おしゃべり 1000', 'メッセージを1000回送る', 'chat', 2381, 1000, 500),
     a('chat_5000', 'おしゃべり 5000', 'メッセージを5000回送る', 'chat', 2381, 5000, 1500, { reward_title: '語り部' }),
-    a('vc_1h', 'ボイス 1時間', 'ボイスに合計1時間いる', 'vc', 52, 1, 100),
-    a('vc_10h', 'ボイス 10時間', 'ボイスに合計10時間いる', 'vc', 52, 10, 300),
-    a('vc_100h', 'ボイス 100時間', 'ボイスに合計100時間いる', 'vc', 52, 100, 1500),
-    a('pred_1', 'はじめての予想', '試合予想に1回参加する', 'predict', 48, 1, 50),
-    a('pred_hit5', '5連続的中', '試合予想を5回続けて当てる', 'predict', 7, 5, 800),
-    a('pred_100', '予想 100回', '試合予想に100回参加する', 'predict', 48, 100, 1000),
+    a('vc_1h', 'ボイス 1時間', 'ボイスに合計1時間いる', 'voice', 52, 1, 100),
+    a('vc_10h', 'ボイス 10時間', 'ボイスに合計10時間いる', 'voice', 52, 10, 300),
+    a('vc_100h', 'ボイス 100時間', 'ボイスに合計100時間いる', 'voice', 52, 100, 1500),
+    a('pred_1', 'はじめての予想', '試合予想に1回参加する', 'economy', 48, 1, 50),
+    a('pred_hit5', '5連続的中', '試合予想を5回続けて当てる', 'economy', 7, 5, 800),
+    a('pred_100', '予想 100回', '試合予想に100回参加する', 'economy', 48, 100, 1000),
+    a('lv_10', 'レベル 10', 'レベル10になる', 'level', s.level, 10, 300),
+    a('lv_30', 'レベル 30', 'レベル30になる', 'level', s.level, 30, 1500),
     a('daily_7', '7日連続', 'デイリー報酬を7日続けて受け取る', 'daily', s.streak, 7, 300),
     a('daily_30', '30日連続', 'デイリー報酬を30日続けて受け取る', 'daily', s.streak, 30, 1200, { reward_title: '皆勤賞' }),
-    a('shop_1', 'はじめての買い物', 'ショップで1回買う', 'shop', s.owned.size, 1, 100),
-    a('shop_10', 'コレクター', 'ショップのアイテムを10個集める', 'shop', s.owned.size, 10, 1000),
+    a('shop_1', 'はじめての買い物', 'ショップで1回買う', 'economy', s.owned.size, 1, 100),
+    a('shop_10', 'コレクター', 'ショップのアイテムを10個集める', 'economy', s.owned.size, 10, 1000),
     a('secret_night', '夜ふかし', '深夜3時にメッセージを送る', 'secret', 1, 1, 300, { secret: true }),
     a('secret_x', '？？？', '試合のある日に、なにかが起きるかも', 'secret', 0, 1, 500, { secret: true, hint: '試合のある日に、なにかが起きるかも' }),
   ];
@@ -158,6 +161,17 @@ export function fixtureMe(now = Date.now()): BotMe {
       { id: 'pick_sample_1', title: 'サンプルカップ 決勝 サンプルチームA vs サンプルチームB', choice_name: 'サンプルチームA', bet: 300, closes_at: new Date(now + 26 * 3600_000).toISOString() },
       { id: 'pick_sample_2', title: 'サンプルリーグ 第3週 サンプルチームC vs サンプルチームD', choice_name: 'サンプルチームD', bet: 150, closes_at: new Date(now + 3 * 86400_000).toISOString() },
     ],
+  };
+}
+
+/** GET /achievements: the same list without progress (secret ones hidden) */
+export function fixtureCatalog(): BotCatalog {
+  const list = achievements(Date.now(), state());
+  return {
+    categories: CATS,
+    achievements: list.map((a) => ({
+      id: a.id, name: a.secret ? '？？？' : a.name, description: a.secret ? a.hint || '条件はひみつ' : a.description, category: a.category, secret: a.secret,
+    })),
   };
 }
 
@@ -279,6 +293,33 @@ ${trying}
 <rect x="60" y="420" width="${Math.round(1080 * p)}" height="18" fill="${accent}"/>
 <text x="60" y="520" font-size="28" fill="#fff" fill-opacity=".9" style="font-family:${font}">${esc(m.bio || '')}</text>
 <text x="60" y="600" font-size="20" fill="#fff" fill-opacity=".5" style="font-family:'Noto Sans JP',sans-serif">DEV_BOT_FIXTURE：開発用のサンプル画像です</text>
+</svg>`;
+}
+
+/** another member's card (public profile) — plain sample art with their synced numbers */
+export function fixtureMemberCardSvg(m: { name: string; title: string | null; level: number; dp: number; daily_streak: number; xp_in_level: number; xp_needed: number }): string {
+  const p = m.xp_needed > 0 ? Math.max(0, Math.min(1, m.xp_in_level / m.xp_needed)) : 0;
+  const jp = "font-family:'Noto Sans JP',sans-serif;font-weight:700";
+  const disp = "font-family:Impact,'Arial Narrow',sans-serif";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141B22"/><stop offset="1" stop-color="#2A333D"/></linearGradient></defs>
+<rect width="1200" height="640" fill="url(#g)"/>
+<rect x="0" y="0" width="12" height="640" fill="#ECE8E1"/>
+<text x="600" y="400" text-anchor="middle" font-size="200" fill="#fff" fill-opacity=".06" style="${disp};letter-spacing:12px">SAMPLE</text>
+<rect x="60" y="60" width="150" height="150" fill="#0F1923" stroke="#ECE8E1" stroke-width="4"/>
+<text x="135" y="160" text-anchor="middle" font-size="72" fill="#ECE8E1" style="${jp}">${esc([...m.name.replace(/^サンプル\s*/, '')][0] || '?')}</text>
+<text x="240" y="118" font-size="54" fill="#fff" style="${jp}">${esc(m.name)}</text>
+${m.title ? `<rect x="240" y="140" width="${40 + m.title.length * 26}" height="44" fill="#ECE8E1" fill-opacity=".18" stroke="#ECE8E1" stroke-width="2"/><text x="260" y="171" font-size="24" fill="#fff" style="${jp}">${esc(m.title)}</text>` : ''}
+<line x1="60" y1="250" x2="1140" y2="250" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+<text x="60" y="380" font-size="40" fill="#ECE8E1" style="${disp}">LV</text>
+<text x="120" y="380" font-size="120" fill="#fff" style="${disp}">${m.level}</text>
+<text x="420" y="320" font-size="24" fill="#fff" fill-opacity=".7" style="${jp}">FP</text>
+<text x="420" y="372" font-size="52" fill="#fff" style="${disp}">${m.dp.toLocaleString('en-US')}</text>
+<text x="720" y="320" font-size="24" fill="#fff" fill-opacity=".7" style="${jp}">デイリー連続</text>
+<text x="720" y="372" font-size="52" fill="#fff" style="${disp}">${m.daily_streak}</text>
+<rect x="60" y="420" width="1080" height="18" fill="#fff" fill-opacity=".14"/>
+<rect x="60" y="420" width="${Math.round(1080 * p)}" height="18" fill="#ECE8E1"/>
+<text x="60" y="600" font-size="20" fill="#fff" fill-opacity=".5" style="${jp}">DEV_BOT_FIXTURE：開発用のサンプル画像です</text>
 </svg>`;
 }
 
