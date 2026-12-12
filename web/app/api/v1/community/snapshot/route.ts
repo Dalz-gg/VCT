@@ -1,4 +1,4 @@
-// POST /api/v1/community/snapshot — the community Discord bot pushes its stats (levels / XP, DP, achievements,
+// POST /api/v1/community/snapshot — the community Discord bot pushes its stats (levels / XP, FP, achievements,
 // prediction records) every few minutes. Contract: lib/community/validate.ts (validateSnapshot) and the PR / README.
 //   Auth: `Authorization: Bearer $COMMUNITY_SYNC_SECRET` (constant-time). Secret unset → 503, nothing written.
 //   Writes with the service role: community_guilds (one row per guild) and community_members upserted on

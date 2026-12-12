@@ -1,4 +1,4 @@
-// /community — community ranking from the Discord bot's stats: レベル / DP / 予想的中率 / 連続的中 tabs.
+// /community — community ranking from the Discord bot's stats: レベル / FP / 予想的中率 / 連続的中 tabs.
 // Only members who logged in to VCT FAN with Discord and keep 「ランキングに表示する」 on are listed (community_ranking
 // view). ISR (60 s) + revalidatePath('/community') after each bot sync. Never crashes: before setup-0009.sql or
 // without Supabase it shows an empty state.
@@ -19,7 +19,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'コミュニティランキング',
-  description: 'VCT FAN の Discord サーバーのランキング。レベル・DP・試合予想の的中率と連続的中。',
+  description: 'VCT FAN の Discord サーバーのランキング。レベル・FP・試合予想の的中率と連続的中。',
 };
 
 export default async function CommunityPage() {
@@ -88,7 +88,7 @@ export default async function CommunityPage() {
       <LiveHead
         en="Ranking"
         jp="コミュニティランキング"
-        lead="VCT FAN の Discord サーバーで貯めたレベル・DP と、試合予想の成績のランキングです。"
+        lead="VCT FAN の Discord サーバーで貯めたレベル・FP と、試合予想の成績のランキングです。"
       />
       {board.fixture ? <p className="fixture-note wrap">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
       <Section id="ranking" tone="dark" cls="sec--tight cm-sec">
