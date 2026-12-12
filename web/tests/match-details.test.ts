@@ -199,4 +199,22 @@ ${rnd(1, 0, 'ct', 'elim')}${rnd(2, 1, 't', 'boom')}${rnd(3, 1, 't', 'time')}${rn
     assert.deepEqual(cut.maps[0].rounds.map((r) => [r.how, !!r.est]), [['elim', false], ['boom', false], ['time', false], ['defuse', false]]);
     assert.match(cut.maps[0].detail_note || '', /VLR/);
   });
+  it('builds a plan from VLR alone (teams in either order, rounds only when the score adds up)', async () => {
+    const { buildImportFromVlr } = await import('../lib/live/vlr.ts');
+    const v = parseVlr(VLR);
+    const same = buildImportFromVlr(v, { id: 9, team1_name: 'REJECT', team2_name: 'MURASH GAMING', team1_slug: 'reject', team2_slug: 'murash-gaming' }, [{ map_order: 2, map_name: 'Sunset', score1: 1, score2: 3 }]);
+    assert.equal(same.from, 'vlr');
+    assert.equal(same.maps[0].map_order, 2);
+    assert.deepEqual(same.maps[0].rounds.map((r) => r.w), [1, 2, 2, 2]);
+    const j = same.maps[0].stats.find((s) => s.ign === 'Jremy')!;
+    assert.deepEqual([j.team_slug, j.agent, j.kills, j.acs, j.sides.def?.k], ['reject', 'Sage', 5, 280, 3]);
+    const flip = buildImportFromVlr(v, { id: 9, team1_name: 'Murash Gaming', team2_name: 'REJECT', team1_slug: 'murash-gaming', team2_slug: 'reject' }, [{ map_order: 1, map_name: 'Sunset', score1: 3, score2: 1 }]);
+    assert.deepEqual(flip.maps[0].rounds.map((r) => r.w), [2, 1, 1, 1]);
+    assert.equal(flip.maps[0].stats.find((s) => s.ign === 'Seoldam')!.team_slug, 'murash-gaming');
+    const bad = buildImportFromVlr(v, { id: 9, team1_name: 'REJECT', team2_name: 'MURASH GAMING', team1_slug: 'reject', team2_slug: 'murash-gaming' }, [{ map_order: 1, map_name: 'Sunset', score1: 13, score2: 3 }]);
+    assert.equal(bad.maps[0].rounds.length, 0);
+    assert.equal(bad.maps[0].stats.length, 2);
+    const other = buildImportFromVlr(v, { id: 9, team1_name: 'A', team2_name: 'B', team1_slug: 'a', team2_slug: 'b' }, []);
+    assert.equal(other.maps.length, 0);
+  });
 });

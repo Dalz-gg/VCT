@@ -195,6 +195,8 @@ export interface ImportPlan {
   flipped: boolean;
   maps: ImportMap[];
   warnings: string[];
+  /** 'vlr' = built from a VLR.gg page alone (buildImportFromVlr), for events Negitaku has no match pages for */
+  from?: 'vlr';
 }
 export interface OurMatch {
   id: number;
@@ -210,7 +212,7 @@ export interface OurMap {
   score2: number | null;
 }
 
-const norm = (s: string | null | undefined) => (s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+export const norm = (s: string | null | undefined) => (s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 /** players are keyed by IGN (Negitaku has no player ids) */
 export const playerSrc = (ign: string) => `nt:${ign.normalize('NFKC').toLowerCase()}`;
 
