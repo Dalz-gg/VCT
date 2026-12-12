@@ -31,7 +31,6 @@ export interface BotMember {
   xp: number;
   xp_in_level: number;
   xp_needed: number;
-  wallet: boolean;
   dp: number;
   messages: number;
   reactions: number;
@@ -107,7 +106,6 @@ export interface ShopItem {
 }
 
 export interface BotShop {
-  wallet: boolean;
   dp: number;
   kinds: Partial<Record<ItemKind, string>>;
   items: ShopItem[];
@@ -193,7 +191,6 @@ export type BotResult<T> = { ok: true; data: T } | BotFail;
 
 /** Messages for the bot's 409 / 400 codes (the bot's own `message` is preferred when present). */
 export const CONFLICT_MESSAGES: Record<string, string> = {
-  no_wallet: 'まだ財布がありません。Discord サーバーで /daily などを使うと作られます。',
   not_enough: 'FP が足りません。',
   already_owned: 'もう持っています。',
   not_owned: '持っていないアイテムです。',

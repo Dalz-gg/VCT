@@ -23,7 +23,7 @@ export default async function ShopPage() {
         <>
           {!isBotFail(bot) && bot.fixture ? <p className="fixture-note mb-fx">DEV_BOT_FIXTURE：開発用のサンプルです(本番ビルドでは無効)。</p> : null}
           <WalletProvider initial={shop.data.dp}>
-            <ShopView items={shop.data.items} kinds={shop.data.kinds} wallet={shop.data.wallet} />
+            <ShopView items={shop.data.items} kinds={shop.data.kinds} />
           </WalletProvider>
         </>
       );

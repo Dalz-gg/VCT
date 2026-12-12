@@ -85,7 +85,6 @@
 .mb-bal-v{display:flex;align-items:baseline;gap:2px;font-family:var(--f-display);font-size:clamp(36px,4.4vw,46px);line-height:1.05;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .mb-bal-v .cm-fp{width:.72em;height:.72em;margin-right:.18em;align-self:center}
 .mb-bal-v small{margin-left:6px;font-size:16px;letter-spacing:.1em;color:var(--sub)}
-.mb-bal-note{font-size:12px;color:var(--amber)}
 .mb-fp-num{display:inline-block;transition:color .4s var(--ease)}
 .mb-fp-num.is-up{color:#5BD69A}
 .mb-fp-num.is-down{color:var(--red)}
@@ -214,7 +213,7 @@
 .mb-prev-price small{margin-left:6px;font-size:14px;letter-spacing:.1em;color:var(--sub)}
 .mb-prev-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:6px}
 .mb-prev-act > .btn{flex:1 1 200px}
-.mb-prev-note,.mb-prev-hint{font-size:13px;color:var(--sub)}
+.mb-prev-hint{font-size:13px;color:var(--sub)}
 .mb-msg{margin:0}
 .mb-confirm{flex:1 1 100%;display:grid;gap:8px;padding:14px 16px;border:1px solid var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);font-size:14px;animation:mbRise .3s var(--ease) both}
 .mb-confirm-sub{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -403,7 +402,6 @@
   .mb-card-skel,.mb-card-bar::after,.mb-daily-btn[aria-busy="true"]::before{animation:none}
   .mb-item,.mb-art-img,.mb-art,.mb-fp-num{transition:none}
 }
-.mb-daily-note{flex-basis:100%;font-size:12px;color:var(--sub)}
 .mb-chart-empty{position:absolute;inset:0;display:grid;place-content:center;padding:16px;text-align:center;font-size:13px;color:var(--sub)}
 .mb-art--off{background:var(--navy);outline:1px dashed var(--rule-strong);outline-offset:-10px}
 .mb-art--off .en{font-size:20px;letter-spacing:.12em;color:color-mix(in srgb,var(--fg) 32%,transparent)}
