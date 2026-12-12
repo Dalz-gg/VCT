@@ -47,6 +47,61 @@ export type HeroImage =
   | { kind: 'asset'; id: HeroAssetId; focus_x: number; focus_y: number }
   | { kind: 'upload'; path: string; alt: string; credit: string; focus_x: number; focus_y: number };
 
+// ---------------------------------------------------------------- right-side cards + color theme
+/** The cards on the right of the first screen (below the copy on phones). */
+export const SIDE_CARDS = {
+  next: { label: '次の試合・大会', note: '配信中の試合 / 次の大会 / 次の試合を自動で表示' },
+  bracket: { label: 'トーナメント表', note: '注目の大会のトーナメント表へのリンク(自動)' },
+  me: { label: 'マイページ', note: 'ログイン状態に合わせて自動で切り替え' },
+  custom: { label: 'おすすめリンク', note: '自由に作れるカード(告知・イベントなど)' },
+} as const;
+export type SideCardId = keyof typeof SIDE_CARDS;
+export const SIDE_CARD_IDS = Object.keys(SIDE_CARDS) as SideCardId[];
+const isSideCard = (v: unknown): v is SideCardId => typeof v === 'string' && Object.hasOwn(SIDE_CARDS, v);
+
+export interface SideLink {
+  /** small English key (「Event」) — may be empty */
+  kicker: string;
+  title: string;
+  /** may be empty */
+  sub: string;
+  href: string;
+}
+export interface HomeSide {
+  /** every id once, top to bottom */
+  order: SideCardId[];
+  hidden: SideCardId[];
+  /** after the tournament name: 「VCT Pacific トーナメント表」 */
+  bracket_label: string;
+  /** マイページ card while signed out */
+  me_title: string;
+  me_sub: string;
+  /** null = no custom card */
+  custom: SideLink | null;
+}
+
+/** Card colors. All from the site palette (navy / red / cream). */
+export const CARD_THEMES = {
+  glass: { label: 'ネイビー(標準)', note: '写真が少し透ける紺色' },
+  dark: { label: 'ダーク', note: '透けない黒に近い紺色' },
+  white: { label: 'ホワイト', note: 'クリーム色のカードに紺の文字' },
+  red: { label: 'レッド', note: '赤いカードに白の文字' },
+} as const;
+/** Title accent (the last line of the title + the season tag). */
+export const ACCENT_THEMES = {
+  red: { label: 'レッド(標準)', note: '最後の行とシーズン表示が赤' },
+  white: { label: 'ホワイト', note: 'すべて白(クリーム)の文字' },
+  outline: { label: '縁取り', note: '最後の行を白い縁取り文字に' },
+} as const;
+export type CardTheme = keyof typeof CARD_THEMES;
+export type AccentTheme = keyof typeof ACCENT_THEMES;
+export interface HomeTheme {
+  card: CardTheme;
+  accent: AccentTheme;
+}
+/** Class names for the hero (and the editor's preview). */
+export const themeClass = (t: HomeTheme) => `ht-c-${t.card} ht-a-${t.accent}`;
+
 export interface HomeTop {
   /** small line above the title (「Unofficial Fan Guide」) — may be empty */
   kicker: string;
@@ -60,6 +115,8 @@ export interface HomeTop {
   /** null = hidden */
   secondary: HeroLink | null;
   image: HeroImage;
+  side: HomeSide;
+  theme: HomeTheme;
   updated_at?: string;
 }
 
@@ -74,7 +131,23 @@ export const HOME_TOP_LIMITS = {
   href: 300,
   alt: 120,
   credit: 160,
+  sideKicker: 20,
+  sideTitle: 24,
+  sideSub: 40,
+  bracketLabel: 16,
+  meTitle: 20,
+  meSub: 32,
 } as const;
+
+export const defaultSide = (): HomeSide => ({
+  order: [...SIDE_CARD_IDS],
+  hidden: [],
+  bracket_label: 'トーナメント表',
+  me_title: 'ログインしてマイページへ',
+  me_sub: 'Discordでログイン・推しチーム・ランキング',
+  custom: null,
+});
+export const defaultTheme = (): HomeTheme => ({ card: 'glass', accent: 'red' });
 
 /** The built-in first screen (what the home page shows when nothing is saved). */
 export function defaultHomeTop(discordUrl: string): HomeTop {
@@ -86,6 +159,8 @@ export function defaultHomeTop(discordUrl: string): HomeTop {
     primary: { label: 'VCTのしくみ', href: '/format' },
     secondary: { label: 'Discordに参加', href: discordUrl },
     image: { kind: 'asset', id: 'trophy', focus_x: 50, focus_y: 50 },
+    side: defaultSide(),
+    theme: defaultTheme(),
   };
 }
 
@@ -161,6 +236,56 @@ function checkLink(v: unknown, name: string, optional: boolean): Check<HeroLink 
   return { ok: true, value: { label, href } };
 }
 
+function checkSide(v: unknown): Check<HomeSide> {
+  const d = defaultSide();
+  if (!v || typeof v !== 'object') return { ok: true, value: d };
+  const o = v as Record<string, unknown>;
+  const L = HOME_TOP_LIMITS;
+  // order: known ids once each, then any missing ones in the built-in order
+  const order: SideCardId[] = [];
+  for (const id of Array.isArray(o.order) ? o.order : []) if (isSideCard(id) && !order.includes(id)) order.push(id);
+  for (const id of SIDE_CARD_IDS) if (!order.includes(id)) order.push(id);
+  const hidden = SIDE_CARD_IDS.filter((id) => Array.isArray(o.hidden) && o.hidden.includes(id));
+  const bracket_label = o.bracket_label === undefined ? d.bracket_label : oneLine(o.bracket_label);
+  if (!bracket_label) return { ok: false, error: 'トーナメント表のカードの文字を入れてください。' };
+  if (charLen(bracket_label) > L.bracketLabel) return { ok: false, error: `トーナメント表のカードの文字は${L.bracketLabel}文字までです。` };
+  const me_title = o.me_title === undefined ? d.me_title : oneLine(o.me_title);
+  if (!me_title) return { ok: false, error: 'マイページのカードの見出しを入れてください。' };
+  if (charLen(me_title) > L.meTitle) return { ok: false, error: `マイページのカードの見出しは${L.meTitle}文字までです。` };
+  const me_sub = o.me_sub === undefined ? d.me_sub : oneLine(o.me_sub);
+  if (charLen(me_sub) > L.meSub) return { ok: false, error: `マイページのカードの説明は${L.meSub}文字までです。` };
+  let custom: SideLink | null = null;
+  if (o.custom && typeof o.custom === 'object') {
+    const c = o.custom as Record<string, unknown>;
+    const name = 'おすすめリンクのカード';
+    const kicker = oneLine(c.kicker);
+    const title = oneLine(c.title);
+    const sub = oneLine(c.sub);
+    const raw = typeof c.href === 'string' ? c.href.trim() : '';
+    if (!title) return { ok: false, error: `${name}の見出しを入れてください。` };
+    if (charLen(kicker) > L.sideKicker) return { ok: false, error: `${name}の小見出しは${L.sideKicker}文字までです。` };
+    if (charLen(title) > L.sideTitle) return { ok: false, error: `${name}の見出しは${L.sideTitle}文字までです。` };
+    if (charLen(sub) > L.sideSub) return { ok: false, error: `${name}の説明は${L.sideSub}文字までです。` };
+    if (!raw) return { ok: false, error: `${name}のリンク先を入れてください。` };
+    const href = checkHref(raw);
+    if (!href) return { ok: false, error: `${name}のリンク先は「/」で始まるサイト内のページか、https:// で始まるURLにしてください。` };
+    custom = { kicker, title, sub, href };
+  }
+  return { ok: true, value: { order, hidden, bracket_label, me_title, me_sub, custom } };
+}
+
+function checkTheme(v: unknown): HomeTheme {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const d = defaultTheme();
+  const card = typeof o.card === 'string' && Object.hasOwn(CARD_THEMES, o.card) ? (o.card as CardTheme) : d.card;
+  const accent = typeof o.accent === 'string' && Object.hasOwn(ACCENT_THEMES, o.accent) ? (o.accent as AccentTheme) : d.accent;
+  return { card, accent };
+}
+
+/** The side cards to show, top to bottom (the custom card only when it has content). */
+export const visibleSide = (s: HomeSide): SideCardId[] =>
+  s.order.filter((id) => !s.hidden.includes(id) && (id !== 'custom' || s.custom !== null));
+
 /**
  * Validates a home_top value (from the editor or from the database). title / lead may be arrays or
  * newline-separated strings. Returns the cleaned value or the first problem, in Japanese.
@@ -185,7 +310,13 @@ export function checkHomeTop(v: unknown): Check<HomeTop> {
   if (!secondary.ok) return secondary;
   const image = checkImage(o.image);
   if (!image.ok) return image;
-  return { ok: true, value: { kicker, season, title, lead, primary: primary.value!, secondary: secondary.value, image: image.value } };
+  const side = checkSide(o.side);
+  if (!side.ok) return side;
+  const theme = checkTheme(o.theme);
+  return {
+    ok: true,
+    value: { kicker, season, title, lead, primary: primary.value!, secondary: secondary.value, image: image.value, side: side.value, theme },
+  };
 }
 
 /** The stored value, or the fallback when it is missing / broken. */

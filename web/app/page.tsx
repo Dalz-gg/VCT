@@ -3,7 +3,7 @@
 // (Supabase or nothing). ISR every 60 s so the LIVE / next-match bits stay fresh.
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Countdown } from '@/components/live/Countdown';
 import { MatchCard } from '@/components/live/MatchCard';
@@ -15,9 +15,10 @@ import { IconDiscord, IconYouTube } from '@/components/ui/icons';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
 import { SecHead, Section } from '@/components/ui/sections';
 import { HeroCopy } from '@/components/home/HeroCopy';
+import { CustomCard } from '@/components/home/HeroCards';
 import { HomeMeCard } from '@/components/home/HomeMeCard';
 import { getFormat, getHomeTop, getSiteData } from '@/lib/data';
-import { HERO_ASSETS } from '@/lib/site-settings';
+import { HERO_ASSETS, themeClass, visibleSide, type SideCardId } from '@/lib/site-settings';
 import { storagePublicUrl } from '@/lib/supabase/env';
 import { japanTeams, pacificOrder, teamLogoFile } from '@/lib/derive';
 import { HOME_IMG, JAPAN_IMG, keyDates, nextKeyDate, shortRange, type HomeImage, type KeyDate } from '@/lib/home';
@@ -97,11 +98,14 @@ export default async function HomePage() {
   ctx.credit(v.credit);
   const vMark = (cls: string) => <img className={cls} src={v.src} width={v.w} height={v.h} alt="" aria-hidden="true" />;
 
+  // right-side cards: which ones, their order and some texts are set in /admin/site (top.side); --i follows the order
+  const sideIds = visibleSide(top.side);
+  const si = (id: SideCardId) => sv({ '--i': 6 + Math.max(0, sideIds.indexOf(id)) });
   let nextCard: ReactNode = null;
   if (live.length) {
     const m = live[0];
     nextCard = (
-      <Link className="h-next h-next--live ld" style={sv({ '--i': 6 })} href="/live">
+      <Link className="h-next h-next--live ld" style={si('next')} href="/live">
         <span className="h-next-k"><StatusPill status="live" /><span>{live.length > 1 ? `${live.length}試合 配信中` : '配信中'}</span></span>
         <span className="h-next-t">{m.t1.name} <i>vs</i> {m.t2.name}</span>
         <span className="h-next-m">{[matchWhere(m).event, m.round].filter(Boolean).join(' · ')}</span>
@@ -115,7 +119,7 @@ export default async function HomePage() {
   } else if (nextEv) {
     const cd = nextMatch && Date.parse(nextMatch.start!) < Date.parse(nextEv.startIso) ? null : nextEv;
     nextCard = cd ? (
-      <Link className="h-next ld" style={sv({ '--i': 6 })} href={cd.href}>
+      <Link className="h-next ld" style={si('next')} href={cd.href}>
         <span className="h-next-k"><b className="en">Next</b><Status s={cd.status} /></span>
         <span className="h-next-t">{cd.label}</span>
         <span className="h-next-m">
@@ -125,7 +129,7 @@ export default async function HomePage() {
         <Go />
       </Link>
     ) : (
-      <Link className="h-next ld" style={sv({ '--i': 6 })} href={nextMatch!.href}>
+      <Link className="h-next ld" style={si('next')} href={nextMatch!.href}>
         <span className="h-next-k"><b className="en">Next Match</b></span>
         <span className="h-next-t">{nextMatch!.t1.name} <i>vs</i> {nextMatch!.t2.name}</span>
         <span className="h-next-m">
@@ -137,17 +141,24 @@ export default async function HomePage() {
     );
   }
 
-  // compact link to the featured bracket (unless the card above already goes there)
+  // compact link to the featured bracket (unless the NEXT card is shown and already goes there)
   const bkHref = fb ? `/live/${fb.tournament.slug}` : null;
-  const cardHref = live.length ? null : nextEv && (!nextMatch || Date.parse(nextMatch.start!) >= Date.parse(nextEv.startIso)) ? nextEv.href : null;
+  const cardHref =
+    !sideIds.includes('next') || live.length ? null : nextEv && (!nextMatch || Date.parse(nextMatch.start!) >= Date.parse(nextEv.startIso)) ? nextEv.href : null;
   const bracketLink =
     fb && bkHref && bkHref !== cardHref ? (
-      <Link className="h-bk ld" style={sv({ '--i': 7 })} href={bkHref}>
+      <Link className="h-bk ld" style={si('bracket')} href={bkHref}>
         <span className="h-bk-k en">Bracket</span>
-        <span className="h-bk-t">{fb.tournament.short_name || tournamentName(fb.tournament)} トーナメント表</span>
+        <span className="h-bk-t">{fb.tournament.short_name || tournamentName(fb.tournament)} {top.side.bracket_label}</span>
         <Arrow />
       </Link>
     ) : null;
+  const sideCards: Record<SideCardId, ReactNode> = {
+    next: nextCard,
+    bracket: bracketLink,
+    me: <HomeMeCard style={si('me')} title={top.side.me_title} sub={top.side.me_sub} />,
+    custom: top.side.custom ? <CustomCard c={top.side.custom} style={si('custom')} /> : null,
+  };
 
   // top image + copy: set in /admin/site (lib/site-settings.ts), else the built-in trophy photo (portrait crop on phones)
   const im = top.image;
@@ -173,7 +184,7 @@ export default async function HomePage() {
     );
   }
   const hero = (
-    <section className="h-hero" aria-labelledby="h-hero-t">
+    <section className={`h-hero ${themeClass(top.theme)}`} aria-labelledby="h-hero-t">
       <div className="h-hero-media">
         <div className="h-hero-zoom" data-parallax="">
           {heroMedia}
@@ -182,11 +193,11 @@ export default async function HomePage() {
       <div className="h-hero-slash" aria-hidden="true" />
       <div className="wrap h-hero-inner">
         <HeroCopy top={top} mark={vMark('h-v')} />
-        <div className="h-side">
-          {nextCard}
-          {bracketLink}
-          <HomeMeCard style={sv({ '--i': 8 })} />
-        </div>
+        {sideIds.length ? (
+          <div className="h-side">
+            {sideIds.map((id) => (sideCards[id] ? <Fragment key={id}>{sideCards[id]}</Fragment> : null))}
+          </div>
+        ) : null}
       </div>
       <a className="h-scroll" href="#explore" aria-label="4つの入口へ">
         <span className="en">Scroll</span>

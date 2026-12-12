@@ -1,16 +1,20 @@
 'use client';
 // Home first-screen editor (/admin/site): texts, two buttons and the top image → live preview (PC / phone) → save.
 // An uploaded image goes straight from the browser to Storage (news-images/site/…) with a signed upload URL.
-// The preview renders the same <HeroCopy> as the home page.
+// The preview renders the same <HeroCopy> / side cards / theme classes as the home page.
+// Right-side cards: order, show / hide, texts and an optional custom link card. Color theme: card color + title accent.
 /* eslint-disable @next/next/no-img-element */
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { createHomeHeroUpload, resetHomeTop, saveHomeTop } from '@/app/admin/site/actions';
+import { CustomCard, MeCardView } from '@/components/home/HeroCards';
 import { HeroCopy } from '@/components/home/HeroCopy';
+import { Arrow, Go } from '@/components/ui/primitives';
 import {
-  charLen, checkHomeTop, HERO_ASSETS, HOME_TOP_LIMITS as L, sameHomeTop,
-  type HeroAssetId, type HeroImage, type HomeTop,
+  ACCENT_THEMES, CARD_THEMES, charLen, checkHomeTop, HERO_ASSETS, HOME_TOP_LIMITS as L, sameHomeTop, SIDE_CARDS, themeClass, visibleSide,
+  type AccentTheme, type CardTheme, type HeroAssetId, type HeroImage, type HomeTop, type SideCardId,
 } from '@/lib/site-settings';
+import { sv } from '@/lib/site';
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { storagePublicUrl } from '@/lib/supabase/env';
 
@@ -27,6 +31,19 @@ interface Form {
   image: HeroImage;
   /** the last uploaded image, kept while another image is picked */
   upload: Upload | null;
+  order: SideCardId[];
+  hidden: SideCardId[];
+  bkLabel: string;
+  meTitle: string;
+  meSub: string;
+  /** custom card switched on (its texts are kept while it is off) */
+  cOn: boolean;
+  cKicker: string;
+  cTitle: string;
+  cSub: string;
+  cHref: string;
+  card: CardTheme;
+  accent: AccentTheme;
 }
 
 const toForm = (t: HomeTop): Form => ({
@@ -40,6 +57,26 @@ const toForm = (t: HomeTop): Form => ({
   sHref: t.secondary?.href || '',
   image: t.image,
   upload: t.image.kind === 'upload' ? t.image : null,
+  order: [...t.side.order],
+  hidden: [...t.side.hidden],
+  bkLabel: t.side.bracket_label,
+  meTitle: t.side.me_title,
+  meSub: t.side.me_sub,
+  cOn: !!t.side.custom,
+  cKicker: t.side.custom?.kicker || '',
+  cTitle: t.side.custom?.title || '',
+  cSub: t.side.custom?.sub || '',
+  cHref: t.side.custom?.href || '',
+  card: t.theme.card,
+  accent: t.theme.accent,
+});
+const toSide = (f: Form) => ({
+  order: f.order,
+  hidden: f.hidden,
+  bracket_label: f.bkLabel,
+  me_title: f.meTitle,
+  me_sub: f.meSub,
+  custom: f.cOn ? { kicker: f.cKicker, title: f.cTitle, sub: f.cSub, href: f.cHref } : null,
 });
 const toValue = (f: Form) => ({
   kicker: f.kicker,
@@ -49,6 +86,8 @@ const toValue = (f: Form) => ({
   primary: { label: f.pLabel, href: f.pHref },
   secondary: { label: f.sLabel, href: f.sHref },
   image: f.image,
+  side: toSide(f),
+  theme: { card: f.card, accent: f.accent },
 });
 /** For the preview: what the form would show, even before it is valid. */
 const roughTop = (f: Form): HomeTop => {
@@ -62,8 +101,44 @@ const roughTop = (f: Form): HomeTop => {
     primary: { label: f.pLabel.trim() || '(ボタン)', href: '#' },
     secondary: f.sLabel.trim() ? { label: f.sLabel.trim(), href: f.sHref.trim() || '#' } : null,
     image: f.image,
+    side: {
+      order: f.order,
+      hidden: f.hidden,
+      bracket_label: f.bkLabel.trim() || 'トーナメント表',
+      me_title: f.meTitle.trim() || '(見出し)',
+      me_sub: f.meSub.trim(),
+      custom: f.cOn ? { kicker: f.cKicker.trim(), title: f.cTitle.trim() || '(見出し)', sub: f.cSub.trim(), href: '#' } : null,
+    },
+    theme: { card: f.card, accent: f.accent },
   };
 };
+
+/** The right-side cards as the home page draws them; the automatic ones get sample text. */
+function SidePreview({ top }: { top: HomeTop }) {
+  const ids = visibleSide(top.side);
+  if (!ids.length) return null;
+  const st = (id: SideCardId) => sv({ '--i': 6 + ids.indexOf(id) });
+  const cards: Record<SideCardId, React.ReactNode> = {
+    next: (
+      <span className="h-next ld" style={st('next')}>
+        <span className="h-next-k"><b className="en">Next</b><span className="htp-auto">自動</span></span>
+        <span className="h-next-t">次の大会・試合</span>
+        <span className="h-next-m">日程に合わせて自動で表示 · <span className="cd">あと3日</span></span>
+        <Go />
+      </span>
+    ),
+    bracket: (
+      <span className="h-bk ld" style={st('bracket')}>
+        <span className="h-bk-k en">Bracket</span>
+        <span className="h-bk-t">(大会名) {top.side.bracket_label}</span>
+        <Arrow />
+      </span>
+    ),
+    me: <MeCardView style={st('me')} title={top.side.me_title} sub={top.side.me_sub} href="#" />,
+    custom: top.side.custom ? <CustomCard c={{ ...top.side.custom, href: '#' }} style={st('custom')} /> : null,
+  };
+  return <div className="h-side">{ids.map((id) => <span key={id} style={{ display: 'contents' }}>{cards[id]}</span>)}</div>;
+}
 
 function imgOf(im: HeroImage, phone: boolean) {
   if (im.kind === 'upload') return { src: storagePublicUrl(im.path) || '', pos: `${im.focus_x}% ${im.focus_y}%` };
@@ -107,6 +182,17 @@ export function HomeTopEditor({ current, fallback, source, tableMissing, readOnl
   const preview = check.ok ? check.value : roughTop(f);
   const dirty = !check.ok || !sameHomeTop(check.value, current);
   const isDefault = check.ok && sameHomeTop(check.value, fallback);
+  const move = (i: number, d: -1 | 1) =>
+    setF((x) => {
+      const order = [...x.order];
+      const j = i + d;
+      if (j < 0 || j >= order.length) return x;
+      [order[i], order[j]] = [order[j], order[i]];
+      return { ...x, order };
+    });
+  const toggle = (id: SideCardId, on: boolean) =>
+    setF((x) => (id === 'custom' ? { ...x, cOn: on, hidden: x.hidden.filter((h) => h !== id) } : { ...x, hidden: on ? x.hidden.filter((h) => h !== id) : [...x.hidden, id] }));
+  const isOn = (id: SideCardId) => (id === 'custom' ? f.cOn && !f.hidden.includes(id) : !f.hidden.includes(id));
   const titleLines = f.title.split('\n').map((x) => x.trim()).filter(Boolean);
   const leadLen = charLen(f.lead.split('\n').map((x) => x.trim()).join(''));
 
@@ -138,7 +224,7 @@ export function HomeTopEditor({ current, fallback, source, tableMissing, readOnl
     });
   }
   function reset() {
-    if (!window.confirm('トップ画面を、はじめの内容(見出し・ボタン・トロフィーの画像)に戻しますか？')) return;
+    if (!window.confirm('トップ画面を、はじめの内容(見出し・ボタン・トロフィーの画像・右側のカード・カラー)に戻しますか？')) return;
     setMsg(null);
     start(async () => {
       const r = await resetHomeTop();
@@ -153,11 +239,12 @@ export function HomeTopEditor({ current, fallback, source, tableMissing, readOnl
   const sp = imgOf(preview.image, true);
   const frame = (kind: 'pc' | 'sp', im: { src: string; pos: string }) => (
     <figure className={`htp-frame htp-frame--${kind}`}>
-      <div className="htp" inert aria-hidden="true">
+      <div className={`htp ${themeClass(preview.theme)}`} inert aria-hidden="true">
         <div className="htp-media">{im.src ? <img src={im.src} alt="" style={{ objectPosition: im.pos }} /> : null}</div>
         <div className="htp-slash" />
         <div className="htp-inner">
           <HeroCopy top={preview} titleId={`htp-t-${kind}`} />
+          <SidePreview top={preview} />
         </div>
       </div>
       <figcaption>{kind === 'pc' ? 'PC' : 'スマホ'}</figcaption>
@@ -185,12 +272,100 @@ export function HomeTopEditor({ current, fallback, source, tableMissing, readOnl
       ) : null}
 
       <section className="ed-box htp-box" aria-label="プレビュー">
-        <p className="ed-l htp-cap">プレビュー <small>(右側の「次の試合」などのカードは、トップページでは自動で表示されます)</small></p>
+        <p className="ed-l htp-cap">プレビュー <small>(「次の大会・試合」とトーナメント表のカードの中身は、トップページでは日程に合わせて自動で入ります)</small></p>
         <div className="htp-prev">
           {frame('pc', pc)}
           {frame('sp', sp)}
         </div>
       </section>
+
+      <fieldset className="ed-box" disabled={readOnly}>
+        <legend>カラーテーマ</legend>
+        <p className="ed-l">カードの色</p>
+        <div className="htp-sw-row" role="radiogroup" aria-label="カードの色">
+          {(Object.keys(CARD_THEMES) as CardTheme[]).map((id) => (
+            <button key={id} type="button" role="radio" aria-checked={f.card === id} className={`htp-sw${f.card === id ? ' is-on' : ''}`} onClick={() => set('card', id)}>
+              <span className={`htp-chip htp-chip--${id}`} aria-hidden="true"><i /><i /></span>
+              <b>{CARD_THEMES[id].label}</b>
+              <small>{CARD_THEMES[id].note}</small>
+            </button>
+          ))}
+        </div>
+        <p className="ed-l">見出しの強調色</p>
+        <div className="htp-sw-row" role="radiogroup" aria-label="見出しの強調色">
+          {(Object.keys(ACCENT_THEMES) as AccentTheme[]).map((id) => (
+            <button key={id} type="button" role="radio" aria-checked={f.accent === id} className={`htp-sw${f.accent === id ? ' is-on' : ''}`} onClick={() => set('accent', id)}>
+              <span className={`htp-chip htp-chip--a-${id}`} aria-hidden="true"><span>VCTを</span><span className="r">楽しく。</span></span>
+              <b>{ACCENT_THEMES[id].label}</b>
+              <small>{ACCENT_THEMES[id].note}</small>
+            </button>
+          ))}
+        </div>
+        <p className="mod-meta">どの組み合わせでも、赤いボタンとサイトの色(紺・赤・クリーム)はそのままです。</p>
+      </fieldset>
+
+      <fieldset className="ed-box" disabled={readOnly}>
+        <legend>右側のカード <small>(スマホでは見出しの下に並びます)</small></legend>
+        <ol className="htp-cards">
+          {f.order.map((id, i) => {
+            const on = isOn(id);
+            return (
+              <li key={id} className={`htp-card${on ? '' : ' is-off'}`}>
+                <span className="htp-card-n">{i + 1}</span>
+                <span className="htp-card-b">
+                  <b>{SIDE_CARDS[id].label}</b>
+                  <small>{SIDE_CARDS[id].note}</small>
+                </span>
+                <span className="htp-card-a">
+                  <button type="button" className="htp-mv" aria-label={`${SIDE_CARDS[id].label}を上へ`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                  <button type="button" className="htp-mv" aria-label={`${SIDE_CARDS[id].label}を下へ`} disabled={i === f.order.length - 1} onClick={() => move(i, 1)}>↓</button>
+                  <label className="ed-check">
+                    <input type="checkbox" checked={on} onChange={(e) => toggle(id, e.target.checked)} /> 表示
+                  </label>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="ed-2">
+          <div>
+            <label className="ed-l" htmlFor="ht-bk">トーナメント表のカードの文字 <small>(大会名のあとに続きます) <Count n={charLen(f.bkLabel.trim())} max={L.bracketLabel} /></small></label>
+            <input id="ht-bk" className="field" maxLength={L.bracketLabel + 8} value={f.bkLabel} onChange={(e) => set('bkLabel', e.target.value)} />
+          </div>
+          <div />
+          <div>
+            <label className="ed-l" htmlFor="ht-mt">マイページのカードの見出し <small>(ログインしていない人に表示) <Count n={charLen(f.meTitle.trim())} max={L.meTitle} /></small></label>
+            <input id="ht-mt" className="field" maxLength={L.meTitle + 8} value={f.meTitle} onChange={(e) => set('meTitle', e.target.value)} />
+          </div>
+          <div>
+            <label className="ed-l" htmlFor="ht-ms">マイページのカードの説明 <small>(空欄で非表示) <Count n={charLen(f.meSub.trim())} max={L.meSub} /></small></label>
+            <input id="ht-ms" className="field" maxLength={L.meSub + 8} value={f.meSub} onChange={(e) => set('meSub', e.target.value)} />
+          </div>
+        </div>
+        <p className="mod-meta">ログイン中の人には「マイページ」と名前が表示されます。</p>
+        {f.cOn ? (
+          <div className="ed-2">
+            <div>
+              <label className="ed-l" htmlFor="ht-ck">おすすめリンク：小見出し <small>(英字がおすすめ・空欄で非表示) <Count n={charLen(f.cKicker.trim())} max={L.sideKicker} /></small></label>
+              <input id="ht-ck" className="field" maxLength={L.sideKicker + 8} value={f.cKicker} onChange={(e) => set('cKicker', e.target.value)} placeholder="Event" />
+            </div>
+            <div>
+              <label className="ed-l" htmlFor="ht-ct">おすすめリンク：見出し <small><Count n={charLen(f.cTitle.trim())} max={L.sideTitle} /></small></label>
+              <input id="ht-ct" className="field" maxLength={L.sideTitle + 8} value={f.cTitle} onChange={(e) => set('cTitle', e.target.value)} />
+            </div>
+            <div>
+              <label className="ed-l" htmlFor="ht-cs">おすすめリンク：説明 <small>(空欄で非表示) <Count n={charLen(f.cSub.trim())} max={L.sideSub} /></small></label>
+              <input id="ht-cs" className="field" maxLength={L.sideSub + 8} value={f.cSub} onChange={(e) => set('cSub', e.target.value)} />
+            </div>
+            <div>
+              <label className="ed-l" htmlFor="ht-ch">おすすめリンク：リンク先</label>
+              <input id="ht-ch" className="field" inputMode="url" maxLength={L.href} value={f.cHref} onChange={(e) => set('cHref', e.target.value)} placeholder="/live または https://…" />
+            </div>
+          </div>
+        ) : (
+          <p className="mod-meta">「おすすめリンク」の「表示」をオンにすると、告知やイベントなど自由なカードを作れます。</p>
+        )}
+      </fieldset>
 
       <fieldset className="ed-box" disabled={readOnly}>
         <legend>文字</legend>
