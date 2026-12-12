@@ -85,6 +85,7 @@ export function toPublic(r: CommentRow): PublicComment {
     id: r.id,
     parent_id: r.parent_id,
     member,
+    profile: member ? r.profile_id : null,
     name: (member ? r.author_name : r.anon_name) || (member ? 'Discord ユーザー' : DEFAULT_ANON_NAME),
     avatar: member && r.author_avatar_url && /^https:\/\//.test(r.author_avatar_url) ? r.author_avatar_url : null,
     body: r.body,

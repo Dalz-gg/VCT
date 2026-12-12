@@ -1,6 +1,7 @@
 // /me — my page. Top: the viewer's community profile. When the bot's member API answers (lib/bot/client.ts): the
-// profile card, FP balance, daily reward and links to ショップ / 着せ替え / マイデータ, with live stats. Otherwise a
-// notice and the last synced snapshot (level / XP, FP, ranks, prediction record, achievements), or how to get there.
+// profile card next to the four main menu cards (ショップ / 着せ替え / 実績 / マイデータ), then the status block with
+// FP, messages, voice and the daily reward (claim), ranks and prediction record. Otherwise a notice, the menu and the
+// last synced snapshot, or how to get there.
 // Below: settings — 「ランキングに表示する」, 推しチーム, いいねした記事, admin link, logout. Dynamic (cookies).
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -14,10 +15,12 @@ import { DailyPanel } from '@/components/member/DailyPanel';
 import { BotNotice, loadBotMe, MeHero, MeQuick, memberRowFromBot } from '@/components/member/frame';
 import { ProfileCard } from '@/components/member/ProfileCard';
 import { CommunityProfile, NotInCommunity } from '@/components/member/Snapshot';
-import { WalletBalance, WalletProvider } from '@/components/member/wallet';
+import { WalletInline, WalletProvider, WalletStat } from '@/components/member/wallet';
 import { Avatar } from '@/components/ui/Avatar';
 import { getViewer } from '@/lib/auth';
+import { achTotals, categoriesFromBot } from '@/lib/community/achievements';
 import { getMyCommunity } from '@/lib/community/data';
+import { profileHref } from '@/lib/community/profile';
 import { getSiteData } from '@/lib/data';
 import { PageCtx } from '@/lib/page';
 import { dotDate } from '@/lib/site';
@@ -80,29 +83,40 @@ export default async function MePage() {
     const live = bot.ok ? bot.me : null;
     const self = live ? memberRowFromBot(live) : c.self;
     const showNotice = !bot.ok && (bot.kind !== 'off' || bot.code === 'no_discord' || bot.code === 'not_configured' || bot.code === 'no_guild');
+    const achCount = live ? achTotals(categoriesFromBot(live.achievements, live.categories)) : self ? { done: self.achievements.length, total: null } : null;
     const inner = (
       <>
         {c.fixture ? <p className="fixture-note mb-fx">DEV_COMMUNITY_FIXTURE：開発用のサンプルデータです(本番ビルドでは無効)。</p> : null}
         {bot.ok && bot.ctx.fixture ? <p className="fixture-note mb-fx">DEV_BOT_FIXTURE：BOT の応答は開発用のサンプルです(本番ビルドでは無効)。</p> : null}
         {live ? (
-          <>
-            <div className="mb-stage">
-              <div className="mb-stage-card">
-                <ProfileCard src="/api/me/card" />
-              </div>
-              <div className="mb-side">
-                <WalletBalance />
-                <DailyPanel claimed={live.member.daily_claimed_today} streak={live.member.daily_streak} nextAt={live.member.daily_next_at} />
-              </div>
+          <div className="mb-top">
+            <div className="mb-stage-card">
+              <ProfileCard src="/api/me/card" />
             </div>
-            <MeQuick />
+            <MeQuick meta={{ fp: <WalletInline />, ach: achCount }} />
+          </div>
+        ) : (
+          <>
+            {showNotice && !bot.ok ? <BotNotice fail={bot} snapshot={!!self} /> : null}
+            {self ? <MeQuick meta={{ ach: achCount }} layout="row" /> : null}
           </>
-        ) : showNotice && !bot.ok ? (
-          <BotNotice fail={bot} snapshot={!!self} />
-        ) : null}
-        {self ? <CommunityProfile c={c} self={self} live={!!live} /> : !showNotice || (!bot.ok && bot.kind === 'off') ? <NotInCommunity c={c} v={v} /> : null}
+        )}
+        {self ? (
+          <CommunityProfile
+            c={c}
+            self={self}
+            live={live ? {
+              fp: <WalletStat />,
+              daily: <DailyPanel claimed={live.member.daily_claimed_today} streak={live.member.daily_streak} nextAt={live.member.daily_next_at} />,
+            } : undefined}
+          />
+        ) : !showNotice || (!bot.ok && bot.kind === 'off') ? <NotInCommunity c={c} v={v} /> : null}
       </>
     );
+    // the public profile exists only while 「ランキングに表示する」 is on
+    const pubLink = self && c.visible && c.selfKey ? (
+      <Link className="link-arrow me-pub" href={profileHref(c.selfKey)}>公開プロフィールを見る <span className="arrow" aria-hidden="true">→</span></Link>
+    ) : null;
     head = (
       <section className="mb-head mb-head--me">
         <div className="wrap">
@@ -121,11 +135,13 @@ export default async function MePage() {
               <p className="me-id-sync">
                 {live.guild.name ? <span className="cm-guild">{live.guild.name}</span> : null}
                 <span className="cm-sync"><span className="cm-sync-l">Live</span>BOT から最新のデータ</span>
+                {pubLink}
               </p>
             ) : self ? (
               <p className="me-id-sync">
                 {c.guild ? <span className="cm-guild">{c.guild.name}</span> : null}
                 <SyncTime iso={self.synced_at} rel />
+                {pubLink}
               </p>
             ) : null}
           </div>

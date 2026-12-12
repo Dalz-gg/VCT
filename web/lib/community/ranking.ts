@@ -18,6 +18,10 @@ export interface RankMember {
   pred_profit: number;
 }
 
+/** VCT FAN profile ids (uuid) — the key of the public ranking rows and of public profiles (/u/[id]). */
+export const PROFILE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const profileHref = (profileId: string) => `/u/${profileId.toLowerCase()}`;
+
 export type BoardKey = 'level' | 'dp' | 'accuracy' | 'streak';
 export const BOARD_KEYS: BoardKey[] = ['level', 'dp', 'accuracy', 'streak'];
 

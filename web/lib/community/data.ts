@@ -34,10 +34,17 @@ export const toRankMember = (r: RankingRow): RankMember & RankingRow => ({ ...r,
 
 type Sb = NonNullable<ReturnType<typeof createPublicSupabase>>;
 
-async function loadGuildAndRanking(sb: Sb): Promise<Omit<CommunityBoard, 'fixture'>> {
+/** The guild shown on the site (COMMUNITY_GUILD_ID, else the most recently synced one). */
+export async function loadShownGuild(sb: Sb): Promise<{ guild: GuildRow | null; error: PgError }> {
   const g = await sb.from('community_guilds').select(GUILD_COLS).order('synced_at', { ascending: false }).limit(20);
+  if (g.error) return { guild: null, error: g.error };
+  return { guild: pickGuild((g.data || []) as GuildRow[], preferredGuild()), error: null };
+}
+
+async function loadGuildAndRanking(sb: Sb): Promise<Omit<CommunityBoard, 'fixture'>> {
+  const g = await loadShownGuild(sb);
   if (g.error) return { state: isMissingRelation(g.error) ? 'missing' : 'error', guild: null, members: [] };
-  const guild = pickGuild((g.data || []) as GuildRow[], preferredGuild());
+  const guild = g.guild;
   if (!guild) return { state: 'empty', guild: null, members: [] };
   const r = await sb.from('community_ranking').select(RANKING_COLS).eq('guild_id', guild.guild_id).limit(MAX_ROWS);
   if (r.error) return { state: isMissingRelation(r.error) ? 'missing' : 'error', guild, members: [] };

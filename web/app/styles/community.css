@@ -20,6 +20,14 @@
 .cm-row--top{min-height:68px;border-left-color:var(--red)}
 .cm-row--1{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 22%,var(--card)),var(--card) 62%);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
 .cm-row.is-me{box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.cm-row{position:relative;transition:background-color .2s var(--ease)}
+.cm-row:not(.cm-row--1):has(.cm-name-a:hover){background:var(--card-2)}
+.cm-name-a{min-width:0;overflow:hidden;text-overflow:ellipsis;color:inherit;text-decoration:none}
+.cm-name-a::after{content:"";position:absolute;inset:0}
+.cm-name-a:hover{color:inherit;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+.cm-name-a:focus-visible{outline:none}
+.cm-name-a:focus-visible::after{outline:2px solid var(--red);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.cm-row{transition:none}}
 .cm-rank{font-family:var(--f-display);font-size:24px;line-height:1;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
 .cm-row--top .cm-rank{font-size:30px;color:var(--red)}
 .cm-row--1 .cm-rank{color:var(--cream)}
@@ -104,15 +112,6 @@
 .cm-pred-sub{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .cm-stats--pred{grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 20px;background:var(--card)}
 @media (max-width:599px){.cm-stats--pred{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.cm-ach{display:grid;gap:12px}
-@media (min-width:768px){.cm-ach{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
-.cm-ach-g{padding:16px 18px;background:var(--card)}
-.cm-ach-g h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--rule);font-size:13px;letter-spacing:.06em}
-.cm-ach-g h4 span{font-family:var(--f-display);font-weight:400;font-size:16px;color:var(--red)}
-.cm-ach-g ul{display:grid;gap:4px}
-.cm-ach-g li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.6}
-.cm-ach-g li svg{flex:none;color:var(--red)}
 
 .cm-join{display:grid;gap:10px;justify-items:start;margin-top:24px;padding:24px 22px;background:var(--card);border-left:3px solid var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
 .cm-join-en{font-size:clamp(34px,5vw,48px);line-height:.95;color:color-mix(in srgb,var(--fg) 18%,transparent)}

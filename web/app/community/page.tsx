@@ -33,6 +33,7 @@ export default async function CommunityPage() {
         ランキングに載るのは、<b>VCT FAN に Discord でログインし、マイページの「ランキングに表示する」がオンの人だけ</b>です。
         サーバーにいるだけの人の名前やアイコンは、このページには出ません。
       </p>
+      <p>名前を押すと、その人のプロフィール(レベル・予想の成績・実績)を見られます。</p>
       <div className="btns">
         <Link className="btn btn--sm" href="/me">マイページで設定 <span className="arrow" aria-hidden="true">→</span></Link>
         <a className="btn btn--sm" href={COMMUNITY.discord} rel="noopener">

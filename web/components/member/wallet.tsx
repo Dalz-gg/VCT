@@ -73,21 +73,6 @@ export function useWallet(): Wallet {
   return w;
 }
 
-/** 「[coin] 4,820 FP」 big balance */
-export function WalletBalance({ label = 'FP 残高' }: { label?: string }) {
-  const { dp } = useWallet();
-  return (
-    <div className="mb-bal">
-      <span className="mb-bal-l">{label}</span>
-      <span className="mb-bal-v">
-        <Coin />
-        <FpCounter value={dp} />
-        <small>FP</small>
-      </span>
-    </div>
-  );
-}
-
 /** compact 「FP 残高 [coin] 4,820 FP」 for toolbars (shop) */
 export function WalletChip() {
   const { dp } = useWallet();
@@ -99,6 +84,32 @@ export function WalletChip() {
         <FpCounter value={dp} />
         <small>FP</small>
       </span>
+    </span>
+  );
+}
+
+/** FP tile inside the /me status block (a <dl> child) */
+export function WalletStat() {
+  const { dp } = useWallet();
+  return (
+    <div className="cm-stat">
+      <dt>FP 残高</dt>
+      <dd>
+        <b className="mb-stat-fp"><Coin /><FpCounter value={dp} /></b>
+        <small>FP</small>
+      </dd>
+    </div>
+  );
+}
+
+/** 「[coin] 4,820 FP」 inline (shop menu card on /me) */
+export function WalletInline() {
+  const { dp } = useWallet();
+  return (
+    <span className="mb-inline-fp">
+      <Coin />
+      <FpCounter value={dp} />
+      <small>FP</small>
     </span>
   );
 }

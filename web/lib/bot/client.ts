@@ -4,7 +4,9 @@ import 'server-only';
 //   { ok: true, data } | { ok: false, kind: 'off' | 'offline' | 'not_member' | 'conflict' | 'error', code, message }
 // Env (server only, never NEXT_PUBLIC): BOT_API_URL, BOT_API_SECRET; guild: COMMUNITY_GUILD_ID, else the most recently
 // synced guild in community_guilds. The user header is ALWAYS the signed-in viewer's own Discord ID (botContext);
-// nothing from the browser decides whose data is read or changed. DEV_BOT_FIXTURE (next dev only) → lib/bot/fixture.ts.
+// nothing from the browser decides whose data is read or changed. Exceptions without a user header: the achievement
+// catalog, and another member's card for /u/[id] (botMemberCard) — the caller must have checked that the member is
+// public (lib/community/profile.ts) first. DEV_BOT_FIXTURE (next dev only) → lib/bot/fixture.ts.
 import { cache } from 'react';
 import type { Viewer } from '../auth';
 import { communityFixtureMode, FIXTURE_GUILD } from '../community/fixture';
@@ -13,14 +15,16 @@ import { GUILD_COLS, type GuildRow } from '../community/types';
 import { createPublicSupabase } from '../supabase/server';
 import {
   botFixtureMode, FIXTURE_DISCORD_ID, FIXTURE_GUILD_ID, fixtureBio, fixtureBuy, fixtureCardSvg, fixtureDaily, fixtureEquip, fixtureHistory,
-  fixtureInventory, fixtureMe, fixtureShop, fixtureThumbSvg, type FixtureMutation,
+  fixtureCatalog, fixtureInventory, fixtureMe, fixtureMemberCardSvg, fixtureShop, fixtureThumbSvg, type FixtureMutation,
 } from './fixture';
 import {
-  CONFLICT_MESSAGES, idOf, ITEM_KINDS, isItemKind, toEquipped, type BioResult, type BotFail, type BotHistory, type BotInventory, type BotMe,
+  CONFLICT_MESSAGES, idOf, ITEM_KINDS, isItemKind, toEquipped, type BioResult, type BotCatalog, type BotFail, type BotHistory, type BotInventory, type BotMe,
   type BotResult, type BotShop, type BuyResult, type DailyResult, type EquipResult, type ItemKind, type ShopItem,
 } from './types';
 
 const JSON_TIMEOUT = 5000;
+/** the catalog is only a nicety on public pages: give up sooner */
+const CATALOG_TIMEOUT = 2500;
 const IMAGE_TIMEOUT = 8000;
 const MIN_SECRET = 16;
 
@@ -102,12 +106,14 @@ function mapStatus(status: number, code: string, message: string): BotFail {
   return fail('error', code, message || CONFLICT_MESSAGES[code] || '処理できませんでした。');
 }
 
-async function request(ctx: BotCtx, method: 'GET' | 'POST', path: string, opts: { query?: Record<string, string>; body?: Record<string, unknown>; timeout: number }): Promise<Response | BotFail> {
+/** `user`: the viewer's own Discord ID (botContext), or null for the calls that are not about the viewer. */
+async function request(user: string | null, method: 'GET' | 'POST', path: string, opts: { query?: Record<string, string>; body?: Record<string, unknown>; timeout: number }): Promise<Response | BotFail> {
   const env = botEnv();
   if (!env) return fail('off', 'not_configured');
   const u = new URL(`${env.url}/api/site/v1${path}`);
   if (opts.query) for (const [k, v] of Object.entries(opts.query)) u.searchParams.set(k, v);
-  const headers: Record<string, string> = { Authorization: `Bearer ${env.secret}`, 'X-Discord-User': ctx.userId };
+  const headers: Record<string, string> = { Authorization: `Bearer ${env.secret}` };
+  if (user) headers['X-Discord-User'] = user;
   if (opts.body) headers['Content-Type'] = 'application/json';
   try {
     return await fetch(u, {
@@ -120,8 +126,8 @@ async function request(ctx: BotCtx, method: 'GET' | 'POST', path: string, opts: 
   }
 }
 
-async function callJson<T>(ctx: BotCtx, method: 'GET' | 'POST', path: string, opts: { query?: Record<string, string>; body?: Record<string, unknown> } = {}): Promise<BotResult<T>> {
-  const res = await request(ctx, method, path, { ...opts, timeout: JSON_TIMEOUT });
+async function callJson<T>(ctx: BotCtx | null, method: 'GET' | 'POST', path: string, opts: { query?: Record<string, string>; body?: Record<string, unknown>; timeout?: number } = {}): Promise<BotResult<T>> {
+  const res = await request(ctx ? ctx.userId : null, method, path, { ...opts, timeout: opts.timeout || JSON_TIMEOUT });
   if ('ok' in res && res.ok === false) return res as BotFail;
   const r = res as Response;
   if (!r.ok) {
@@ -195,6 +201,35 @@ export async function botHistory(ctx: BotCtx, days = 30): Promise<BotResult<BotH
   }));
 }
 
+// ---------- achievement catalog (no user; cached in this server instance) ----------
+const CATALOG_TTL = 30 * 60_000;
+const CATALOG_FAIL_TTL = 3 * 60_000;
+const catalogCache: { at: number; data: BotCatalog | null } = { at: 0, data: null };
+
+function normCatalog(d: BotCatalog): BotCatalog {
+  const str = (x: unknown) => (typeof x === 'string' ? x : '');
+  return {
+    categories: arr<BotCatalog['categories'][number]>(d.categories).filter((c) => c && str(c.key)).map((c) => ({ key: str(c.key), name: str(c.name) || str(c.key), color: str(c.color) })),
+    achievements: arr<BotCatalog['achievements'][number]>(d.achievements).filter((a) => a && str(a.id)).map((a) => ({
+      id: str(a.id), name: str(a.name) || str(a.id), description: typeof a.description === 'string' ? a.description : null, category: str(a.category), secret: !!a.secret,
+    })),
+  };
+}
+
+/** All achievements and categories (no one's progress). null while the bot is unavailable. */
+export async function botCatalog(): Promise<BotCatalog | null> {
+  if (botFixtureMode()) return botFixtureMode() === 'offline' ? null : fixtureCatalog();
+  if (!botEnv()) return null;
+  const now = Date.now();
+  if (catalogCache.at && now - catalogCache.at < (catalogCache.data ? CATALOG_TTL : CATALOG_FAIL_TTL)) return catalogCache.data;
+  const r = await callJson<BotCatalog>(null, 'GET', '/achievements', { timeout: CATALOG_TIMEOUT });
+  // keep serving the last good copy when a refresh fails
+  const data = r.ok ? normCatalog(r.data) : catalogCache.data;
+  catalogCache.at = now;
+  catalogCache.data = data;
+  return data;
+}
+
 // ---------- mutations ----------
 export async function botBuy(ctx: BotCtx, itemId: string): Promise<BotResult<BuyResult>> {
   if (ctx.fixture) return (await pause(350), fromFixture(fixtureBuy(itemId)));
@@ -223,8 +258,8 @@ export interface BotImage {
   cacheControl: string;
 }
 
-async function callImage(ctx: BotCtx, path: string, query: Record<string, string>, cacheControl: string): Promise<BotResult<BotImage>> {
-  const res = await request(ctx, 'GET', path, { query, timeout: IMAGE_TIMEOUT });
+async function callImage(ctx: BotCtx | null, path: string, query: Record<string, string>, cacheControl: string): Promise<BotResult<BotImage>> {
+  const res = await request(ctx ? ctx.userId : null, 'GET', path, { query, timeout: IMAGE_TIMEOUT });
   if ('ok' in res && res.ok === false) return res as BotFail;
   const r = res as Response;
   if (!r.ok) {
@@ -245,6 +280,23 @@ export async function botCard(ctx: BotCtx, tryOn?: { kind: ItemKind; item: strin
   const query: Record<string, string> = { guild_id: ctx.guildId };
   if (tryOn) Object.assign(query, { try_kind: tryOn.kind, try_item: tryOn.item });
   return callImage(ctx, '/me/card.png', query, 'private, no-store');
+}
+
+/**
+ * Another member's profile card for the public profile (/u/[id]). ONLY call this after checking that the member keeps
+ * 「ランキングに表示する」 on (lib/community/profile.ts publicCardTarget); the bot does not check it.
+ */
+export async function botMemberCard(discordId: string, fixtureMember?: Parameters<typeof fixtureMemberCardSvg>[0]): Promise<BotResult<BotImage>> {
+  const mode = botFixtureMode();
+  if (mode) {
+    if (mode === 'offline' || !fixtureMember) return fail('offline', 'unreachable');
+    return { ok: true, data: { body: fixtureMemberCardSvg(fixtureMember), type: 'image/svg+xml', cacheControl: 'private, max-age=60' } };
+  }
+  if (!botEnv()) return fail('off', 'not_configured');
+  if (!/^\d{5,25}$/.test(discordId)) return fail('error', 'bad_request');
+  const guildId = await resolveGuildId();
+  if (!guildId) return fail('off', 'no_guild');
+  return callImage(null, `/members/${discordId}/card.png`, { guild_id: guildId }, 'private, max-age=300');
 }
 
 export async function botThumb(ctx: BotCtx, itemId: string): Promise<BotResult<BotImage>> {
