@@ -57,7 +57,6 @@ export function DailyPanel({ claimed, streak, nextAt }: { claimed: boolean; stre
             </span>
           ) : null}
           {reward.level_up ? <span className="mb-daily-lv">レベル {reward.level_up.level} に上がりました</span> : null}
-          {reward.dp <= 0 ? <span className="mb-daily-note">財布を作ると FP も受け取れます(Discord サーバーで作れます)。</span> : null}
         </div>
       ) : null}
       {st.claimed ? (

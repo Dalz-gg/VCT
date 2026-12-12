@@ -74,7 +74,7 @@ export function useWallet(): Wallet {
 }
 
 /** 「[coin] 4,820 FP」 big balance */
-export function WalletBalance({ label = 'FP 残高', wallet = true }: { label?: string; wallet?: boolean }) {
+export function WalletBalance({ label = 'FP 残高' }: { label?: string }) {
   const { dp } = useWallet();
   return (
     <div className="mb-bal">
@@ -84,17 +84,16 @@ export function WalletBalance({ label = 'FP 残高', wallet = true }: { label?: 
         <FpCounter value={dp} />
         <small>FP</small>
       </span>
-      {wallet ? null : <span className="mb-bal-note">まだ財布がありません</span>}
     </div>
   );
 }
 
 /** compact 「FP 残高 [coin] 4,820 FP」 for toolbars (shop) */
-export function WalletChip({ wallet = true }: { wallet?: boolean }) {
+export function WalletChip() {
   const { dp } = useWallet();
   return (
     <span className="mb-chip">
-      <span className="mb-chip-l">{wallet ? 'FP 残高' : 'まだ財布がありません'}</span>
+      <span className="mb-chip-l">FP 残高</span>
       <span className="mb-chip-v">
         <Coin />
         <FpCounter value={dp} />

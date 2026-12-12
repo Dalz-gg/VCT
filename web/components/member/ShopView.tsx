@@ -11,7 +11,7 @@ import { Coin, useWallet, WalletChip } from './wallet';
 
 type Msg = { ok: boolean; text: string } | null;
 
-export function ShopView({ items: initial, kinds, wallet }: { items: ShopItem[]; kinds: Partial<Record<ItemKind, string>>; wallet: boolean }) {
+export function ShopView({ items: initial, kinds }: { items: ShopItem[]; kinds: Partial<Record<ItemKind, string>> }) {
   const w = useWallet();
   const [items, setItems] = useState(initial);
   const present = ITEM_KINDS.filter((k) => items.some((i) => i.kind === k));
@@ -87,7 +87,7 @@ export function ShopView({ items: initial, kinds, wallet }: { items: ShopItem[];
             ))}
           </div>
           <div className="mb-shop-meta">
-            <WalletChip wallet={wallet} />
+            <WalletChip />
             <p className="mb-shop-own">
               <span>所持</span>
               <span className="mb-shop-own-v"><b>{items.filter((i) => i.owned).length}</b> / {items.length}</span>
@@ -143,8 +143,6 @@ export function ShopView({ items: initial, kinds, wallet }: { items: ShopItem[];
                   ) : (
                     <button type="button" className="btn btn--solid" onClick={equip} disabled={pending}>{pending ? '着けています…' : '着ける'}</button>
                   )
-                ) : !wallet ? (
-                  <p className="mb-prev-note">まだ財布がありません。Discord サーバーで報酬を受け取ると作られます。</p>
                 ) : confirm ? (
                   <div className="mb-confirm" role="group" aria-label="購入の確認">
                     <p><b>{item.name}</b> を <b>{item.price.toLocaleString('ja-JP')} FP</b> で買いますか?</p>

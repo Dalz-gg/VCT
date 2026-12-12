@@ -91,7 +91,7 @@ export default async function MePage() {
                 <ProfileCard src="/api/me/card" />
               </div>
               <div className="mb-side">
-                <WalletBalance wallet={live.member.wallet} />
+                <WalletBalance />
                 <DailyPanel claimed={live.member.daily_claimed_today} streak={live.member.daily_streak} nextAt={live.member.daily_next_at} />
               </div>
             </div>

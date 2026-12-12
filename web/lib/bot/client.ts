@@ -177,7 +177,7 @@ export async function botMe(ctx: BotCtx): Promise<BotResult<BotMe>> {
 export async function botShop(ctx: BotCtx): Promise<BotResult<BotShop>> {
   if (ctx.fixture) return { ok: true, data: fixtureShop() };
   return map(await callJson<BotShop>(ctx, 'GET', '/shop', { query: { guild_id: ctx.guildId } }), (d) => ({
-    wallet: !!d.wallet, dp: num(d.dp), kinds: d.kinds && typeof d.kinds === 'object' ? d.kinds : {}, items: items<ShopItem>(d.items),
+    dp: num(d.dp), kinds: d.kinds && typeof d.kinds === 'object' ? d.kinds : {}, items: items<ShopItem>(d.items),
   }));
 }
 

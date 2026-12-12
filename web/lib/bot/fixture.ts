@@ -147,7 +147,7 @@ export function fixtureMe(now = Date.now()): BotMe {
     guild: { id: FIXTURE_GUILD_ID, name: 'サンプルサーバー', icon: null },
     member: {
       discord_id: FIXTURE_DISCORD_ID, name: 'サンプル 開発者', avatar: null,
-      level: s.level, xp: s.xp, xp_in_level: s.xpInLevel, xp_needed: 3895, wallet: true, dp: s.dp,
+      level: s.level, xp: s.xp, xp_in_level: s.xpInLevel, xp_needed: 3895, dp: s.dp,
       messages: 2381, reactions: 640, vc_seconds: 187_200, daily_streak: s.streak, daily_claimed_today: s.claimed,
       daily_next_at: s.claimed ? next : null, title: t?.value || null, bio: s.bio, equipped: { ...s.equipped }, joined_at: ago(now, 210),
     },
@@ -163,7 +163,7 @@ export function fixtureMe(now = Date.now()): BotMe {
 
 export function fixtureShop(): BotShop {
   const s = state();
-  return { wallet: true, dp: s.dp, kinds: { background: '背景', font: 'フォント', title: '称号', color: 'テーマカラー' }, items: ITEMS.map((d) => toItem(d, s)) };
+  return { dp: s.dp, kinds: { background: '背景', font: 'フォント', title: '称号', color: 'テーマカラー' }, items: ITEMS.map((d) => toItem(d, s)) };
 }
 
 export function fixtureInventory(): BotInventory {
