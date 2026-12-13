@@ -354,3 +354,21 @@ export async function botRecruitJoin(ctx: BotCtx, recruitId: string): Promise<Bo
     return { ok: true as const, vc_url: discordUrl(d.vc_url), recruit };
   });
 }
+
+export type RecruitBoardData = RecruitList & { member: boolean; notMember: boolean; fixture: boolean };
+
+/** The board for this viewer: a server member gets names and the join button; anyone else (signed out, or signed in but
+ *  not in the Discord server) still sees the public list. Only a bot that cannot be reached at all gives offline. */
+export async function loadRecruits(v: Viewer | null): Promise<RecruitBoardData> {
+  const ctx = await botContext(v);
+  const empty = (notMember: boolean): RecruitBoardData => ({ recruits: [], register_url: null, offline: true, member: false, notMember, fixture: false });
+  let notMember = false;
+  if (!isFail(ctx)) {
+    const mine = await botRecruits(ctx);
+    if (mine.ok) return { ...mine.data, member: true, notMember: false, fixture: ctx.fixture };
+    if (mine.kind !== 'not_member') return empty(false);
+    notMember = true;
+  }
+  const pub = await botRecruits(null);
+  return pub.ok ? { ...pub.data, member: false, notMember, fixture: false } : empty(notMember);
+}
