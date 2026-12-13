@@ -1,0 +1,69 @@
+/* ==========================================================================
+   RANK RECRUIT   /recruit board (.rc-*) and the 「ランク募集中」 bar on the top page / news (.rc-alert)
+   Square shapes with cut corners; red = open / live.
+   ========================================================================== */
+
+/* ---------- the bar (top page, news) ---------- */
+.rc-alert{--fg:var(--cream);position:relative;background:var(--navy);padding:14px 0;border-bottom:1px solid rgba(236,232,225,.14)}
+.rc-alert--news{background:var(--navy-2)}
+.rc-alert-a{position:relative;display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;min-height:56px;padding:10px 18px 10px 16px;background:color-mix(in srgb,var(--red) 12%,var(--surface));border-left:3px solid var(--red);color:var(--fg);text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);transition:background-color .25s var(--ease)}
+.rc-alert-a:hover{background:color-mix(in srgb,var(--red) 22%,var(--surface))}
+.rc-alert-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.rc-alert-live i{position:relative;width:9px;height:9px;background:var(--red)}
+.rc-alert-live i::after{content:"";position:absolute;inset:-5px;border:1px solid var(--red);animation:rcPing 1.4s var(--ease) infinite}
+@keyframes rcPing{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.rc-alert-t{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.rc-alert-t b{font-size:16px;letter-spacing:.04em}
+.rc-alert-t span{font-size:14px;color:var(--sub)}
+.rc-alert-ranks{display:flex;gap:2px}
+.rc-alert-ranks img{width:26px;height:26px;object-fit:contain}
+.rc-alert-go{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:.08em}
+.rc-alert-go span{transition:transform .25s var(--ease)}
+.rc-alert-a:hover .rc-alert-go span{transform:translateX(4px)}
+@media (max-width:600px){.rc-alert-ranks{display:none}.rc-alert-go{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.rc-alert-live i::after{animation:none}}
+
+/* ---------- board ---------- */
+.rc-sec{padding:32px 0 72px}
+.rc-board{display:grid;gap:18px}
+.rc-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.rc-note,.rc-reg{margin:0;font-size:14px;color:var(--sub)}
+.rc-reg a{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+
+.rc-card{position:relative;display:grid;gap:16px;padding:20px 22px 22px;background:var(--card);border-left:3px solid var(--red);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.rc-card.is-joined{border-left-color:#2EB872}
+.rc-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px}
+.rc-form{grid-column:1/-1;display:inline-flex;align-items:baseline;gap:10px;font-size:13px;font-weight:700;color:var(--sub)}
+.rc-form .en{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.rc-title{margin:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.rc-count{font-family:var(--f-display);font-size:22px;color:var(--sub);white-space:nowrap}
+.rc-count b{font-size:34px;font-weight:400;color:var(--fg)}
+
+.rc-slots{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+@media (max-width:480px){.rc-slots{grid-template-columns:1fr}.rc-card{padding:18px 16px 20px}}
+.rc-slot{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px 8px 8px;background:color-mix(in srgb,var(--fg) 6%,transparent);clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);animation:rcIn .45s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rc-slot-ic{flex:none;width:40px;height:40px;object-fit:contain}
+.rc-slot-ic--open{display:grid;place-items:center;border:1px dashed var(--rule-strong);font-size:20px;color:var(--sub)}
+.rc-slot-ic--res{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--fg) 14%,transparent) 6px 7px)}
+.rc-slot-t{display:grid;min-width:0;font-size:13px;line-height:1.35}
+.rc-slot-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-slot-rank{color:var(--sub)}
+.rc-slot--open .rc-slot-t,.rc-slot--res .rc-slot-t{color:var(--sub)}
+.rc-slot--host{padding-top:18px}
+.rc-host{position:absolute;top:0;right:0;padding:2px 8px 2px 10px;background:var(--red);color:#fff;font-size:10px;letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(6px 0,100% 0,100% 100%,0 100%)}
+
+.rc-meta{margin:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px}
+.rc-meta div{display:flex;gap:8px}
+.rc-meta dt{color:var(--sub)}
+.rc-meta dd{margin:0;font-weight:700}
+.rc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.rc-act{min-height:48px}
+.rc-act:disabled{opacity:.55;cursor:not-allowed}
+.rc-disc{font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.rc-err{margin:0;font-size:13px;color:#FF8A94}
+
+.rc-empty{display:grid;justify-items:start;gap:14px;padding:28px 24px;background:var(--card);clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.rc-empty .en{font-family:var(--f-display);font-size:28px;letter-spacing:.04em;color:var(--sub)}
+.rc-empty p{margin:0;font-size:14px;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.rc-slot{animation:none}}

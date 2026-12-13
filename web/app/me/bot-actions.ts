@@ -3,7 +3,8 @@
 // own Discord ID through botContext(); the browser only says WHICH item, never WHO. Inputs are validated here too.
 import { getViewer } from '@/lib/auth';
 import { isBjAction, isBjGameId, type BjTable } from '@/lib/bot/blackjack';
-import { botBio, botBlackjack, botBlackjackAction, botBlackjackStart, botBuy, botContext, botDaily, botEquip, isBotFail } from '@/lib/bot/client';
+import { botBio, botBlackjack, botBlackjackAction, botBlackjackStart, botBuy, botContext, botDaily, botEquip, botRecruitJoin, isBotFail } from '@/lib/bot/client';
+import { isRecruitId, type RecruitJoin } from '@/lib/bot/recruits';
 import {
   BIO_MAX, isItemId, isItemKind, type BioResult, type BotFail, type BuyResult, type DailyResult, type EquipResult,
 } from '@/lib/bot/types';
@@ -80,5 +81,14 @@ export async function bjAct(gameId: unknown, action: unknown): Promise<ActionRes
   const c = await ctx();
   if (isBotFail(c)) return toFail(c);
   const r = await botBlackjackAction(c, gameId, action);
+  return r.ok ? { ok: true, data: r.data } : toFail(r);
+}
+
+/** join a rank recruitment (Discord's ランク募集) as the viewer; returns the VC link to open */
+export async function joinRecruit(recruitId: unknown): Promise<ActionResult<RecruitJoin>> {
+  if (!isRecruitId(recruitId)) return bad();
+  const c = await ctx();
+  if (isBotFail(c)) return toFail(c);
+  const r = await botRecruitJoin(c, recruitId);
   return r.ok ? { ok: true, data: r.data } : toFail(r);
 }

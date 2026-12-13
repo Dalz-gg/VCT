@@ -1,6 +1,7 @@
 // News list (newsIndexPage) — category filter chips
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { RecruitAlert } from '@/components/recruit/RecruitAlert';
 import { newsCard } from '@/components/ui/cards';
 import { SoonPanel } from '@/components/ui/primitives';
 import { Hero, Section } from '@/components/ui/sections';
@@ -35,6 +36,7 @@ export default async function NewsIndexPage() {
   return (
     <SiteShell ctx={ctx} current="news" solidHead>
       <Hero variant="plain" kicker="News — VCT & Japan" title={<>Latest <span className="r">News</span></>} catchText="VCTの「いま」を、やさしく。" />
+      <RecruitAlert variant="news" />
       <Section id="list" tone="dark">
         {news.length ? (
           <>
