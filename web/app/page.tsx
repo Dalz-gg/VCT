@@ -17,6 +17,7 @@ import { SecHead, Section } from '@/components/ui/sections';
 import { HeroCopy } from '@/components/home/HeroCopy';
 import { CustomCard } from '@/components/home/HeroCards';
 import { HomeMeCard } from '@/components/home/HomeMeCard';
+import { RecruitAlert } from '@/components/recruit/RecruitAlert';
 import { getFormat, getHomeTop, getSiteData } from '@/lib/data';
 import { HERO_ASSETS, themeClass, visibleSide, type SideCardId } from '@/lib/site-settings';
 import { storagePublicUrl } from '@/lib/supabase/env';
@@ -513,6 +514,7 @@ export default async function HomePage() {
       {/* structured data: lets search engines show the site name 「VCT FAN」 for this site */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, '\\u003c') }} />
       {hero}
+      <RecruitAlert />
       {explore}
       {matches}
       {champ}

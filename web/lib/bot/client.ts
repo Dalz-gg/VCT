@@ -22,6 +22,7 @@ import {
   type BotResult, type BotShop, type BuyResult, type DailyResult, type EquipResult, type ItemKind, type ShopItem,
 } from './types';
 import { normTable, type BjAction, type BjTable } from './blackjack';
+import { discordUrl, fixtureRecruits, normRecruit, normRecruitList, type RecruitJoin, type RecruitList } from './recruits';
 
 const JSON_TIMEOUT = 5000;
 /** the catalog is only a nicety on public pages: give up sooner */
@@ -325,3 +326,31 @@ export async function botThumb(ctx: BotCtx, itemId: string): Promise<BotResult<B
 }
 
 export { ITEM_KINDS };
+
+// ---------- rank recruitment (cogs/valo.py) ----------
+const RECRUIT_TIMEOUT = 4000;
+
+/** Open recruitments. ctx = the signed-in member (names / avatars / joined); null = the public view (ranks and counts only). */
+export async function botRecruits(ctx: BotCtx | null): Promise<BotResult<RecruitList>> {
+  if (ctx?.fixture || (!ctx && botFixtureMode())) {
+    return botFixtureMode() === 'offline' ? fail('offline', 'unreachable') : { ok: true, data: fixtureRecruits(Date.now() / 1000, !!ctx) };
+  }
+  if (!botEnv()) return fail('off', 'not_configured');
+  const guildId = ctx ? ctx.guildId : await resolveGuildId();
+  if (!guildId) return fail('off', 'no_guild');
+  return map(await callJson<RecruitList>(ctx, 'GET', '/recruits', { query: { guild_id: guildId }, timeout: RECRUIT_TIMEOUT }), normRecruitList);
+}
+
+/** Join a recruitment as the viewer. The bot opens the dedicated VC to them and returns its link. */
+export async function botRecruitJoin(ctx: BotCtx, recruitId: string): Promise<BotResult<RecruitJoin>> {
+  if (ctx.fixture) {
+    await pause(300);
+    const r = fixtureRecruits(Date.now() / 1000, true).recruits.find((x) => x.id === recruitId);
+    const me = { kind: 'member' as const, host: false, rank: { tier: 'silver', division: 3, label: null }, id: FIXTURE_DISCORD_ID, name: 'あなた', avatar: null };
+    return r ? { ok: true, data: { ok: true, vc_url: null, recruit: { ...r, joined: true, count: r.count + 1, slots: [...r.slots, me] } } } : mapStatus(409, 'closed', 'この募集はすでに終了しています。');
+  }
+  return map(await callJson<RecruitJoin>(ctx, 'POST', '/recruits/join', { body: { guild_id: ctx.guildId, recruit_id: recruitId } }), (d) => {
+    const recruit = normRecruit(d.recruit);
+    return { ok: true as const, vc_url: discordUrl(d.vc_url), recruit };
+  });
+}
