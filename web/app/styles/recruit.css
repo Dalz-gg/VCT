@@ -3,25 +3,30 @@
    Square shapes with cut corners; red = open / live.
    ========================================================================== */
 
-/* ---------- the bar (top page, news) ---------- */
-.rc-alert{--fg:var(--cream);position:relative;background:var(--navy);padding:14px 0;border-bottom:1px solid rgba(236,232,225,.14)}
-.rc-alert--news{background:var(--navy-2)}
-.rc-alert-a{position:relative;display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;min-height:56px;padding:10px 18px 10px 16px;background:color-mix(in srgb,var(--red) 12%,var(--surface));border-left:3px solid var(--red);color:var(--fg);text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);transition:background-color .25s var(--ease)}
-.rc-alert-a:hover{background:color-mix(in srgb,var(--red) 22%,var(--surface))}
-.rc-alert-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
-.rc-alert-live i{position:relative;width:9px;height:9px;background:var(--red)}
-.rc-alert-live i::after{content:"";position:absolute;inset:-5px;border:1px solid var(--red);animation:rcPing 1.4s var(--ease) infinite}
+/* ---------- 「ランク募集中」: hero card (top page) and strip (news) ---------- */
+.rc-live{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.rc-live i{position:relative;flex:none;width:8px;height:8px;background:var(--red)}
+.rc-live i::after{content:"";position:absolute;inset:-5px;border:1px solid var(--red);animation:rcPing 1.4s var(--ease) infinite}
 @keyframes rcPing{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
-.rc-alert-t{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}
-.rc-alert-t b{font-size:16px;letter-spacing:.04em}
-.rc-alert-t span{font-size:14px;color:var(--sub)}
-.rc-alert-ranks{display:flex;gap:2px}
-.rc-alert-ranks img{width:26px;height:26px;object-fit:contain}
-.rc-alert-go{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:.08em}
-.rc-alert-go span{transition:transform .25s var(--ease)}
-.rc-alert-a:hover .rc-alert-go span{transform:translateX(4px)}
-@media (max-width:600px){.rc-alert-ranks{display:none}.rc-alert-go{margin-left:0}}
-@media (prefers-reduced-motion:reduce){.rc-alert-live i::after{animation:none}}
+
+/* hero: same look as the NEXT card; on PC it sits at the top of the right column (top-right of the hero copy) */
+.rc-hero{animation:fadeUp .9s var(--ease) both;animation-delay:.45s}
+.rc-hero .h-next-k .rc-live{font-size:13px}
+.rc-hero-m{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.rc-hero-ranks{display:flex;gap:2px}
+.rc-hero-ranks img{width:24px;height:24px;object-fit:contain}
+@media (min-width:960px){.h-side>.rc-hero{position:absolute;top:0;right:var(--gutter);width:340px}}
+
+/* news: one slim line above the category chips */
+.rc-strip-a{display:flex;align-items:center;gap:12px 16px;min-height:52px;margin:0 0 28px;padding:8px 18px 8px 16px;background:color-mix(in srgb,var(--red) 10%,var(--card));border-left:3px solid var(--red);color:var(--fg);text-decoration:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);transition:background-color .25s var(--ease)}
+.rc-strip-a:hover{background:color-mix(in srgb,var(--red) 20%,var(--card))}
+.rc-strip-t{flex:1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;min-width:0}
+.rc-strip-t b{font-size:15px}
+.rc-strip-t span{font-size:13px;color:var(--sub)}
+.rc-strip-go{font-size:18px;transition:transform .25s var(--ease)}
+.rc-strip-a:hover .rc-strip-go{transform:translateX(4px)}
+@media (max-width:600px){.rc-strip .rc-live{font-size:0;gap:0}.rc-strip-a{margin-bottom:20px}}
+@media (prefers-reduced-motion:reduce){.rc-live i::after{animation:none}.rc-hero{animation:none}}
 
 /* ---------- board ---------- */
 .rc-sec{padding:32px 0 72px}
@@ -67,3 +72,11 @@
 .rc-empty .en{font-family:var(--f-display);font-size:28px;letter-spacing:.04em;color:var(--sub)}
 .rc-empty p{margin:0;font-size:14px;color:var(--sub)}
 @media (prefers-reduced-motion:reduce){.rc-slot{animation:none}}
+
+/* not in the Discord server yet: invite panel at the top of the board */
+.rc-join{position:relative;display:grid;gap:16px;align-items:center;padding:22px 24px;background:color-mix(in srgb,#5865F2 16%,var(--card));border-left:3px solid #5865F2;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+@media (min-width:768px){.rc-join{grid-template-columns:1fr auto}}
+.rc-join-en{position:absolute;right:16px;top:-6px;font-family:var(--f-display);font-size:64px;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(236,232,225,.14);pointer-events:none}
+.rc-join-t{position:relative;display:grid;gap:6px}
+.rc-join h2{margin:0;font-size:19px;line-height:1.4}
+.rc-join p{margin:0;font-size:14px;color:var(--sub)}

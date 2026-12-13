@@ -9,7 +9,7 @@ import { LoginButton } from '@/components/account/LoginButton';
 import { IconDiscord } from '@/components/ui/icons';
 import { openSpots, rankIcon, rankLabel, vcLabel, type Recruit, type RecruitList, type RecruitSlot } from '@/lib/bot/recruits';
 
-type Board = RecruitList & { member?: boolean };
+type Board = RecruitList & { member?: boolean; notMember?: boolean };
 const REFRESH_MS = 20_000;
 const FORMATION_EN: Record<string, string> = { デュオ: 'Duo', トリオ: 'Trio', フルパ: 'Full Party' };
 
@@ -159,8 +159,20 @@ export function RecruitBoard({ initial, signedIn, invite, fixture = false }: { i
       {board.offline ? (
         <p className="rc-note" role="status">BOT がオフラインのため、募集を読み込めませんでした。しばらくしてから開き直してください。</p>
       ) : null}
-      {signedIn && !member && !board.offline ? (
-        <p className="rc-note">参加するには VCT FAN の Discord サーバーのメンバーである必要があります。</p>
+      {signedIn && !member && board.notMember ? (
+        <div className="rc-join">
+          <span className="rc-join-en en" aria-hidden="true">Join Us</span>
+          <div className="rc-join-t">
+            <h2>Discord サーバーに参加して、一緒にランクへ</h2>
+            <p>募集への参加は VCT FAN の Discord サーバーのメンバー向けです。参加は無料で、参加するとすぐにこのページから募集に入れます。</p>
+          </div>
+          <a className="btn btn--solid" href={invite} target="_blank" rel="noopener noreferrer">
+            <IconDiscord />
+            サーバーに参加する
+          </a>
+        </div>
+      ) : !signedIn && list.length ? (
+        <p className="rc-note">Discord でログインすると、名前を見てここから参加できます。</p>
       ) : null}
       {list.length ? (
         <div className="rc-grid">

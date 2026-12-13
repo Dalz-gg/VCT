@@ -5,8 +5,7 @@ import type { Metadata } from 'next';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { MeHero, memberBase } from '@/components/member/frame';
 import { RecruitBoard } from '@/components/recruit/RecruitBoard';
-import { botContext, botRecruits, isBotFail } from '@/lib/bot/client';
-import type { RecruitList } from '@/lib/bot/recruits';
+import { loadRecruits } from '@/lib/bot/client';
 import { COMMUNITY } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -17,11 +16,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function RecruitPage() {
   const { ctx, v } = await memberBase('/recruit');
-  const bot = await botContext(v);
-  const member = !isBotFail(bot);
-  const r = member ? await botRecruits(bot) : await botRecruits(null);
-  const initial: RecruitList & { member: boolean } = r.ok ? { ...r.data, member } : { recruits: [], register_url: null, offline: true, member };
-  const fixture = member && bot.fixture;
+  const initial = await loadRecruits(v);
+  const fixture = initial.fixture;
   return (
     <SiteShell ctx={ctx} current="community" solidHead>
       <MeHero
@@ -33,7 +29,7 @@ export default async function RecruitPage() {
       <section className="sec sec--dark rc-sec">
         <div className="wrap">
           {fixture ? <p className="fixture-note">DEV_BOT_FIXTURE：開発用のサンプルです(本番ビルドでは無効)。</p> : null}
-          <RecruitBoard initial={initial} signedIn={!!v} invite={COMMUNITY.discord} fixture={!!fixture} />
+          <RecruitBoard initial={initial} signedIn={!!v} invite={COMMUNITY.discord} fixture={fixture} />
         </div>
       </section>
     </SiteShell>

@@ -194,11 +194,11 @@ export default async function HomePage() {
       <div className="h-hero-slash" aria-hidden="true" />
       <div className="wrap h-hero-inner">
         <HeroCopy top={top} mark={vMark('h-v')} />
-        {sideIds.length ? (
-          <div className="h-side">
-            {sideIds.map((id) => (sideCards[id] ? <Fragment key={id}>{sideCards[id]}</Fragment> : null))}
-          </div>
-        ) : null}
+        <div className="h-side">
+          {/* open rank recruitments (only while there are some): PC = pinned top-right, phone = first card */}
+          <RecruitAlert variant="hero" />
+          {sideIds.map((id) => (sideCards[id] ? <Fragment key={id}>{sideCards[id]}</Fragment> : null))}
+        </div>
       </div>
       <a className="h-scroll" href="#explore" aria-label="4つの入口へ">
         <span className="en">Scroll</span>
@@ -514,7 +514,6 @@ export default async function HomePage() {
       {/* structured data: lets search engines show the site name 「VCT FAN」 for this site */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, '\\u003c') }} />
       {hero}
-      <RecruitAlert />
       {explore}
       {matches}
       {champ}

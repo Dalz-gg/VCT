@@ -36,8 +36,8 @@ export default async function NewsIndexPage() {
   return (
     <SiteShell ctx={ctx} current="news" solidHead>
       <Hero variant="plain" kicker="News — VCT & Japan" title={<>Latest <span className="r">News</span></>} catchText="VCTの「いま」を、やさしく。" />
-      <RecruitAlert variant="news" />
       <Section id="list" tone="dark">
+        <RecruitAlert variant="strip" />
         {news.length ? (
           <>
             {chips}
