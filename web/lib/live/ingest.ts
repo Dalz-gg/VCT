@@ -61,7 +61,7 @@ const SPEC = {
   },
   matches: {
     _tournament_source_id: (x: unknown) => (x == null || x === '' ? '' : isStr(x, 80) ? x : undefined),
-    round_label: (x: unknown) => optStr(x, 80), bracket_side: (x: unknown) => (x == null ? null : ['upper', 'lower', 'final'].includes(x as string) ? x : undefined),
+    round_label: (x: unknown) => optStr(x, 80), bracket_side: (x: unknown) => (x == null ? null : ['upper', 'middle', 'lower', 'final'].includes(x as string) ? x : undefined),
     best_of: (x: unknown) => (x == null ? null : [1, 3, 5].includes(x as number) ? x : undefined),
     team1_slug: slugOk, team2_slug: slugOk, team1_name: (x: unknown) => optStr(x, 80), team2_name: (x: unknown) => optStr(x, 80),
     score1: (x: unknown) => optNum(x, 0, 99), score2: (x: unknown) => optNum(x, 0, 99), status, start_time: optTs, stream_urls: streams, source_id: req(80),

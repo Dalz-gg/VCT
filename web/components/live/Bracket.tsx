@@ -1,4 +1,4 @@
-// Bracket view: the whole double / single elimination bracket (upper, lower, grand final, connector lines) on
+// Bracket view: the whole triple / double / single elimination bracket (upper, middle, lower, grand final, connector lines) on
 // every screen size, server-rendered. On narrow screens only the bracket container scrolls sideways
 // (BracketScroller: scroll-snap per round, 「← 横にスクロール →」 hint, the live / next match brought into view).
 import type { SiteData } from '@/lib/data/site';
@@ -8,7 +8,7 @@ import { matchView } from '@/lib/live/view';
 import { MatchBox } from './bits';
 import { BracketScroller } from './BracketScroller';
 
-const SIDE_EN = { upper: 'Upper', lower: 'Lower', final: 'Final' } as const;
+const SIDE_EN = { upper: 'Upper', middle: 'Middle', lower: 'Lower', final: 'Final' } as const;
 
 export function Bracket({ matches, site, tournaments, label = 'トーナメント表' }: { matches: Match[]; site: SiteData; tournaments: Tournament[]; label?: string }) {
   if (!matches.length) return null;
