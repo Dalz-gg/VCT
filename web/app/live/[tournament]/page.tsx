@@ -138,7 +138,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ tou
   // ------------------------------------------------------------ panels
   const bracketPanel = stages.length ? (
     stages.map(({ def, matches }) => {
-      const elim = def.format === 'double_elim' || def.format === 'single_elim';
+      const elim = def.format === 'triple_elim' || def.format === 'double_elim' || def.format === 'single_elim';
       const table = def.format === 'group' || def.format === 'swiss' ? standings(matches) : [];
       return (
         <div key={def.key} id={`stage-${def.key}`} className="tp-stage">
