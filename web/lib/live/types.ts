@@ -1,8 +1,8 @@
 // Row shapes of the match tables (supabase/migrations/0001_init.sql + 0007_live.sql). Pure types.
 
 export type LiveStatus = 'upcoming' | 'live' | 'finished';
-export type BracketSide = 'upper' | 'lower' | 'final';
-export type StageFormat = 'double_elim' | 'single_elim' | 'group' | 'swiss' | 'list';
+export type BracketSide = 'upper' | 'middle' | 'lower' | 'final';
+export type StageFormat = 'triple_elim' | 'double_elim' | 'single_elim' | 'group' | 'swiss' | 'list';
 
 export interface Stream {
   name: string;
@@ -173,8 +173,9 @@ export const STAT_COLS =
   'id, match_map_id, player_id, team_slug, agent, rating, acs, kills, deaths, assists, kd_diff, kast, adr, hs_pct, first_kills, first_deaths';
 
 export const STATUS_JP: Record<LiveStatus, string> = { upcoming: '予定', live: 'LIVE', finished: '終了' };
-export const SIDE_JP: Record<BracketSide, string> = { upper: 'アッパー', lower: 'ローワー', final: '決勝' };
+export const SIDE_JP: Record<BracketSide, string> = { upper: 'アッパー', middle: 'ミドル', lower: 'ローワー', final: '決勝' };
 export const FORMAT_JP: Record<StageFormat, string> = {
+  triple_elim: 'トリプルエリミネーション',
   double_elim: 'ダブルエリミネーション',
   single_elim: 'シングルエリミネーション',
   group: 'グループ',

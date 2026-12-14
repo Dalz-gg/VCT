@@ -97,12 +97,12 @@ export interface Round {
   done: boolean;
 }
 
-const SIDE_ORDER: BracketSide[] = ['upper', 'lower', 'final'];
+const SIDE_ORDER: BracketSide[] = ['upper', 'middle', 'lower', 'final'];
 const sideOf = (m: Match): BracketSide => m.bracket_side || 'upper';
 const bySlot = (a: Match, b: Match) =>
   (a.bracket_slot ?? 999) - (b.bracket_slot ?? 999) || (a.start_time || '').localeCompare(b.start_time || '') || a.id - b.id;
 
-/** Matches grouped into rounds: upper rounds, lower rounds, final. A match without bracket_round counts as round 1. */
+/** Matches grouped into rounds: upper rounds, middle rounds (triple elimination), lower rounds, final. A match without bracket_round counts as round 1. */
 export function roundsOf(matches: Match[]): Round[] {
   const map = new Map<string, Round>();
   for (const m of matches) {
@@ -161,7 +161,7 @@ export function focusMatchId(matches: Pick<Match, 'id' | 'status' | 'start_time'
  *  Without elimination stages, matches that carry bracket positions; null when there is nothing to draw. */
 export function bracketStage(t: Pick<Tournament, 'stages'>, matches: Match[]): { key: string; label: string; matches: Match[] } | null {
   const groups = (t.stages || [])
-    .filter((s) => s.format === 'double_elim' || s.format === 'single_elim')
+    .filter((s) => s.format === 'triple_elim' || s.format === 'double_elim' || s.format === 'single_elim')
     .map((s) => ({ key: s.key, label: s.label, matches: matches.filter((m) => m.stage === s.key) }))
     .filter((g) => g.matches.length);
   if (!groups.length) {
@@ -174,7 +174,7 @@ export function bracketStage(t: Pick<Tournament, 'stages'>, matches: Match[]): {
 }
 
 /** 「アッパー準決勝」→「準決勝」 for chips grouped under their side. */
-export const shortRoundLabel = (label: string) => label.replace(/^(アッパー|ローワー|Upper|Lower)\s*/i, '') || label;
+export const shortRoundLabel = (label: string) => label.replace(/^(アッパー|ミドル|ローワー|Upper|Middle|Lower)\s*/i, '') || label;
 
 // ------------------------------------------------------------------ layout (bracket, every screen size)
 
@@ -211,7 +211,7 @@ export function layoutBracket(matches: Match[], o: LayoutOpts = DEFAULT_LAYOUT):
   const sections: LayoutSection[] = [];
   const step = o.h + o.rowGap;
   const colsOf = (side: BracketSide) => rounds.filter((r) => r.side === side).length;
-  const sideCols = Math.max(colsOf('upper'), colsOf('lower'));
+  const sideCols = Math.max(colsOf('upper'), colsOf('middle'), colsOf('lower'));
   const feedersOf = (id: number) => matches.filter((m) => m.next_match_id === id && pos.has(m.id));
   // side labels only when there is more than one side (a single elimination bracket has none)
   const sideH = new Set(rounds.filter((r) => r.side !== 'final').map((r) => r.side)).size > 1 ? o.sideH : 0;
