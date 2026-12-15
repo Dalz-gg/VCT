@@ -120,6 +120,7 @@ export function MatchEditor({ initial, tournaments, siblings, teams, readOnly }:
           <select className="field field--sm" aria-label="側" value={d.bracket_side} onChange={(e) => set('bracket_side', e.target.value as MatchDraft['bracket_side'])}>
             <option value="">側なし</option>
             <option value="upper">アッパー</option>
+            <option value="middle">ミドル</option>
             <option value="lower">ローワー</option>
             <option value="final">決勝</option>
           </select>

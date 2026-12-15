@@ -164,6 +164,19 @@ describe('rounds and layout', () => {
     assert.equal(L.boxes.length, 3);
     assert.equal(L.lines.length, 2);
   });
+  it('triple elimination: upper, middle, lower sections in order, final after them', () => {
+    const ms = [
+      M(1, 'upper', 1, 1, route(4, 1, 2, 1)), M(4, 'final', 1, 1),
+      M(2, 'middle', 1, 1, route(4, 2, 3, 1)), M(3, 'lower', 1, 1),
+    ];
+    const L = layoutBracket(ms);
+    assert.deepEqual(L.sections.map((s) => s.side), ['upper', 'middle', 'lower']);
+    const y = (id: number) => L.boxes.find((b) => b.id === id)!.y;
+    assert.ok(y(1) < y(2) && y(2) < y(3));
+    assert.equal(roundsOf(ms).map((r) => r.side).join(','), 'upper,middle,lower,final');
+    assert.equal(shortRoundLabel('ミドル決勝'), '決勝');
+    assert.equal(bracketStage({ stages: [{ key: 'playoffs', label: 'P', format: 'triple_elim' }] }, ms)!.matches.length, 4);
+  });
   it('standings for group stages', () => {
     const ms = [
       M(1, null, 1, 1, { team1_slug: 'a', team1_name: 'A', team2_slug: 'b', team2_name: 'B', score1: 2, score2: 0, status: 'finished', maps: [{ id: 1, match_id: 1, map_order: 1, map_name: 'X', score1: 13, score2: 5, picked_by: null, status: 'finished' }] }),

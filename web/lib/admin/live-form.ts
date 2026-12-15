@@ -5,7 +5,7 @@ import type { LiveStatus, Match, StageDef, StageFormat, Tournament } from '../li
 
 export const LIVE_STATUSES: LiveStatus[] = ['upcoming', 'live', 'finished'];
 export const LIVE_STATUS_JP: Record<LiveStatus, string> = { upcoming: '予定', live: 'LIVE', finished: '終了' };
-export const STAGE_FORMATS: StageFormat[] = ['double_elim', 'single_elim', 'group', 'swiss', 'list'];
+export const STAGE_FORMATS: StageFormat[] = ['double_elim', 'triple_elim', 'single_elim', 'group', 'swiss', 'list'];
 export const MAP_POOL = ['Abyss', 'Ascent', 'Bind', 'Breeze', 'Corrode', 'Fracture', 'Haven', 'Icebox', 'Lotus', 'Pearl', 'Split', 'Summit', 'Sunset'];
 
 const s = (x: unknown) => (typeof x === 'string' ? x.trim() : typeof x === 'number' ? String(x) : '');
@@ -94,7 +94,7 @@ export interface MatchDraft {
   tournament_id: number | null;
   stage: string;
   round_label: string;
-  bracket_side: '' | 'upper' | 'lower' | 'final';
+  bracket_side: '' | 'upper' | 'middle' | 'lower' | 'final';
   bracket_round: string;
   bracket_slot: string;
   match_number: string;
@@ -160,7 +160,7 @@ export function draftToMatch(d: MatchDraft, teamNames: Map<string, string>): { o
     const t2 = team(d.team2_slug, d.team2_name);
     if (t1.slug && t1.slug === t2.slug) throw new Error('チーム1とチーム2が同じです。');
     if (!LIVE_STATUSES.includes(d.status)) throw new Error('状態が不正です。');
-    if (!['', 'upper', 'lower', 'final'].includes(d.bracket_side)) throw new Error('ブラケットの側が不正です。');
+    if (!['', 'upper', 'middle', 'lower', 'final'].includes(d.bracket_side)) throw new Error('ブラケットの側が不正です。');
     const start = s(d.start) ? jstInputToIso(d.start) : null;
     if (s(d.start) && !start) throw new Error('開始日時が読めません。');
     if (d.status !== 'upcoming' && (!t1.name || !t2.name)) throw new Error('LIVE / 終了にするには両チームが必要です。');
