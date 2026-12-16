@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fixtureBuy, fixtureDaily, fixtureEquip, fixtureShop } from '../lib/bot/fixture.ts';
-import { idOf, isItemId, isItemKind, normEmojis, safeHex, toEquipped } from '../lib/bot/types.ts';
+import { idOf, isItemId, isItemKind, nextDailyReset, normEmojis, safeHex, toEquipped } from '../lib/bot/types.ts';
 
 describe('bot types', () => {
   it('accepts only plain item ids / kinds', () => {
@@ -61,6 +61,15 @@ describe('emoji records', () => {
     assert.equal(s.top[1].kind, 'custom');
     assert.equal(s.top[1].name, 'pog');
     assert.equal(normEmojis(undefined, 30), null);
+  });
+});
+
+describe('daily reset', () => {
+  it('is the next 5:00 JST', () => {
+    // 4:59 JST → 5:00 the same morning; 5:00 JST → 5:00 the next morning; 23:00 JST → 5:00 the next morning
+    assert.equal(nextDailyReset(Date.parse('2026-11-01T19:59:00Z')), '2026-11-01T20:00:00.000Z');
+    assert.equal(nextDailyReset(Date.parse('2026-11-01T20:00:00Z')), '2026-11-02T20:00:00.000Z');
+    assert.equal(nextDailyReset(Date.parse('2026-11-01T14:00:00Z')), '2026-11-01T20:00:00.000Z');
   });
 });
 

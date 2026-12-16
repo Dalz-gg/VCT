@@ -279,3 +279,11 @@ export function normEmojis(x: unknown, days: number): EmojiSummary | null {
   }
   return { total: emojiCount(o.total), messages: emojiCount(o.messages), reactions: emojiCount(o.reactions), kinds: emojiCount(o.kinds), top };
 }
+
+/** the bot's daily reward: a new day starts every morning at 5:00 JST (economy/config.py DAILY_RESET_HOUR) */
+export const DAILY_RESET_HOUR = 5;
+/** the next 5:00 JST after `now` (ISO, UTC) */
+export function nextDailyReset(now = Date.now()): string {
+  const shift = (9 - DAILY_RESET_HOUR) * 3600_000;
+  return new Date((Math.floor((now + shift) / 86400_000) + 1) * 86400_000 - shift).toISOString();
+}
