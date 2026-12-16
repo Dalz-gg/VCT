@@ -6,7 +6,7 @@
 //   DEV_BOT_FIXTURE=fresh    → same, but the daily history has just started (all-zero chart, empty FP history)
 //   DEV_BOT_FIXTURE=offline  → the bot is unreachable (offline notices)
 import type {
-  BotAchievement, BotCatalog, BotHistory, BotInventory, BotMe, BotShop, DailyActivity, Equipped, HistoryEvent, ItemKind, LedgerEntry, ShopItem,
+  BotAchievement, BotCatalog, BotHistory, BotInventory, BotMe, BotShop, DailyActivity, EmojiStat, Equipped, HistoryEvent, ItemKind, LedgerEntry, ShopItem,
 } from './types.ts';
 import { allowed, apply, BJ_LIMITS, BJ_MESSAGES, extraCost, isBjAction, newDeck, newState, overall, toPublic, totals, type BjRecent, type BjState, type BjTable } from './blackjack.ts';
 
@@ -198,6 +198,19 @@ export function fixtureHistory(now = Date.now()): BotHistory {
     const vc = quiet ? 0 : r() < 0.55 ? Math.round((weekend ? 9000 : 3600) * (0.3 + r())) : 0;
     daily.push({ date: day, messages, vc_seconds: vc, xp: messages * 6 + Math.round(vc / 60) * 2, dp: messages * 2 + Math.round(vc / 600) * 5 });
   }
+  // emoji: standard emoji only (no real server emoji IDs in fixtures)
+  const EMO = ['😂', '👍', '🔥', '😭', '🙏', '👀', '💯', '🎉', '❤️', '🤔'];
+  const top: EmojiStat[] = EMO.map((char, i) => {
+    const trend = daily.map((d) => (d.messages ? Math.max(0, Math.round((d.messages / 8) * (1 / (i + 1)) * (0.5 + r()))) : 0));
+    const count = trend.reduce((a, b) => a + b, 0);
+    const reactions = Math.round(count * (i % 3 === 1 ? 0.6 : 0.3));
+    return { key: char, kind: 'unicode' as const, name: '', char, url: null, count, messages: count - reactions, reactions, trend };
+  }).sort((a, b) => b.count - a.count);
+  daily.forEach((d, i) => { d.emojis = top.reduce((a, e) => a + e.trend[i], 0); });
+  const emojis = {
+    total: top.reduce((a, e) => a + e.count, 0), messages: top.reduce((a, e) => a + e.messages, 0),
+    reactions: top.reduce((a, e) => a + e.reactions, 0), kinds: top.length, top,
+  };
   const events: HistoryEvent[] = [
     { at: ago(now, 1, 3), type: 'level', label: 'レベル 23 になった' },
     { at: ago(now, 6, 5), type: 'item', label: 'サンプル シアン を買った' },
@@ -206,8 +219,10 @@ export function fixtureHistory(now = Date.now()): BotHistory {
     { at: ago(now, 18, 2), type: 'level', label: 'レベル 22 になった' },
     { at: ago(now, 24, 7), type: 'achievement', label: '実績「5連続的中」を解除' },
   ];
-  if (botFixtureMode() === 'fresh') return { ledger: [], daily: daily.map((d) => ({ ...d, messages: 0, vc_seconds: 0, xp: 0, dp: 0 })), events: [] };
-  return { ledger: [...s.ledger].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100), daily, events };
+  if (botFixtureMode() === 'fresh') {
+    return { ledger: [], daily: daily.map((d) => ({ ...d, messages: 0, vc_seconds: 0, xp: 0, dp: 0, emojis: 0 })), emojis: { total: 0, messages: 0, reactions: 0, kinds: 0, top: [] }, events: [] };
+  }
+  return { ledger: [...s.ledger].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100), daily, emojis, events };
 }
 
 export type FixtureMutation =

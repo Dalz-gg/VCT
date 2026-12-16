@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fixtureBuy, fixtureDaily, fixtureEquip, fixtureShop } from '../lib/bot/fixture.ts';
-import { idOf, isItemId, isItemKind, safeHex, toEquipped } from '../lib/bot/types.ts';
+import { idOf, isItemId, isItemKind, normEmojis, safeHex, toEquipped } from '../lib/bot/types.ts';
 
 describe('bot types', () => {
   it('accepts only plain item ids / kinds', () => {
@@ -42,3 +42,25 @@ describe('bot fixture', () => {
     assert.equal((fixtureDaily() as { code?: string }).code, 'already_claimed');
   });
 });
+
+describe('emoji records', () => {
+  it('keeps Discord CDN images and short emoji text only, and pads the trend', () => {
+    const s = normEmojis({
+      total: 5, messages: 3, reactions: 2, kinds: 3,
+      top: [
+        { key: '😂', char: '😂', count: 3, messages: 2, reactions: 1, trend: [1, 2] },
+        { key: 'c:1', url: 'https://cdn.discordapp.com/emojis/111.png?size=64', name: 'pog', count: 2, messages: 1, reactions: 1, trend: [0, 0, 2] },
+        { key: 'c:2', url: 'https://evil.example/x.png', name: 'bad', count: 1 },
+        { key: 'x', char: '', count: 1 },
+      ],
+    }, 3);
+    assert.ok(s);
+    assert.equal(s.top.length, 2);
+    assert.deepEqual(s.top[0].trend, [0, 1, 2]);
+    assert.equal(s.top[0].kind, 'unicode');
+    assert.equal(s.top[1].kind, 'custom');
+    assert.equal(s.top[1].name, 'pog');
+    assert.equal(normEmojis(undefined, 30), null);
+  });
+});
+

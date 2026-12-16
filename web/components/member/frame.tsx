@@ -158,7 +158,7 @@ export function MeQuick({ meta = {}, layout = 'grid' }: { meta?: MeQuickMeta; la
         </span>
       ) : null,
     },
-    { h: '/me/data', en: 'My Data', jp: 'マイデータ', d: 'FP の履歴・活動グラフ・試合予想' },
+    { h: '/me/data', en: 'My Data', jp: 'マイデータ', d: 'FP の履歴・活動グラフ・絵文字・試合予想' },
   ];
   return (
     <nav className={`mb-nav mb-nav--${layout}`} aria-label="マイページのメニュー">
