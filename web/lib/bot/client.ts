@@ -18,7 +18,7 @@ import {
   fixtureBjAction, fixtureBjStart, fixtureBlackjack, fixtureCatalog, fixtureInventory, fixtureMe, fixtureMemberCardSvg, fixtureShop, fixtureThumbSvg, type FixtureMutation,
 } from './fixture';
 import {
-  CONFLICT_MESSAGES, idOf, ITEM_KINDS, isItemKind, toEquipped, type BioResult, type BotCatalog, type BotFail, type BotHistory, type BotInventory, type BotMe,
+  CONFLICT_MESSAGES, idOf, ITEM_KINDS, isItemKind, toEquipped, type BioResult, type BotCatalog, type BotFail, type BotHistory, type DailyActivity, normEmojis, type BotInventory, type BotMe,
   type BotResult, type BotShop, type BuyResult, type DailyResult, type EquipResult, type ItemKind, type ShopItem,
 } from './types';
 import { normTable, type BjAction, type BjTable } from './blackjack';
@@ -198,9 +198,10 @@ export async function botInventory(ctx: BotCtx): Promise<BotResult<BotInventory>
 
 export async function botHistory(ctx: BotCtx, days = 30): Promise<BotResult<BotHistory>> {
   if (ctx.fixture) return { ok: true, data: fixtureHistory() };
-  return map(await callJson<BotHistory>(ctx, 'GET', '/me/history', { query: { guild_id: ctx.guildId, days: String(days) } }), (d) => ({
-    ledger: arr(d.ledger), daily: arr(d.daily), events: arr(d.events),
-  }));
+  return map(await callJson<BotHistory>(ctx, 'GET', '/me/history', { query: { guild_id: ctx.guildId, days: String(days) } }), (d) => {
+    const daily = arr<DailyActivity>(d.daily);
+    return { ledger: arr(d.ledger), daily, emojis: normEmojis(d.emojis, daily.length), events: arr(d.events) };
+  });
 }
 
 // ---------- achievement catalog (no user; cached in this server instance) ----------

@@ -149,6 +149,31 @@ export interface DailyActivity {
   vc_seconds: number;
   xp: number;
   dp: number;
+  /** emoji uses that day (messages + reactions); missing from older bots */
+  emojis?: number;
+}
+
+/** one emoji in 「よく使う絵文字」: a server emoji (url) or a standard one (char) */
+export interface EmojiStat {
+  key: string;
+  kind: 'custom' | 'unicode';
+  /** server emoji name ('' for standard emoji) */
+  name: string;
+  char: string | null;
+  url: string | null;
+  count: number;
+  messages: number;
+  reactions: number;
+  /** uses per day, aligned with BotHistory.daily */
+  trend: number[];
+}
+
+export interface EmojiSummary {
+  total: number;
+  messages: number;
+  reactions: number;
+  kinds: number;
+  top: EmojiStat[];
 }
 
 export interface HistoryEvent {
@@ -160,6 +185,8 @@ export interface HistoryEvent {
 export interface BotHistory {
   ledger: LedgerEntry[];
   daily: DailyActivity[];
+  /** null when the bot doesn't send emoji records yet */
+  emojis: EmojiSummary | null;
   events: HistoryEvent[];
 }
 
@@ -229,3 +256,26 @@ export function toEquipped(x: unknown): Equipped {
 
 /** "#RRGGBB" or null (colour values are only ever put into CSS after this check). */
 export const safeHex = (x: string | null | undefined): string | null => (x && /^#[0-9a-fA-F]{6}$/.test(x) ? x : null);
+
+const EMOJI_URL = /^https:\/\/cdn\.discordapp\.com\/emojis\/\d{1,25}\.(?:png|gif|webp)(?:\?size=\d{1,4})?$/;
+const emojiCount = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
+
+/** emoji records from the bot: server emoji images only from Discord's CDN, standard emoji as short text */
+export function normEmojis(x: unknown, days: number): EmojiSummary | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const top: EmojiStat[] = [];
+  for (const e of (Array.isArray(o.top) ? (o.top as Record<string, unknown>[]) : []).slice(0, 24)) {
+    if (!e || typeof e.key !== 'string') continue;
+    const url = typeof e.url === 'string' && EMOJI_URL.test(e.url) ? e.url : null;
+    const char = !url && typeof e.char === 'string' && e.char.length > 0 && e.char.length <= 64 ? e.char : null;
+    if (!url && !char) continue;
+    const trend = (Array.isArray(e.trend) ? (e.trend as unknown[]) : []).slice(-days).map(emojiCount);
+    top.push({
+      key: e.key.slice(0, 80), kind: url ? 'custom' : 'unicode', name: url && typeof e.name === 'string' ? e.name.slice(0, 32) : '',
+      char, url, count: emojiCount(e.count), messages: emojiCount(e.messages), reactions: emojiCount(e.reactions),
+      trend: [...Array(Math.max(0, days - trend.length)).fill(0), ...trend],
+    });
+  }
+  return { total: emojiCount(o.total), messages: emojiCount(o.messages), reactions: emojiCount(o.reactions), kinds: emojiCount(o.kinds), top };
+}
