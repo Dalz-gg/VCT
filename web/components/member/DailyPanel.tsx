@@ -4,12 +4,10 @@
 // (not the calendar day), so the next time comes from the bot (daily_next_at / next_at of already_claimed).
 import { useState, useTransition } from 'react';
 import { claimDaily } from '@/app/me/bot-actions';
-import type { DailyResult } from '@/lib/bot/types';
+import { nextDailyReset, type DailyResult } from '@/lib/bot/types';
 import { dayLabel, hm } from '@/lib/live/time';
 import { Coin, useWallet } from './wallet';
 
-/** the bot's daily cooldown (used only to show an estimate right after claiming) */
-const COOLDOWN_MS = 20 * 3600_000;
 
 export function DailyPanel({ claimed, streak, nextAt }: { claimed: boolean; streak: number; nextAt: string | null }) {
   const w = useWallet();
@@ -25,7 +23,7 @@ export function DailyPanel({ claimed, streak, nextAt }: { claimed: boolean; stre
       const r = await claimDaily();
       if (r.ok) {
         setReward(r.data);
-        setSt({ claimed: true, streak: r.data.streak, nextAt: new Date(Date.now() + COOLDOWN_MS).toISOString() });
+        setSt({ claimed: true, streak: r.data.streak, nextAt: nextDailyReset() });
         w.add(r.data.dp);
       } else {
         setErr(r.msg);
@@ -62,7 +60,7 @@ export function DailyPanel({ claimed, streak, nextAt }: { claimed: boolean; stre
       {st.claimed ? (
         <p className="mb-daily-done">
           {reward ? '受け取りました。' : '受け取り済みです。'}
-          {st.nextAt ? <>次は {dayLabel(st.nextAt)} {hm(st.nextAt)}{reward ? ' ごろ' : ''}から</> : '前回から20時間たつと、また受け取れます。'}
+          {st.nextAt ? <>次は {dayLabel(st.nextAt)} {hm(st.nextAt)}から</> : '毎朝5時に、また受け取れます。'}
         </p>
       ) : (
         <button type="button" className="btn btn--solid mb-daily-btn" onClick={claim} disabled={pending} aria-busy={pending}>

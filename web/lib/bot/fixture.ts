@@ -8,6 +8,7 @@
 import type {
   BotAchievement, BotCatalog, BotHistory, BotInventory, BotMe, BotShop, DailyActivity, EmojiStat, Equipped, HistoryEvent, ItemKind, LedgerEntry, ShopItem,
 } from './types.ts';
+import { nextDailyReset } from './types.ts';
 import { allowed, apply, BJ_LIMITS, BJ_MESSAGES, extraCost, isBjAction, newDeck, newState, overall, toPublic, totals, type BjRecent, type BjState, type BjTable } from './blackjack.ts';
 
 const MODES = ['1', 'fresh', 'offline'] as const;
@@ -146,7 +147,7 @@ function achievements(now: number, s: FixtureState): BotAchievement[] {
 export function fixtureMe(now = Date.now()): BotMe {
   const s = state(now);
   const t = def(s.equipped.title);
-  const next = new Date(Math.ceil((now + 9 * 3600_000) / 86400_000) * 86400_000 - 9 * 3600_000).toISOString();
+  const next = nextDailyReset(now);
   return {
     guild: { id: FIXTURE_GUILD_ID, name: 'サンプルサーバー', icon: null },
     member: {
