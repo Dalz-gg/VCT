@@ -305,7 +305,7 @@ export default async function HomePage() {
       )
       : col('Up Next', '次の試合', upcoming.length ? rows(upcoming.slice(0, 2), true) : <p className="live-empty">予定されている試合はまだありません。</p>);
     const right = col('Results', '最近の結果', recent.length ? rows(recent.slice(0, 2), true) : <p className="live-empty">結果はまだありません。</p>);
-    matchBody = <Reveal className="h-cols">{left}{right}</Reveal>;
+    matchBody = <Reveal className="h-cols" stagger>{left}{right}</Reveal>;
   }
   const matches = (
     <Section
@@ -370,7 +370,7 @@ export default async function HomePage() {
         </div>
       }
     >
-      {latest.length ? <Reveal className="grid grid--3">{latest.map((n) => newsCard(ctx, n, { rv: false }))}</Reveal> : <SoonPanel text="ニュースは準備中です。" />}
+      {latest.length ? <Reveal className="grid grid--3" stagger>{latest.map((n) => newsCard(ctx, n, { rv: false }))}</Reveal> : <SoonPanel text="ニュースは準備中です。" />}
     </Section>
   );
 

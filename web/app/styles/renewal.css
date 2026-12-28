@@ -1,0 +1,88 @@
+/* ---------- design renewal 2026-12-28 ----------
+   Look-only layer on top of site.css / page styles. To roll back: remove its import in app/layout.tsx.
+   Motifs: cut corners, red diagonal stripes, slanted bands, red tag kickers, big outlined EN text. */
+:root{
+  --red-ink:#D8303F;   /* red for white text / small text on cream (white on it ≈ 4.7:1) */
+  --stripe:repeating-linear-gradient(-45deg,var(--red) 0 6px,transparent 6px 12px);
+  --cut-s:10px;        /* small top-left cut, paired with the bottom-right --cut */
+  --ease-snap:cubic-bezier(.2,.9,.25,1);
+}
+
+/* ===== 1. hero ===== */
+.h-hero{--slant:clamp(28px,5vw,72px);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--slant)),0 100%)}
+/* keep the bottom-right side cards clear of the slanted cut on wide screens */
+@media (min-width:768px){.h-hero{padding-bottom:max(clamp(56px,9vh,96px),calc(var(--slant) + 32px))}}
+/* red line along the slanted bottom edge (bottom-left → top-right of this box) */
+.h-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--slant);z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom right,transparent calc(50% - 2px),var(--red) calc(50% - 1px),var(--red) calc(50% + 2px),transparent calc(50% + 3px))}
+/* huge outlined "VCT" behind the copy */
+.h-hero::before{content:"VCT"/"";position:absolute;z-index:-1;left:-.04em;bottom:calc(var(--slant) - .14em);font-family:var(--f-display);font-size:clamp(160px,34vw,520px);line-height:.8;letter-spacing:-.01em;color:transparent;-webkit-text-stroke:1px rgba(236,232,225,.12);pointer-events:none;user-select:none}
+/* slash: filled red panel + stripes instead of a thin line */
+.h-hero-slash{border-left:3px solid var(--red);background:linear-gradient(90deg,rgba(255,70,85,.26),rgba(255,70,85,.06) 55%,transparent 80%)}
+.h-hero-slash::before{width:22px;background:var(--stripe);opacity:.55}
+.h-hero-kicker > span:first-of-type:not(.h-hero-season){padding:6px 10px 5px;background:var(--red-ink);color:#fff;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.h-hero-title{font-size:clamp(46px,12vw,124px);line-height:1.04;letter-spacing:-.005em}
+.h-hero-lead{padding-left:16px;border-left:3px solid var(--red)}
+.h-scroll{bottom:calc(28px + var(--slant))}
+/* side cards: same double cut as other cards */
+.h-next{clip-path:polygon(var(--cut-s) 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 var(--cut-s))}
+
+/* ===== 2. section heads: red tag (EN) + big EN + JP with red bar + striped rule ===== */
+.sec-head > .kicker{padding:7px 12px 6px 10px;background:var(--red-ink);color:#fff;font-size:13px;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.sec-head > .kicker::before{width:3px;height:12px;transform:skewX(-20deg)}
+.sec-title{letter-spacing:-.005em}
+.sec-jp{display:flex;align-items:center;gap:12px}
+.sec-jp::before{content:"";flex:none;width:6px;height:1.1em;background:var(--red);transform:skewX(-20deg)}
+.sec-head::after{content:"";display:block;width:96px;height:6px;margin-top:20px;background:var(--stripe);transform-origin:left}
+.sec-head--center::after{margin-left:auto;margin-right:auto;transform-origin:center}
+.js .sec-head.rv::after{transform:scaleX(0);transition:transform .5s var(--ease-snap) .2s}
+.js .sec-head.rv.in::after{transform:none}
+/* section edges: striped tab top-left on cream, red corner wedge top-right on dark */
+.sec--cream::before{content:"";position:absolute;left:0;top:0;width:min(38%,360px);height:8px;background:var(--stripe);pointer-events:none}
+.sec--dark::before,.sec--surface::before{content:"";position:absolute;right:0;top:0;width:64px;height:64px;background:var(--red);clip-path:polygon(100% 0,100% 100%,0 0);opacity:.9;pointer-events:none}
+
+/* ===== 3. cards: double cut, thin rule, hover = lift + red line + red rule ===== */
+.card,.mc{clip-path:polygon(var(--cut-s) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut-s))}
+.mc{--cut:12px}
+a.card,.card.is-link{box-shadow:inset 0 0 0 1px var(--rule)}
+a.card:hover,.card.is-link:hover{box-shadow:inset 0 0 0 1px rgba(255,70,85,.55)}
+.card,.mc{transition:transform var(--dur-hover) var(--ease-snap),border-color var(--dur-hover),background-color var(--dur-hover),box-shadow var(--dur-hover)}
+.mc:hover{border-color:rgba(255,70,85,.55)}
+/* match card: red line on the bottom like the other cards */
+.mc::before{top:auto;bottom:-1px;height:3px}
+.mc--live::before{transform:scaleX(1)}
+/* news card hierarchy: date big, category as a tag */
+.news-date{font-size:18px}
+.news-cat{padding:2px 8px 1px;border:1px solid currentColor;font-size:11px;letter-spacing:.12em;color:var(--red-ink)}
+.sec--dark .news-cat,.sec--surface .news-cat{color:var(--red)}
+.news-read .go,.card .go{clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+a.card:hover .go{background:var(--red);border-color:var(--red);color:#fff}
+/* home explore tiles: same double cut + striped tab */
+.tile{clip-path:polygon(var(--cut-s) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut-s))}
+.tile-n{display:inline-block;padding:4px 8px 3px;background:var(--red-ink);color:#fff;text-shadow:none}
+
+/* ===== 4. header / footer ===== */
+.site-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;opacity:0;transition:opacity .25s;
+  background:linear-gradient(90deg,var(--red) 0 min(30%,220px),rgba(236,232,225,.1) min(30%,220px))}
+.site-head.is-scrolled::after,.site-head--solid::after,html:not(.js) .site-head::after{opacity:1}
+.site-head.is-scrolled,html:not(.js) .site-head,.site-head--solid{box-shadow:none}
+.slot-logo .logo-mark{width:18px;height:18px}
+.head-links a{transition:color .2s}
+.head-links a[aria-current]{color:#fff}
+.head-links a[aria-current]::before{content:"";position:absolute;inset:4px 6px;z-index:-1;background:var(--red-ink);transform:skewX(-16deg)}
+.head-links a[aria-current]::after{display:none}
+.site-foot{position:relative;overflow:hidden;border-top:0}
+.site-foot::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--stripe)}
+.site-foot::after{content:"VCT FAN"/"";position:absolute;right:-.04em;bottom:-.16em;font-family:var(--f-display);font-size:clamp(96px,20vw,280px);line-height:.8;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(236,232,225,.07);pointer-events:none;user-select:none}
+.site-foot .wrap{position:relative;z-index:1}
+.foot-nav a{display:inline-flex;align-items:center;gap:8px}
+.foot-nav a::before{content:"";width:4px;height:12px;background:var(--red);transform:skewX(-20deg)}
+
+/* ===== 5. motion ===== */
+/* page-change wipe (app/template.tsx) */
+.pt-wipe{position:fixed;left:0;right:0;top:0;height:3px;z-index:300;background:var(--red);transform-origin:left;pointer-events:none}
+/* stagger items from <Reveal stagger> keep the grid stretch */
+.mv-i{display:grid;min-width:0}
+.mv-i > *{min-width:0}
+@media print{.pt-wipe{display:none}.mv-i{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){.js .sec-head.rv::after{transform:none}}
