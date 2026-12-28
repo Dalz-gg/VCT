@@ -8,3 +8,21 @@
 
 /* The static site sets html.has-subnav per page. The root layout is shared, so derive it from the DOM. */
 html:has(.site-head .subnav){--sub-h:44px}
+
+/* ---------- design update 2026-12 (site.css is synced from ../assets, so overrides live here) ---------- */
+:root{--lift:-4px;--dur-hover:.25s}
+/* gray text on cream was ~3:1; darkened to pass 4.5:1 (only inside cream sections) */
+.sec--cream{--gray:#5F6A64}
+/* scroll reveal: shorter distance and time (was 32px / .9s) */
+.js .rv{transform:translateY(16px);transition:opacity .5s var(--ease),transform .55s var(--ease);transition-delay:calc(var(--d,0)*60ms)}
+/* one hover for news/team cards and match cards: same lift, same speed, red accent line */
+.card,.mc{transition:transform var(--dur-hover) var(--ease),border-color var(--dur-hover),background-color var(--dur-hover)}
+a.card:hover,.card.is-link:hover,.js a.card.rv.in:hover,.mc:hover{transform:translateY(var(--lift))}
+.card::after,.mc::before{transition:transform .3s var(--ease)}
+/* match cards get the same cut corner as other cards (outer shadows would be clipped, so none) */
+.mc{clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.mc:hover{box-shadow:none}
+.mc--live{box-shadow:inset 0 0 0 1px var(--red)}
+/* Motion <Reveal> (.mv): visible when printing; noscript rule in layout.tsx */
+@media print{.mv{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){.js .rv{transform:none}}

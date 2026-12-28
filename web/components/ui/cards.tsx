@@ -155,11 +155,11 @@ export function newsMedia(ctx: PageCtx, n: NewsItem, { eager = false, cls = '', 
 }
 
 /** News card: image (16:9) + date・category (・報道/未定) + title + READ */
-export function newsCard(ctx: PageCtx, n: NewsItem, { d = 0, filter = false, featured = false } = {}) {
+export function newsCard(ctx: PageCtx, n: NewsItem, { d = 0, filter = false, featured = false, rv = true } = {}) {
   return (
     <Link
       key={n.id}
-      className={`card news-card${featured ? ' news-card--featured' : ''} rv`}
+      className={`card news-card${featured ? ' news-card--featured' : ''}${rv ? ' rv' : ''}`}
       href={`/news/${n.id}`}
       style={sv({ '--d': d })}
       {...(filter ? { 'data-filter-key': n.category } : {})}

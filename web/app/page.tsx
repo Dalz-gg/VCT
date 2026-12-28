@@ -13,6 +13,7 @@ import { LiveRefresher } from '@/components/live/LiveRefresher';
 import { newsCard } from '@/components/ui/cards';
 import { IconDiscord, IconYouTube } from '@/components/ui/icons';
 import { Arrow, Go, SoonPanel, Status } from '@/components/ui/primitives';
+import { Reveal } from '@/components/ui/Reveal';
 import { SecHead, Section } from '@/components/ui/sections';
 import { HeroCopy } from '@/components/home/HeroCopy';
 import { CustomCard } from '@/components/home/HeroCards';
@@ -304,7 +305,7 @@ export default async function HomePage() {
       )
       : col('Up Next', '次の試合', upcoming.length ? rows(upcoming.slice(0, 2), true) : <p className="live-empty">予定されている試合はまだありません。</p>);
     const right = col('Results', '最近の結果', recent.length ? rows(recent.slice(0, 2), true) : <p className="live-empty">結果はまだありません。</p>);
-    matchBody = <div className="h-cols rv">{left}{right}</div>;
+    matchBody = <Reveal className="h-cols">{left}{right}</Reveal>;
   }
   const matches = (
     <Section
@@ -369,7 +370,7 @@ export default async function HomePage() {
         </div>
       }
     >
-      {latest.length ? <div className="grid grid--3">{latest.map((n, i) => newsCard(ctx, n, { d: i }))}</div> : <SoonPanel text="ニュースは準備中です。" />}
+      {latest.length ? <Reveal className="grid grid--3">{latest.map((n) => newsCard(ctx, n, { rv: false }))}</Reveal> : <SoonPanel text="ニュースは準備中です。" />}
     </Section>
   );
 

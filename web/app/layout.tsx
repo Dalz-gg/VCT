@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { Anton, Noto_Sans_JP } from 'next/font/google';
 import { SITE, SITE_URL, TAGLINE } from '@/lib/site';
 import './styles/site.css';
-import './styles/next.css';
 import './styles/app.css';
 import './styles/live.css';
 import './styles/home.css';
@@ -12,6 +11,8 @@ import './styles/community.css';
 import './styles/member.css';
 import './styles/blackjack.css';
 import './styles/recruit.css';
+// last: Next-only overrides (incl. the 2026-12 design update) win over the page styles above
+import './styles/next.css';
 import { Intro, INTRO_SCRIPT } from '@/components/layout/Intro';
 import { NavSpike } from '@/components/spike/NavSpike';
 
@@ -48,6 +49,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{var m=/^\\/matches\\/([^/?#]+)/.exec(location.pathname);if(m&&JSON.parse(localStorage.getItem('vctfan:revealed')||'[]').indexOf(decodeURIComponent(m[1]))>-1)document.documentElement.classList.add('rv-open')}catch(e){}" }} />
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        {/* Motion <Reveal> starts hidden; keep it visible without JS */}
+        <noscript><style>{'.mv{opacity:1!important;transform:none!important}'}</style></noscript>
       </head>
       <body>
         <Intro />
