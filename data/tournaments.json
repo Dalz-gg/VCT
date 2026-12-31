@@ -195,5 +195,164 @@
         "url": "https://www.vlr.gg/team/9353/shopify-rebellion-black"
       }
     ]
+  },
+  "pacific-kickoff-2027": {
+    "facts": [
+      {
+        "k": "日程",
+        "v": "2027年1月11日〜1月31日"
+      },
+      {
+        "k": "会場",
+        "status": "reported",
+        "v": "centralwOrld LIVE（タイ・バンコク）"
+      },
+      {
+        "k": "形式",
+        "v": "12チーム、トリプルエリミネーション"
+      },
+      {
+        "k": "進出先",
+        "v": "上位3チームが Masters Seoul 2027 へ"
+      },
+      {
+        "k": "開幕戦",
+        "v": "1月11日 19:00 QT DIG∞ vs Gen.G、続いて ZETA DIVISION vs Crazy Raccoon（2試合目は時間未定、日本時間）"
+      }
+    ],
+    "format": [
+      {
+        "name": "アッパーブラケット1回戦",
+        "text": "QT DIG∞ vs Gen.G（1/11 19:00）、ZETA DIVISION vs Crazy Raccoon（1/11、時間未定）、Rex Regum Qeon vs GAM Esports（1/12 19:00）、Sharper Esports vs Xipto Esports（1/12、時間未定）。時刻は日本時間で、2試合目は1試合目の終了後に始まります。",
+        "when": "1/11〜1/12"
+      },
+      {
+        "name": "アッパーブラケット2回戦",
+        "text": "シードのT1、VARREL、Paper Rex、FULL SENSEがここから登場します。",
+        "when": "1/13〜1/14"
+      },
+      {
+        "name": "ミドル／ローワー",
+        "text": "トリプルエリミネーションのため、2回負けてもミドル、ローワーと勝ち上がる道があります。各ブラケットを制した3チームがMasters Seoulへ。",
+        "when": "〜1/31"
+      }
+    ],
+    "kicker": "VCT Pacific 2027シーズン開幕戦",
+    "lead": "パートナー8チームと予選を勝ち抜いた4チーム、計12チームによるトリプルエリミネーション。日本拠点のチームはZETA DIVISION、Crazy Raccoon、QT DIG∞、VARRELの4チームで、全体の3分の1を占めます。上位3チームがVALORANT Masters Seoul 2027へ進出します。",
+    "notes": [
+      {
+        "status": "unverified",
+        "text": "各日の2試合目の開始時刻は未定です。1試合目の終了後に始まる予定です。"
+      },
+      {
+        "status": "unverified",
+        "text": "日本語配信の有無とキャスターは未確認です。"
+      }
+    ],
+    "sources": [
+      {
+        "name": "E-Sports_GG:Sharper Esportsが最後の1枠を獲得",
+        "url": "https://e-sportsgg.com/News/_EnBur53"
+      },
+      {
+        "name": "Sheep Esports:出場12チーム",
+        "url": "https://www.sheepesports.com/en/articles/vct-2027-pacific-kickoff-participating-teams/en"
+      },
+      {
+        "name": "THESPIKE.GG:対戦カードと日時",
+        "url": "https://www.thespike.gg/jp/valorant/news/vct-2027-pacific-kickoff-preview-rosters-players-to-watch/9429"
+      }
+    ],
+    "teams": [
+      {
+        "entry": "パートナー（2回戦シード）",
+        "league": "Pacific",
+        "name": "T1",
+        "region": "韓国",
+        "slug": "t1"
+      },
+      {
+        "entry": "パートナー（2回戦シード）",
+        "league": "Pacific",
+        "name": "Paper Rex",
+        "region": "シンガポール",
+        "slug": "paper-rex"
+      },
+      {
+        "entry": "パートナー（2回戦シード）",
+        "league": "Pacific",
+        "name": "FULL SENSE",
+        "region": "タイ",
+        "slug": "full-sense"
+      },
+      {
+        "entry": "韓国予選1位（2回戦シード）",
+        "jp": true,
+        "league": "Pacific",
+        "name": "VARREL",
+        "region": "日本",
+        "slug": "varrel"
+      },
+      {
+        "entry": "パートナー",
+        "league": "Pacific",
+        "name": "Gen.G",
+        "region": "韓国",
+        "slug": "gen-g"
+      },
+      {
+        "entry": "パートナー",
+        "jp": true,
+        "league": "Pacific",
+        "name": "ZETA DIVISION",
+        "region": "日本",
+        "slug": "zeta-division"
+      },
+      {
+        "entry": "パートナー",
+        "jp": true,
+        "league": "Pacific",
+        "name": "Crazy Raccoon",
+        "region": "日本",
+        "slug": "crazy-raccoon"
+      },
+      {
+        "entry": "パートナー",
+        "league": "Pacific",
+        "name": "Rex Regum Qeon",
+        "region": "インドネシア",
+        "slug": "rrq"
+      },
+      {
+        "entry": "パートナー",
+        "league": "Pacific",
+        "name": "GAM Esports",
+        "region": "ベトナム",
+        "slug": "gam-esports"
+      },
+      {
+        "entry": "日本予選1位",
+        "jp": true,
+        "league": "Pacific",
+        "name": "QT DIG∞",
+        "region": "日本",
+        "slug": "qt-dig"
+      },
+      {
+        "entry": "東南アジア予選1位",
+        "league": "Pacific",
+        "name": "Xipto Esports",
+        "region": "タイ",
+        "slug": "xipto-esports"
+      },
+      {
+        "entry": "LCQ優勝",
+        "league": "Pacific",
+        "name": "Sharper Esports",
+        "note": "PTC、Lazらが所属",
+        "region": "タイ",
+        "slug": "sharper-esports"
+      }
+    ]
   }
 }
